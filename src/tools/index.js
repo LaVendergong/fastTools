@@ -88,6 +88,7 @@ const ApiDocGenerator = lazy(() => import('./api-doc/ApiDocGenerator.vue'))
 const SshConfigGenerator = lazy(() => import('./ssh/SshConfigGenerator.vue'))
 const GitCommandBuilder = lazy(() => import('./git/GitCommandBuilder.vue'))
 const SchemaValidator = lazy(() => import('./schema/SchemaValidator.vue'))
+const QrBatchGenerator = lazy(() => import('./qr-batch/QrBatchGenerator.vue'))
 
 
 /**
@@ -772,6 +773,15 @@ const rawTools = [
     hue: 195,
     category: 'dev',
     component: SchemaValidator,
+  },
+  {
+    id: 'qr-batch',
+    name: '批量二维码',
+    desc: '一列内容批量生成二维码并打包',
+    glyph: '⊞',
+    hue: 165,
+    category: 'dev',
+    component: QrBatchGenerator,
   },
 ]
 

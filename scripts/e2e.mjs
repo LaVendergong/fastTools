@@ -453,6 +453,40 @@ async (page) => {
     )
   }
 
+  // Markdown 笔记：拖入 .md 文件导入
+  if (await openTool('Markdown 笔记')) {
+    const dataTransfer = await page.evaluateHandle(() => {
+      const dt = new DataTransfer()
+      dt.items.add(
+        new File(['# 拖入测试\n\n正文'], 'e2e-drop.md', { type: 'text/markdown' }),
+      )
+      return dt
+    })
+
+    await page.dispatchEvent('.mdn', 'dragenter', { dataTransfer })
+    await page.waitForTimeout(300)
+    const maskShown = await page.evaluate(() => !!document.querySelector('.drop-mask'))
+
+    await page.dispatchEvent('.mdn', 'drop', { dataTransfer })
+    await page.waitForTimeout(1600)
+
+    const imported = await page.evaluate(() => ({
+      maskGone: !document.querySelector('.drop-mask'),
+      content: document.querySelector('.mdn textarea')?.value || '',
+      rows: [...document.querySelectorAll('.note-row')].map((e) => e.textContent.trim()),
+      msg: document.querySelector('.msg')?.textContent?.replace(/\s+/g, ' ').trim() || '',
+    }))
+
+    check(
+      'Markdown: 拖入文件可导入为笔记',
+      maskShown &&
+        imported.maskGone &&
+        imported.content.includes('# 拖入测试') &&
+        imported.rows.some((r) => r.includes('e2e-drop')),
+      `${imported.msg} | ${imported.rows.slice(0, 3).join(',')}`,
+    )
+  }
+
   // SSH 配置：多主机拼出 config
   if (await openTool('SSH 配置')) {
     const text = await page.evaluate(() => document.querySelector('.ssh .out')?.textContent || '')

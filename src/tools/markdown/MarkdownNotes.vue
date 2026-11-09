@@ -273,6 +273,112 @@ watch(viewMode, (mode) => {
   nextTick(() => onEditorScroll())
 })
 
+/* ---------------- 拖入文件导入 ---------------- */
+
+// 支持拖进来的文本类文件；其它类型给出提示而不是静默忽略
+const ACCEPTED = ['.md', '.markdown', '.txt']
+const MAX_FILE_SIZE = 2 * 1024 * 1024
+
+const dragging = ref(false)
+let dragDepth = 0
+
+function hasFiles(event) {
+  const types = event.dataTransfer?.types
+  return types ? Array.from(types).includes('Files') : false
+}
+
+function onDragEnter(event) {
+  if (!hasFiles(event)) return
+  event.preventDefault()
+  dragDepth += 1
+  dragging.value = true
+}
+
+function onDragOver(event) {
+  if (!hasFiles(event)) return
+  event.preventDefault()
+  event.dataTransfer.dropEffect = 'copy'
+  dragging.value = true
+}
+
+function onDragLeave(event) {
+  if (!hasFiles(event)) return
+  dragDepth = Math.max(0, dragDepth - 1)
+  if (dragDepth === 0) dragging.value = false
+}
+
+async function importFiles(fileList) {
+  const files = Array.from(fileList || [])
+  if (!files.length) return
+  if (!dir.value) {
+    error.value = '笔记目录还没准备好，稍后再试'
+    return
+  }
+
+  const accepted = []
+  const rejected = []
+
+  for (const file of files) {
+    const lower = file.name.toLowerCase()
+    const ext = ACCEPTED.find((e) => lower.endsWith(e))
+    if (!ext) {
+      rejected.push(file.name)
+      continue
+    }
+    if (file.size > MAX_FILE_SIZE) {
+      rejected.push(`${file.name}（超过 2 MB）`)
+      continue
+    }
+    accepted.push(file)
+  }
+
+  if (!accepted.length) {
+    message.value = `不支持的文件：${rejected.join('、')}（只接受 ${ACCEPTED.join(' / ')}）`
+    setTimeout(() => (message.value = ''), 3000)
+    return
+  }
+
+  if (dirty.value) await save()
+
+  const imported = []
+  for (const file of accepted) {
+    try {
+      const text = await file.text()
+      const base = safeFileName(file.name.replace(/\.(md|markdown|txt)$/i, ''), '导入的笔记')
+      let name = `${base}.md`
+      let i = 1
+      while (notes.value.some((n) => n.name === name)) name = `${base}-${i++}.md`
+
+      await writeFile(dir.value, name, text)
+      imported.push(name)
+    } catch (e) {
+      rejected.push(`${file.name}（${e.message}）`)
+    }
+  }
+
+  if (!imported.length) {
+    error.value = `导入失败：${rejected.join('、')}`
+    return
+  }
+
+  await refresh()
+  await select(imported[0])
+
+  const extra = imported.length > 1 ? `等 ${imported.length} 篇` : ''
+  message.value = `已导入「${imported[0].replace(/\.md$/, '')}」${extra}${
+    rejected.length ? `，跳过 ${rejected.join('、')}` : ''
+  }`
+  setTimeout(() => (message.value = ''), 3000)
+}
+
+async function onDrop(event) {
+  if (!hasFiles(event)) return
+  event.preventDefault()
+  dragDepth = 0
+  dragging.value = false
+  await importFiles(event.dataTransfer?.files)
+}
+
 /* ---------------- 新建 / 删除 / 重命名 ---------------- */
 
 /* 文件名清洗在 ./editor.js 的 safeFileName */
@@ -430,7 +536,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="mdn">
+  <div
+    class="mdn"
+    @dragenter="onDragEnter"
+    @dragover="onDragOver"
+    @dragleave="onDragLeave"
+    @drop="onDrop"
+  >
     <div class="toolbar">
       <button class="btn primary" :disabled="!dir" @click="createNote">＋ 新建</button>
       <input
@@ -530,6 +642,7 @@ onBeforeUnmount(() => {
         <p class="small">
           笔记以 .md 存于「本站空间 / notes」，可以用文件管理器查看、导出，也能用文本编辑器直接编辑
         </p>
+        <p class="small">也可以把 .md 文件直接拖进这个窗口导入</p>
       </section>
     </div>
 
@@ -538,17 +651,65 @@ onBeforeUnmount(() => {
       <button v-if="undoHtml" class="undo" @click="undoConvert">撤销</button>
     </p>
     <p v-if="error" class="err">{{ error }}</p>
+
+    <div v-if="dragging" class="drop-mask">
+      <div class="drop-card">
+        <span class="drop-icon">⤓</span>
+        <p class="drop-title">松开即可导入</p>
+        <p class="drop-sub">支持 .md / .markdown / .txt，可一次拖入多个</p>
+      </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .mdn {
+  position: relative;
   height: 100%;
   min-height: 0;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 9px;
+}
+.drop-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: rgba(10, 132, 255, 0.08);
+  border: 2px dashed var(--accent);
+  backdrop-filter: blur(1px);
+  pointer-events: none;
+}
+.drop-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 18px 28px;
+  border-radius: 12px;
+  background: var(--panel-bg);
+  box-shadow: var(--shadow-2);
+}
+.drop-icon {
+  font-size: 24px;
+  color: var(--accent);
+  line-height: 1;
+}
+.drop-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.drop-sub {
+  margin: 0;
+  font-size: 10.5px;
+  color: var(--text-faint);
 }
 .toolbar {
   flex: none;

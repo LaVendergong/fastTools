@@ -26,6 +26,7 @@ import {
 } from '../files/fs'
 import { escapeHtml } from '../../lib/format'
 import { applyTemplate, markdownStats, safeFileName } from './editor.js'
+import { describeConversion, htmlToMarkdown, looksLikeHtml, sanitizeHtml } from './html2md.js'
 
 const DIR_NAME = 'notes'
 const STORAGE_KEY = 'toolbox:mdnotes'
@@ -122,7 +123,9 @@ function scheduleHighlight() {
 /* ---------------- Markdown 预览 ---------------- */
 
 const renderer = new marked.Renderer()
-renderer.html = (token) => escapeHtml(typeof token === 'string' ? token : token.text)
+// 保留 HTML 标签的显示效果（<font color>、<br> 这类从 Word/网页复制来的内容很常见），
+// 但走白名单清洗，脚本与事件属性一律去掉
+renderer.html = (token) => sanitizeHtml(typeof token === 'string' ? token : token.text)
 
 renderer.code = (token) => {
   const raw = typeof token === 'string' ? token : token.text
@@ -140,6 +143,44 @@ const previewHtml = computed(() => {
     return ''
   }
 })
+
+/* ---------------- HTML → Markdown ---------------- */
+
+// 内容里有成片的 HTML 标签时提示转换（Word / 网页复制来的文档很常见）
+const hasHtml = computed(() => looksLikeHtml(content.value))
+const undoHtml = ref('')
+
+function convertHtml() {
+  if (!content.value.trim()) return
+
+  if (!hasHtml.value) {
+    message.value = '当前内容里没有 HTML 标签，不需要转换'
+    setTimeout(() => (message.value = ''), 2000)
+    return
+  }
+
+  const before = content.value
+  const after = htmlToMarkdown(before)
+
+  if (!after.trim()) {
+    message.value = '转换后内容为空，已取消'
+    setTimeout(() => (message.value = ''), 2000)
+    return
+  }
+
+  undoHtml.value = before
+  content.value = after
+  message.value = `已转为 Markdown（${describeConversion(before, after)}）`
+  scheduleHighlight()
+}
+
+function undoConvert() {
+  if (!undoHtml.value) return
+  content.value = undoHtml.value
+  undoHtml.value = ''
+  message.value = '已撤销转换'
+  scheduleHighlight()
+}
 
 /* ---------------- 滚动同步 ---------------- */
 
@@ -454,11 +495,17 @@ onBeforeUnmount(() => {
           <button class="mini" title="链接" @click="insert('[$1](https://)')">🔗</button>
           <button class="mini" title="表格" @click="insert('| 列1 | 列2 |\n| --- | --- |\n| $1 |  |')">▦</button>
           <button class="mini" title="分割线" @click="insert('\n---\n', false)">—</button>
+          <button class="mini convert" title="把 HTML 内容清洗成 Markdown" @click="convertHtml">H→M</button>
           <span class="md-meta">
             {{ stats.words }} 词 · {{ stats.chars }} 字符 · {{ stats.lines }} 行
             <template v-if="tooLarge"> · 已关闭高亮</template>
           </span>
         </div>
+
+        <p v-if="hasHtml && viewMode !== 'preview'" class="html-hint">
+          <span>检测到 HTML 标签（常见于从 Word 或网页复制）</span>
+          <button class="hint-btn" @click="convertHtml">转为 Markdown</button>
+        </p>
 
         <div class="panes" :class="viewMode">
           <div v-if="viewMode !== 'preview'" class="editor-pane">
@@ -486,7 +533,10 @@ onBeforeUnmount(() => {
       </section>
     </div>
 
-    <p v-if="message" class="msg">{{ message }}</p>
+    <p v-if="message" class="msg">
+      {{ message }}
+      <button v-if="undoHtml" class="undo" @click="undoConvert">撤销</button>
+    </p>
     <p v-if="error" class="err">{{ error }}</p>
   </div>
 </template>
@@ -777,7 +827,47 @@ onBeforeUnmount(() => {
 .msg {
   flex: none;
   margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 10.5px;
+  color: var(--accent);
+}
+.undo {
+  padding: 1px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  font-size: 10px;
+  color: var(--accent);
+}
+.undo:hover {
+  background: var(--accent-soft);
+}
+.html-hint {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: var(--warn-soft);
+  font-size: 10.5px;
+  color: var(--warn);
+}
+.hint-btn {
+  padding: 1px 8px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font-size: 10px;
+  color: inherit;
+}
+.hint-btn:hover {
+  background: rgba(255, 149, 0, 0.14);
+}
+.mini.convert {
+  font-family: 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 9.5px;
   color: var(--accent);
 }
 .err {

@@ -26,7 +26,8 @@ import {
 } from '../files/fs'
 import { escapeHtml } from '../../lib/format'
 import { applyTemplate, markdownStats, safeFileName } from './editor.js'
-import { describeConversion, htmlToMarkdown, looksLikeHtml, sanitizeHtml } from './html2md.js'
+import { describeConversion, htmlToMarkdown, looksLikeHtml } from './html2md.js'
+import { sanitizeHtmlDom } from '../../lib/sanitize.js'
 
 const DIR_NAME = 'notes'
 const STORAGE_KEY = 'toolbox:mdnotes'
@@ -123,9 +124,9 @@ function scheduleHighlight() {
 /* ---------------- Markdown 预览 ---------------- */
 
 const renderer = new marked.Renderer()
-// 保留 HTML 标签的显示效果（<font color>、<br> 这类从 Word/网页复制来的内容很常见），
-// 但走白名单清洗，脚本与事件属性一律去掉
-renderer.html = (token) => sanitizeHtml(typeof token === 'string' ? token : token.text)
+// 原始 HTML 先原样放行，最终整段交给 DOM 净化（见 previewHtml）：
+// 正则清洗挡不住 jav&#x61;script: 这类实体编码绕过，必须让浏览器解析后再判定协议
+renderer.html = (token) => (typeof token === 'string' ? token : token.text)
 
 renderer.code = (token) => {
   const raw = typeof token === 'string' ? token : token.text
@@ -138,7 +139,8 @@ renderer.code = (token) => {
 
 const previewHtml = computed(() => {
   try {
-    return marked.parse(content.value || '', { renderer, gfm: true, breaks: true })
+    const raw = marked.parse(content.value || '', { renderer, gfm: true, breaks: true })
+    return sanitizeHtmlDom(raw)
   } catch {
     return ''
   }

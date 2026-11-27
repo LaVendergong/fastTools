@@ -43,26 +43,7 @@ export function looksLikeHtml(text) {
   return escapedTags >= 3
 }
 
-const ALLOWED_TAGS = [
-  'a', 'b', 'blockquote', 'br', 'code', 'del', 'div', 'em', 'font', 'h1', 'h2', 'h3', 'h4',
-  'h5', 'h6', 'hr', 'i', 'img', 'li', 'mark', 'ol', 'p', 'pre', 's', 'span', 'strong', 'sub',
-  'sup', 'table', 'tbody', 'td', 'th', 'thead', 'tr', 'u', 'ul',
-]
-
-/** 预览用的白名单清洗：去掉脚本、事件属性、javascript: 与不认识的标签 */
-export function sanitizeHtml(html) {
-  return String(html ?? '')
-    .replace(/<\s*(script|style|iframe|object|embed|link|meta)\b[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
-    .replace(/<\s*(script|style|iframe|object|embed|link|meta)\b[^>]*\/?>/gi, '')
-    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(/javascript:/gi, '')
-    .replace(/<([a-z][a-z0-9]*)\b([^>]*)>/gi, (tag, name, rest) =>
-      ALLOWED_TAGS.includes(name.toLowerCase()) ? `<${name}${rest}>` : '',
-    )
-    .replace(/<\/([a-z][a-z0-9]*)\s*>/gi, (tag, name) =>
-      ALLOWED_TAGS.includes(name.toLowerCase()) ? `</${name}>` : '',
-    )
-}
+/* 渲染期的净化在 lib/sanitize.js（DOM 级），这里只做转换，不承担安全职责 */
 
 const ATTR_RE = (name) => new RegExp(`${name}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i')
 

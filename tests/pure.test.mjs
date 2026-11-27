@@ -317,6 +317,38 @@ test('extractZipInto: 空压缩包抛出 EMPTY_ZIP', async () => {
   )
 })
 
+test('extractZipInto: 解压体积超限时中止（压缩炸弹）', async () => {
+  // 10 KB 的零字节压缩后只有几百字节，正是 zip 炸弹的形态
+  const zip = new JSZip()
+  zip.file('bomb.bin', new Uint8Array(10 * 1024))
+  const blob = await zip.generateAsync({ type: 'blob' })
+
+  const written = []
+  const makeDir = () => ({
+    async getDirectoryHandle() {
+      return makeDir()
+    },
+    async getFileHandle(name) {
+      return {
+        async createWritable() {
+          return {
+            async write(data) {
+              written.push({ name, size: data.size })
+            },
+            async close() {},
+          }
+        },
+      }
+    },
+  })
+
+  await assert.rejects(
+    () => extractZipInto(makeDir(), blob, null, { maxUncompressed: 1024 }),
+    (e) => e.message === 'ZIP_TOO_LARGE',
+  )
+  assert.equal(written.length, 0, '超限时不应写出任何文件')
+})
+
 /* ---------------- JSON 节点图布局 ---------------- */
 
 const SAMPLE_JSON = {

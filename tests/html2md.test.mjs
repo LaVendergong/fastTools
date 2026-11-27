@@ -7,7 +7,6 @@ import {
   describeConversion,
   htmlToMarkdown,
   looksLikeHtml,
-  sanitizeHtml,
 } from '../src/tools/markdown/html2md.js'
 
 const SAMPLE = `<font style="color:#000000;">ArcVideo iFace</font>
@@ -31,22 +30,7 @@ test('decodeEntities: 常见实体与数字实体', () => {
   assert.equal(decodeEntities('&amp;lt;'), '&lt;') // &amp; 最后解码，不二次展开
 })
 
-test('sanitizeHtml: 去掉脚本、事件属性与 javascript:', () => {
-  const dirty = '<div onclick="evil()">x</div><script>alert(1)</script><a href="javascript:bad()">y</a>'
-  const clean = sanitizeHtml(dirty)
-  assert.ok(!clean.includes('<script'), clean)
-  assert.ok(!clean.includes('onclick'), clean)
-  assert.ok(!clean.includes('javascript:'), clean)
-  assert.ok(clean.includes('<div>'), clean)
-})
-
-test('sanitizeHtml: 保留 font/br 等排版标签', () => {
-  const html = '<font style="color:#000">红色</font><br><span>普通</span>'
-  const out = sanitizeHtml(html)
-  assert.ok(out.includes('<font style="color:#000">'))
-  assert.ok(out.includes('<br>'))
-  assert.ok(out.includes('<span>'))
-})
+// 渲染期净化已改到 lib/sanitize.js（DOM 级），见 sanitize.test.mjs
 
 test('htmlToMarkdown: 剥掉 font、转标题与列表', () => {
   const md = htmlToMarkdown(SAMPLE)

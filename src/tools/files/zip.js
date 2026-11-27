@@ -37,6 +37,10 @@ export function commonPrefix(names) {
 /** 目录为空时抛出的错误码，交给调用方翻译成提示文案 */
 export const EMPTY_DIR = 'EMPTY_DIR'
 export const EMPTY_ZIP = 'EMPTY_ZIP'
+/** 解压后体积超过上限（防 zip 炸弹） */
+export const ZIP_TOO_LARGE = 'ZIP_TOO_LARGE'
+/** 单个压缩包解压后的体积上限：300 MB */
+export const MAX_UNCOMPRESSED = 300 * 1024 * 1024
 
 /**
  * 把一个文件或目录打成一个 zip Blob。
@@ -67,25 +71,37 @@ export async function zipEntryToBlob(entry, onProgress) {
  * 把 zip Blob 解压进 targetDir（调用方负责先建好目标文件夹）。
  * @returns {Promise<{ count: number }>} 解出的文件数
  */
-export async function extractZipInto(targetDir, blob, onProgress) {
+export async function extractZipInto(targetDir, blob, onProgress, options = {}) {
+  const limit = options.maxUncompressed ?? MAX_UNCOMPRESSED
   const zip = await JSZip.loadAsync(blob)
   const files = Object.values(zip.files).filter((f) => !f.dir)
   if (!files.length) throw new Error(EMPTY_ZIP)
 
+  // 先按目录里记录的原始体积估一遍：几十 KB 的压缩包可以解出几十 GB
+  const declared = files.reduce((sum, f) => sum + (f._data?.uncompressedSize || 0), 0)
+  if (declared > limit) throw new Error(ZIP_TOO_LARGE)
+
   const prefix = commonPrefix(files.map((f) => f.name))
 
   let done = 0
+  let written = 0
+
   for (const file of files) {
     const rel = file.name.startsWith(prefix) ? file.name.slice(prefix.length) : file.name
     const segments = rel.split('/').filter(Boolean)
     const fileName = segments.pop()
     if (!fileName) continue
 
+    const data = await file.async('blob')
+    // 目录信息可能缺失或造假，按实际解出的字节数再卡一次
+    written += data.size
+    if (written > limit) throw new Error(ZIP_TOO_LARGE)
+
     let dir = targetDir
     for (const seg of segments) {
       dir = await dir.getDirectoryHandle(seg, { create: true })
     }
-    await writeFile(dir, fileName, await file.async('blob'))
+    await writeFile(dir, fileName, data)
 
     done += 1
     onProgress?.(Math.round((done / files.length) * 100))

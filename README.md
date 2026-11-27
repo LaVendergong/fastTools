@@ -53,6 +53,50 @@ npx @playwright/cli@latest run-code --filename=scripts/e2e.mjs
 
 返回 `{"passed":22,"failed":0,"failures":[],"consoleErrors":[]}`，有失败时 `failures` 里带具体原因。第三方接口加载失败（`net::ERR_*`）不计为回归；工具首次打开要下载代码块，内容为空时会再等一轮才判定失败。
 
+## 安全
+
+纯前端应用，没有后端、没有账号体系，数据都在浏览器本地（OPFS / localStorage）。主要风险不是"服务器被打穿"，而是**别人给你的内容在本站被执行**。
+
+### 已做的加固
+
+| 风险 | 场景 | 处理 |
+|---|---|---|
+| **存储型 XSS** | Markdown 笔记里粘贴 `<a href="jav&#x61;script:...">`，预览渲染时点击触发 | 预览内容走 **DOM 级白名单净化**（`src/lib/sanitize.js`）：先让浏览器把实体解码成真实 DOM，再按标签/属性白名单裁剪，`script/style/iframe/svg/form` 整体删除，URL 属性按协议白名单校验 |
+| **URL 协议注入** | 链接写成 `javascript:`、`vbscript:`、`data:text/html` | 只放行 `http/https/mailto/tel/ftp/blob` 与相对路径；`data:` 仅允许 `img` 的图片类型 |
+| **事件属性注入** | `<img src=x onerror=...>`、`<div style="background:url(javascript:...)">` | 属性白名单只保留排版相关字段，`on*`、`style` 全部剥离 |
+| **压缩炸弹** | 几十 KB 的 zip 解出几十 GB，页面内存耗尽 | 解压前按目录声明体积预估、解压中按实际字节数二次校验，超过 **300 MB** 中止并提示 |
+| **开发代理被滥用** | `/__proxy?target=file:///...` 读取本机文件 | 代理只接受 `http/https`，非法协议直接 400 |
+| **XSS 纵深防御** | 一旦净化器被绕过 | 生产构建注入 CSP（`script-src 'self'`、`object-src 'none'`、`base-uri 'none'`、`form-action 'none'`），恶意内联脚本无法执行 |
+| **Referrer 泄露** | 请求外部图标 / 公共 API 时带上本地地址 | `<meta name="referrer" content="no-referrer">` |
+
+### 攻击测试
+
+改动安全相关代码后，可直接跑这两组脚本复验（**只在本机跑，别指向别人的站点**）：
+
+```bash
+npx @playwright/cli@latest run-code --filename=scripts/attack-xss.mjs    # 8 种 HTML/XSS 载荷
+npx @playwright/cli@latest run-code --filename=scripts/attack-inject.mjs # 原型污染与安全头
+```
+
+脚本会输出每个载荷是否执行、DOM 里是否残留危险属性。
+
+### 部署时建议补的响应头
+
+`frame-ancestors` 写进 `<meta>` 会被浏览器忽略，需要防点击劫持请在服务器加：
+
+```nginx
+add_header Content-Security-Policy "frame-ancestors 'none'" always;
+add_header X-Frame-Options "DENY" always;
+add_header X-Content-Type-Options "nosniff" always;
+add_header Referrer-Policy "no-referrer" always;
+```
+
+### 已知边界
+
+- **localStorage / OPFS 同源共享**：本站任何页面都能读到全部笔记，浏览器扩展也能。敏感内容不要长期存在这里。
+- **HTTP 请求工具的代理**：仅开发模式存在（`vite.config.js` 的 `localProxy`），生产构建不含该中间件。
+- **数据库工具**：连接串与密码存在 localStorage，仅适合本机调试。
+
 ## 安装为应用（关联 .txt 打开方式）
 
 项目内置了 PWA 清单（`public/manifest.webmanifest`）和最小 Service Worker（`public/sw.js`），声明了对 `.txt / .md / .json / .log / .csv / .html / .css / .js / .xml / .yml / .sql` 等文本类型的文件关联。

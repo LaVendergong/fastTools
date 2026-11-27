@@ -1,7 +1,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { requestOpenFile } from '../../lib/appBus'
-import { EMPTY_DIR, EMPTY_ZIP, extractZipInto, zipEntryToBlob } from './zip'
+import { EMPTY_DIR, EMPTY_ZIP, extractZipInto, ZIP_TOO_LARGE, zipEntryToBlob } from './zip'
 import {
   createDir,
   ensurePermission,
@@ -333,7 +333,12 @@ async function unzipEntry(entry) {
     await refresh()
     notice.value = `已解压 ${count} 个文件到「${folder}」`
   } catch (e) {
-    error.value = e.message === EMPTY_ZIP ? '压缩包里没有文件' : `解压失败：${e.message}`
+    error.value =
+      e.message === EMPTY_ZIP
+        ? '压缩包里没有文件'
+        : e.message === ZIP_TOO_LARGE
+          ? '这个压缩包解压后超过 300 MB，已中止（可能是压缩炸弹）'
+          : `解压失败：${e.message}`
   } finally {
     zipBusy.value = ''
     zipProgress.value = 0

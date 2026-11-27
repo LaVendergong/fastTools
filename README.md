@@ -69,6 +69,33 @@ npx @playwright/cli@latest run-code --filename=scripts/e2e.mjs
 | **XSS 纵深防御** | 一旦净化器被绕过 | 生产构建注入 CSP（`script-src 'self'`、`object-src 'none'`、`base-uri 'none'`、`form-action 'none'`），恶意内联脚本无法执行 |
 | **Referrer 泄露** | 请求外部图标 / 公共 API 时带上本地地址 | `<meta name="referrer" content="no-referrer">` |
 
+### 扫描工具与结果
+
+```bash
+npm run security          # 依次跑下面三个
+npm run security:audit    # npm audit（npm 官方漏洞库）
+npm run security:osv      # Google OSV 漏洞库，逐版本核验生产依赖
+npm run security:retire   # retire.js 扫描构建产物里的已知漏洞库
+```
+
+| 工具 | 覆盖范围 | 当前结果 |
+|---|---|---|
+| `npm audit` | 依赖 CVE | **0 个漏洞** |
+| Google OSV API | 93 个生产依赖的逐版本核验 | **0 个未处理**（2 条已豁免，见下） |
+| retire.js | 打包产物中的前端库 | **0 个已知漏洞库** |
+| Lighthouse（best-practices 安全审计） | CSP、HSTS、点击劫持、可信类型等 | **100 分** |
+
+**已修复的真实漏洞**：`xlsx@0.18.5` 存在原型污染（CVE-2023-30533）与 ReDoS（CVE-2024-22363），两个都是 HIGH。SheetJS 已迁出 npm，npm 上的最新版就是有洞的 0.18.5，因此改为引入官方 `0.20.3` 包（`vendor/xlsx-0.20.3.tgz`，来自 cdn.sheetjs.com）。
+
+**为什么还留着两条豁免**：OSV 记录里这两条 CVE 只有 `introduced: 0`、没有 `fixed` 事件——因为修复版不在 npm 发布，漏洞库无法标注修复区间，于是「永远全版本受影响」。公告原文写的是 `through 0.19.2` 与 `before 0.20.2` 受影响，0.20.3 已修复。豁免清单在 `security/osv-allowlist.json`，每条都附理由与公告链接，`npm run security:osv` 会把它们单独打印出来而不是静默跳过。
+
+**没跑成的**：OWASP ZAP 与 nuclei 需要从 GitHub Releases 下载上百 MB 二进制，本机没有 Docker / Go / Python，且该网络环境下 GitHub 连接会中断。需要的话在 CI 里加一层：
+
+```yaml
+- run: docker run --rm -v $PWD:/zap/wrk ghcr.io/zaproxy/zaproxy:stable \
+         zap-baseline.py -t https://your.site -r zap.html
+```
+
 ### 攻击测试
 
 改动安全相关代码后，可直接跑这两组脚本复验（**只在本机跑，别指向别人的站点**）：

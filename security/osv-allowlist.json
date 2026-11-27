@@ -1,0 +1,14 @@
+[
+  {
+    "id": "GHSA-4r6h-8v6p-xvw6",
+    "package": "xlsx",
+    "reason": "公告原文写明「through 0.19.2 受影响」，本项目使用 0.20.3，已修复。OSV 记录缺少 fixed 事件，仅因修复版不在 npm 发布（SheetJS 已迁出 npm）。",
+    "reference": "https://cdn.sheetjs.com/advisories/CVE-2023-30533"
+  },
+  {
+    "id": "GHSA-5pgg-2g8v-p4x9",
+    "package": "xlsx",
+    "reason": "公告原文写明「before 0.20.2 受影响」，本项目使用 0.20.3，已修复。同上，OSV 缺 fixed 事件。",
+    "reference": "https://cdn.sheetjs.com/advisories/CVE-2024-22363"
+  }
+]

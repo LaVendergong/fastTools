@@ -159,7 +159,7 @@ onMounted(compute)
       <span class="spacer" />
       <button class="btn" @click="loadSample">示例</button>
       <button class="btn" @click="clearAll">清空</button>
-      <button class="btn primary" :disabled="!result" @click="copy">
+      <button class="btn primary" :disabled="!result" @click="copy(result, 'sig')">
         {{ copied ? '已复制' : '复制签名' }}
       </button>
     </div>
@@ -197,7 +197,7 @@ onMounted(compute)
           </div>
           <p v-if="error" class="err">{{ error }}</p>
           <code v-else class="result mono">{{ result || '（填写密钥后自动计算）' }}</code>
-          <button v-if="result" class="copy-inline" @click="copy">
+          <button v-if="result" class="copy-inline" @click="copy(result, 'sig')">
             {{ copied ? '已复制' : '复制' }}
           </button>
         </div>

@@ -651,7 +651,7 @@ watch(
       <span class="spacer" />
       <span class="stat">{{ stats.lines }} 行</span>
       <button class="btn" :disabled="!displayText" @click="download">{{ downloadLabel }}</button>
-      <button class="btn primary" :disabled="!displayText" @click="copy">
+      <button class="btn primary" :disabled="!displayText" @click="copy(displayText, 'out')">
         {{ copied ? '已复制' : '复制' }}
       </button>
     </div>

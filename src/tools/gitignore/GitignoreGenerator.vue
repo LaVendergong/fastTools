@@ -189,7 +189,7 @@ watch(
       <span class="stat">已选 {{ selected.size }} 项 · {{ stats.rules }} 条规则 · {{ formatSize(stats.size) }}</span>
       <button class="btn" :disabled="!output" @click="writeToWorkspace">写入本站空间</button>
       <button class="btn" :disabled="!output" @click="download">下载</button>
-      <button class="btn primary" :disabled="!output" @click="copy">
+      <button class="btn primary" :disabled="!output" @click="copy(output, 'out')">
         {{ copied ? '已复制' : '复制内容' }}
       </button>
     </div>

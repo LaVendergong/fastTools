@@ -226,7 +226,7 @@ watch(
       <span class="stat">{{ stats.rows }} 行 × {{ stats.cols }} 列 · {{ stats.stmts }} 条语句</span>
       <button class="btn" @click="fileInputEl?.click()">导入 CSV</button>
       <button class="btn" :disabled="!sql" @click="download">下载 .sql</button>
-      <button class="btn primary" :disabled="!sql" @click="copy">
+      <button class="btn primary" :disabled="!sql" @click="copy(sql, 'out')">
         {{ copied ? '已复制' : '复制 SQL' }}
       </button>
     </div>

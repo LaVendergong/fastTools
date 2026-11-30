@@ -178,7 +178,7 @@ const total = computed(() => groups.value.reduce((sum, g) => sum + g.items.lengt
             class="row"
             :class="{ code: tab === 'status' }"
             :title="`点击复制 ${item.code}`"
-            @click="copy(item)"
+            @click="copy(item.code, item.code)"
           >
             <code class="c">{{ item.code }}</code>
             <span class="n">{{ item.name }}</span>

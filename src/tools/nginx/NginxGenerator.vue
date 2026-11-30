@@ -242,7 +242,7 @@ watch(
       <span class="spacer" />
       <span class="stat">{{ lineCount }} 行</span>
       <button class="btn" @click="download">下载 .conf</button>
-      <button class="btn primary" @click="copy">{{ copied ? '已复制' : '复制配置' }}</button>
+      <button class="btn primary" @click="copy(config, 'cfg')">{{ copied ? '已复制' : '复制配置' }}</button>
     </div>
 
     <div class="body">

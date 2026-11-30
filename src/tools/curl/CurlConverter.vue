@@ -397,7 +397,7 @@ function loadSample() {
       <span class="spacer" />
       <button class="btn" @click="loadSample">示例</button>
       <button class="btn" @click="clearAll">清空</button>
-      <button class="btn primary" :disabled="!output" @click="copy">
+      <button class="btn primary" :disabled="!output" @click="copy(output, 'out')">
         {{ copied ? '已复制' : '复制代码' }}
       </button>
     </div>

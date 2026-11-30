@@ -407,7 +407,7 @@ watch(input, () => {
       <button class="btn" @click="input = SAMPLE">示例</button>
       <button class="btn" @click="clearAll">清空</button>
       <button class="btn" :disabled="!result.yaml" @click="download">下载 yml</button>
-      <button class="btn primary" :disabled="!result.yaml" @click="copy">
+      <button class="btn primary" :disabled="!result.yaml" @click="copy(result.yaml, 'yaml')">
         {{ copied ? '已复制' : '复制 YAML' }}
       </button>
     </div>

@@ -7,6 +7,7 @@ import Toolbar from './layout/Toolbar.vue'
 import ToolGrid from './layout/ToolGrid.vue'
 import Dock from './layout/Dock.vue'
 import { appBus } from './lib/appBus'
+import { useToolOrder } from './lib/useToolOrder'
 
 const LAST_TOOL_KEY = 'toolbox:lastTool'
 
@@ -17,12 +18,27 @@ const activeTool = ref(null)
 const toolbarRef = ref(null)
 
 const currentCategory = computed(() => categories.find((c) => c.id === category.value))
+
+// 图标顺序：用户拖过之后按保存的顺序排，新工具追加到末尾
+const {
+  ordered: orderedTools,
+  customized: orderCustomized,
+  moveById,
+  persist: persistOrder,
+  reset: resetOrder,
+} = useToolOrder(tools)
+
 const visibleTools = computed(() => {
   const kw = keyword.value.trim().toLowerCase()
-  return tools.filter(
+  return orderedTools.value.filter(
     (t) => (category.value === 'all' || t.category === category.value) && (!kw || `${t.name}${t.desc}`.toLowerCase().includes(kw)),
   )
 })
+
+// 拖动时实时换位，松手才落盘
+function onReorder({ fromId, toId }) {
+  moveById(fromId, toId)
+}
 const title = computed(() => activeTool.value?.name || currentCategory.value?.name || '全部工具')
 
 function openTool(tool) {
@@ -89,10 +105,20 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKey))
           v-model:view="view"
           :title="title"
           :can-back="!!activeTool"
+          :has-custom-order="orderCustomized"
           @back="closeTool"
+          @reset-order="resetOrder"
         />
         <component :is="activeTool.component" v-if="activeTool" :tool="activeTool" />
-        <ToolGrid v-else :tools="visibleTools" :view="view" @open="openTool" />
+        <ToolGrid
+          v-else
+          :tools="visibleTools"
+          :view="view"
+          :sortable="true"
+          @open="openTool"
+          @reorder="onReorder"
+          @reorder-end="persistOrder"
+        />
       </div>
     </div>
 

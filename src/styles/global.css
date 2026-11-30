@@ -152,6 +152,15 @@ html.dark body {
     radial-gradient(120% 90% at 55% 100%, #33263a 0%, rgba(51, 38, 58, 0) 58%), #0d0e14;
 }
 
+/* 拖动排序时：禁止选中文字、保持抓取光标 */
+body.is-sorting {
+  cursor: grabbing;
+  user-select: none;
+}
+body.is-sorting * {
+  cursor: grabbing !important;
+}
+
 button {
   font-family: inherit;
   font-size: inherit;

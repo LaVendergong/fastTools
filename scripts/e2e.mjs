@@ -361,20 +361,35 @@ async (page) => {
   }
 
   // 数据脱敏：默认样例应打码手机号，关掉规则后还原
+  // 注意：规则开关会持久化，用例必须先归一到「开启」状态，否则下次运行起点相反
   if (await openTool('数据脱敏')) {
+    const chip = page.locator('.mask .chip', { hasText: '手机号' })
+    const wasOn = await chip.evaluate((el) => el.classList.contains('on'))
+    if (!wasOn) {
+      await chip.click()
+      await page.waitForTimeout(600)
+    }
+
     const before = await page.evaluate(
       () => document.querySelector('.mask .out')?.textContent || '',
     )
     const masked = before.includes('138****5678') && !before.includes('13812345678')
 
-    await page.locator('.mask .chip', { hasText: '手机号' }).click()
+    await chip.click()
     await page.waitForTimeout(600)
     const after = await page.evaluate(() => document.querySelector('.mask .out')?.textContent || '')
+    const restored = after.includes('13812345678')
+
+    // 还原到进入时的状态，避免污染后续运行
+    if (!wasOn) {
+      await chip.click()
+      await page.waitForTimeout(300)
+    }
 
     check(
       '脱敏: 手机号打码，关闭规则后还原',
-      masked && after.includes('13812345678'),
-      `${before.slice(0, 60)} | ${after.slice(0, 60)}`,
+      masked && restored,
+      `${wasOn ? '初始已开' : '初始已关'} | ${before.slice(0, 40)} | ${after.slice(0, 40)}`,
     )
   }
 
@@ -422,6 +437,10 @@ async (page) => {
 
   // Schema 校验：默认通过，改坏数据后能定位到具体字段
   if (await openTool('Schema 校验')) {
+    // 数据区会持久化，先把上一次改坏的内容复原成 Schema 生成的示例
+    await page.locator('.schema .btn', { hasText: '生成示例' }).click()
+    await page.waitForTimeout(700)
+
     const passed = await page.evaluate(
       () => document.querySelector('.schema .stat')?.textContent?.trim() || '',
     )
@@ -502,13 +521,20 @@ async (page) => {
 
   // Git 命令：场景切换、参数替换与风险提示
   if (await openTool('Git 命令')) {
+    // 上次选中的场景会持久化，先切到默认场景再断言
+    await page.locator('.gitcmd .scene', { hasText: '撤销上次提交' }).click()
+    await page.waitForTimeout(500)
+
     const scenes = await page.locator('.gitcmd .scene').count()
     const firstCmd = await page.evaluate(
       () => document.querySelector('.gitcmd .cmd')?.textContent?.trim() || '',
     )
 
     await page.locator('.gitcmd .scene', { hasText: '丢弃工作区改动' }).click()
-    await page.waitForTimeout(500)
+    await page.waitForTimeout(400)
+    // 参数也会持久化，先清空才能看到占位符状态
+    await page.locator('.gitcmd .input').first().fill('')
+    await page.waitForTimeout(400)
     const danger = await page.evaluate(() => ({
       warn: !!document.querySelector('.gitcmd .warn-bar'),
       cmd: document.querySelector('.gitcmd .cmd')?.textContent?.trim() || '',

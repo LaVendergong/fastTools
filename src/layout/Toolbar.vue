@@ -4,8 +4,13 @@ import { ref } from 'vue'
 const keyword = defineModel('keyword', { type: String, default: '' })
 const view = defineModel('view', { type: String, default: 'grid' })
 
-defineProps({ title: { type: String, default: '' }, canBack: { type: Boolean, default: false } })
-const emit = defineEmits(['back'])
+defineProps({
+  title: { type: String, default: '' },
+  canBack: { type: Boolean, default: false },
+  // 用户拖动过图标顺序时才显示「恢复默认」
+  hasCustomOrder: { type: Boolean, default: false },
+})
+const emit = defineEmits(['back', 'reset-order'])
 
 const searchEl = ref(null)
 
@@ -43,6 +48,15 @@ defineExpose({ focusSearch })
         />
         <kbd class="kbd">⌘K</kbd>
       </div>
+      <button
+        v-if="!canBack && hasCustomOrder"
+        class="reset-order"
+        title="恢复默认图标顺序"
+        @click="emit('reset-order')"
+      >
+        ↺ 恢复默认顺序
+      </button>
+
       <div v-if="!canBack" class="segmented">
         <button :class="{ on: view === 'grid' }" title="图标视图" @click="view = 'grid'">▦</button>
         <button :class="{ on: view === 'list' }" title="列表视图" @click="view = 'list'">☰</button>
@@ -152,5 +166,17 @@ defineExpose({ focusSearch })
 .segmented button.on {
   background: var(--panel-bg);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+.reset-order {
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  transition: opacity 0.18s ease;
+}
+.reset-order:hover {
+  background: var(--fill-1);
+  color: var(--text);
 }
 </style>

@@ -2,12 +2,35 @@
 import { onUnmounted, ref } from 'vue'
 
 const menus = ['文件', '编辑', '视图', '工具', '窗口', '帮助']
-const emit = defineEmits(['open-tool'])
+const emit = defineEmits(['open-tool', 'reset-order'])
 
-// 「文件」菜单直接打开文件管理器，其余菜单暂为占位
+const openMenu = ref('')
+
+// 「文件」直接打开文件管理器；「帮助」弹出下拉，其余暂为占位
 function onMenuClick(name) {
-  if (name === '文件') emit('open-tool', 'files')
+  if (name === '文件') {
+    emit('open-tool', 'files')
+    openMenu.value = ''
+    return
+  }
+  if (name === '帮助') {
+    openMenu.value = openMenu.value === name ? '' : name
+    return
+  }
+  openMenu.value = ''
 }
+
+function resetOrder() {
+  emit('reset-order')
+  openMenu.value = ''
+}
+
+// 点空白处收起下拉
+function onDocClick(event) {
+  if (!event.target.closest?.('nav')) openMenu.value = ''
+}
+document.addEventListener('click', onDocClick)
+onUnmounted(() => document.removeEventListener('click', onDocClick))
 
 const THEME_KEY = 'toolbox:theme'
 const dark = ref(document.documentElement.classList.contains('dark'))
@@ -38,15 +61,22 @@ onUnmounted(() => clearInterval(timer))
     </span>
     <strong class="app-name">工具箱</strong>
     <nav>
-      <button
-        v-for="m in menus"
-        :key="m"
-        :class="{ actionable: m === '文件' }"
-        :title="m === '文件' ? '打开文件管理器' : ''"
-        @click="onMenuClick(m)"
-      >
-        {{ m }}
-      </button>
+      <div v-for="m in menus" :key="m" class="menu-item">
+        <button
+          :class="{ actionable: m === '文件' || m === '帮助', on: openMenu === m }"
+          :title="m === '文件' ? '打开文件管理器' : ''"
+          @click="onMenuClick(m)"
+        >
+          {{ m }}
+        </button>
+
+        <div v-if="m === '帮助' && openMenu === '帮助'" class="dropdown">
+          <button class="drop-item" @click="resetOrder">
+            恢复默认图标顺序
+            <span class="drop-hint">拖乱之后点这里复位</span>
+          </button>
+        </div>
+      </div>
     </nav>
 
     <div class="status">
@@ -63,6 +93,9 @@ onUnmounted(() => clearInterval(timer))
 
 <style scoped>
 .menubar {
+  /* 下拉菜单要盖在窗口之上：backdrop-filter 会自成层叠上下文，这里抬高整条菜单栏 */
+  position: relative;
+  z-index: 100;
   height: 28px;
   flex: none;
   display: flex;
@@ -99,6 +132,44 @@ nav button.actionable {
 }
 nav button.actionable:hover {
   background: rgba(255, 255, 255, 0.16);
+}
+nav button.on {
+  background: rgba(255, 255, 255, 0.2);
+}
+.menu-item {
+  position: relative;
+}
+.dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: -10px;
+  z-index: 60;
+  min-width: 186px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--panel-bg);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+}
+.drop-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  width: 100%;
+  padding: 6px 9px;
+  border-radius: 6px;
+  text-align: left;
+  font-size: 11.5px;
+  color: var(--text);
+}
+.drop-item:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.drop-hint {
+  font-size: 9.5px;
+  color: var(--text-faint);
 }
 .status {
   margin-left: auto;

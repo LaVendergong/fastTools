@@ -22,7 +22,6 @@ const currentCategory = computed(() => categories.find((c) => c.id === category.
 // 图标顺序：用户拖过之后按保存的顺序排，新工具追加到末尾
 const {
   ordered: orderedTools,
-  customized: orderCustomized,
   moveById,
   persist: persistOrder,
   reset: resetOrder,
@@ -93,7 +92,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKey))
 
 <template>
   <div class="desktop">
-    <MenuBar @open-tool="openToolById" />
+    <MenuBar @open-tool="openToolById" @reset-order="resetOrder" />
 
     <div class="window">
       <Sidebar v-model="category" />
@@ -105,9 +104,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKey))
           v-model:view="view"
           :title="title"
           :can-back="!!activeTool"
-          :has-custom-order="orderCustomized"
           @back="closeTool"
-          @reset-order="resetOrder"
         />
         <component :is="activeTool.component" v-if="activeTool" :tool="activeTool" />
         <ToolGrid
@@ -135,6 +132,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKey))
   padding-bottom: 78px;
 }
 .window {
+  position: relative;
+  z-index: 1;
   flex: 1;
   width: calc(100% - 24px);
   max-width: 1240px;

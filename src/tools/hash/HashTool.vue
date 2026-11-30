@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('hash')
+
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 import { useCopy } from '../../lib/useCopy'
@@ -128,7 +132,7 @@ async function computeAll(bytes) {
         next[algo.id] = hexFromBuffer(digest)
       }
     } else {
-      error.value = '当前环境不支持 WebCrypto（需 HTTPS 或 localhost），仅能计算 MD5'
+      error.value = tt('当前环境不支持 WebCrypto（需 HTTPS 或 localhost），仅能计算 MD5')
     }
     results.value = next
   } catch (e) {
@@ -236,14 +240,12 @@ computeAll(new TextEncoder().encode(text.value))
     @drop.prevent="onDrop"
   >
     <div class="tabs">
-      <button :class="{ on: mode === 'text' }" @click="switchMode('text')">文本</button>
-      <button :class="{ on: mode === 'file' }" @click="switchMode('file')">文件</button>
+      <button :class="{ on: mode === 'text' }" @click="switchMode('text')">{{ tt('文本') }}</button>
+      <button :class="{ on: mode === 'file' }" @click="switchMode('file')">{{ tt('文件') }}</button>
       <label class="opt">
-        <input v-model="uppercase" type="checkbox" />
-        大写输出
-      </label>
+        <input v-model="uppercase" type="checkbox" />{{ tt('大写输出') }}</label>
       <span class="spacer" />
-      <span class="hint">拖文件到窗口也可直接计算</span>
+      <span class="hint">{{ tt('拖文件到窗口也可直接计算') }}</span>
     </div>
 
     <div class="input-area">
@@ -252,7 +254,7 @@ computeAll(new TextEncoder().encode(text.value))
         v-model="text"
         class="text-input"
         spellcheck="false"
-        placeholder="输入要计算摘要的文本"
+        :placeholder="tt('输入要计算摘要的文本')"
       />
       <div v-else class="file-zone" @click="fileInputEl?.click()">
         <template v-if="fileInfo">
@@ -261,11 +263,11 @@ computeAll(new TextEncoder().encode(text.value))
             <p class="file-name">{{ fileInfo.name }}</p>
             <p class="file-sub">{{ formatSize(fileInfo.size) }}</p>
           </div>
-          <button class="btn" @click.stop="fileInputEl?.click()">更换文件</button>
+          <button class="btn" @click.stop="fileInputEl?.click()">{{ tt('更换文件') }}</button>
         </template>
         <template v-else>
           <span class="file-icon">⬆</span>
-          <p class="file-hint">点击选择文件，或把文件拖到这里</p>
+          <p class="file-hint">{{ tt('点击选择文件，或把文件拖到这里') }}</p>
         </template>
       </div>
     </div>
@@ -275,21 +277,27 @@ computeAll(new TextEncoder().encode(text.value))
         <span class="algo">{{ algo.name }}</span>
         <code class="digest">{{ formatValue(results[algo.id] || '') || '—' }}</code>
         <button class="mini" :disabled="!results[algo.id]" @click="copy(formatValue(results[algo.id]), algo.id)">
-          {{ copied === algo.id ? '已复制' : '复制' }}
+          {{ copied === algo.id ? tt('已复制') : tt('复制') }}
         </button>
       </div>
     </div>
 
     <div class="verify">
-      <label class="verify-label">校验</label>
-      <input v-model="expect" class="expect" placeholder="粘贴一个摘要，自动比对是哪种算法" spellcheck="false" />
+      <label class="verify-label">{{ tt('校验') }}</label>
+      <input v-model="expect" class="expect" :placeholder="tt('粘贴一个摘要，自动比对是哪种算法')" spellcheck="false" />
       <span v-if="expect" class="verify-result" :class="{ ok: matchedAlgos.length }">
-        {{ matchedAlgos.length ? `命中 ${matchedAlgos.map((id) => ALGOS.find((a) => a.id === id).name).join(' / ')}` : '未匹配' }}
+        {{
+          matchedAlgos.length
+            ? tt('命中 {names}', {
+                names: matchedAlgos.map((id) => ALGOS.find((a) => a.id === id).name).join(' / '),
+              })
+            : tt('未匹配')
+        }}
       </span>
     </div>
 
     <p v-if="error" class="err">{{ error }}</p>
-    <p v-if="computing" class="computing">计算中…</p>
+    <p v-if="computing" class="computing">{{ tt('计算中…') }}</p>
 
     <input ref="fileInputEl" type="file" hidden @change="onPickFile" />
   </div>

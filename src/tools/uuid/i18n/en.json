@@ -1,0 +1,16 @@
+{
+  "完全随机，通用标识": "Fully random, general purpose",
+  "带时间戳，可排序": "Timestamp-based, sortable",
+  "26 字符，按时间可排序": "26 chars, time-sortable",
+  "21 字符，类似 nanoid": "21 chars, nanoid-like",
+  "短 ID": "Short ID",
+  "类型": "Type",
+  "数量": "Count",
+  "大写": "Uppercase",
+  "无连字符": "No hyphens",
+  "重新生成": "Regenerate",
+  "已复制全部": "Copied all",
+  "复制全部": "Copy all",
+  "{a} 条 · {b} 字符": "{a} items · {b} chars",
+  "已复制": "Copied"
+}

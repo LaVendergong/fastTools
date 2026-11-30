@@ -1,4 +1,11 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('json')
+
+// 含双引号的示例文案放在脚本里，避免模板属性里的引号转义问题
+const PLACEHOLDER_INPUT = '在这里粘贴 JSON，如 {"a": 1}'
+
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 
@@ -71,16 +78,16 @@ async function copyOutput() {
   <div class="json-tool">
     <div class="toolbar">
       <span class="badge" :class="badgeClass">
-        <template v-if="!input.trim()">等待输入</template>
-        <template v-else-if="parsed.ok">✓ 有效 JSON</template>
-        <template v-else>✕ 解析失败</template>
+        <template v-if="!input.trim()">{{ tt('等待输入') }}</template>
+        <template v-else-if="parsed.ok">{{ tt('✓ 有效 JSON') }}</template>
+        <template v-else>{{ tt('✕ 解析失败') }}</template>
       </span>
 
       <span class="stats">
         <template v-if="parsed.ok && parsed.obj != null">
-          输入 {{ input.length }} 字符 · 输出 {{ output.length }} 字符
+          {{ tt('输入 {a} 字符 · 输出 {b} 字符', { a: input.length, b: output.length }) }}
         </template>
-        <template v-else-if="!input.trim()">粘贴或输入 JSON 后自动格式化</template>
+        <template v-else-if="!input.trim()">{{ tt('粘贴或输入 JSON 后自动格式化') }}</template>
       </span>
 
       <div class="right">
@@ -96,8 +103,8 @@ async function copyOutput() {
           </button>
         </div>
         <div class="segmented">
-          <button :class="{ on: !minified }" @click="minified = false">美化</button>
-          <button :class="{ on: minified }" @click="minified = true">压缩</button>
+          <button :class="{ on: !minified }" @click="minified = false">{{ tt('美化') }}</button>
+          <button :class="{ on: minified }" @click="minified = true">{{ tt('压缩') }}</button>
         </div>
       </div>
     </div>
@@ -107,19 +114,19 @@ async function copyOutput() {
         v-model="input"
         class="in"
         spellcheck="false"
-        placeholder='在这里粘贴 JSON，如 {"a": 1}'
+        :placeholder="tt(PLACEHOLDER_INPUT)"
       />
 
       <div class="panel">
         <div class="panel-head">
-          <span class="panel-title">输出</span>
+          <span class="panel-title">{{ tt('输出') }}</span>
           <button v-if="parsed.ok && parsed.obj != null" class="copy" @click="copyOutput">
-            {{ copied ? '已复制' : '复制' }}
+            {{ copied ? tt('已复制') : tt('复制') }}
           </button>
         </div>
         <div class="out" :class="{ error: !parsed.ok, placeholder: !input.trim() }">
           <template v-if="!parsed.ok">{{ parsed.error }}</template>
-          <template v-else>{{ output || '等待输入…' }}</template>
+          <template v-else>{{ output || tt('等待输入…') }}</template>
         </div>
       </div>
     </div>

@@ -1,0 +1,14 @@
+{
+  "等待输入": "Waiting for input",
+  "✓ 有效 JSON": "✓ Valid JSON",
+  "✕ 解析失败": "✕ Parse failed",
+  "输入 {a} 字符 · 输出 {b} 字符": "{a} chars in · {b} chars out",
+  "粘贴或输入 JSON 后自动格式化": "Paste JSON to format it automatically",
+  "美化": "Beautify",
+  "压缩": "Minify",
+  "输出": "Output",
+  "已复制": "Copied",
+  "复制": "Copy",
+  "等待输入…": "Waiting for input…",
+  "在这里粘贴 JSON，如 {\"a\": 1}": "Paste JSON here, e.g. {\"a\": 1}"
+}

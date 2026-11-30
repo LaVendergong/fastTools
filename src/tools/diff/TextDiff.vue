@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('diff')
+
 import { computed, ref } from 'vue'
 
 const MAX_LINES = 2000
@@ -164,55 +168,55 @@ async function loadSample() {
 <template>
   <div class="diff">
     <div class="toolbar">
-      <label class="chk"><input v-model="ignoreSpace" type="checkbox" /> 忽略空白</label>
-      <label class="chk"><input v-model="ignoreCase" type="checkbox" /> 忽略大小写</label>
+      <label class="chk"><input v-model="ignoreSpace" type="checkbox" /> {{ tt('忽略空白') }}</label>
+      <label class="chk"><input v-model="ignoreCase" type="checkbox" /> {{ tt('忽略大小写') }}</label>
       <span class="spacer" />
       <span class="stat">
         <b class="add">+{{ stats.add }}</b>
         <b class="del">-{{ stats.del }}</b>
-        <span class="same">{{ stats.same }} 行相同</span>
+        <span class="same">{{ tt('{n} 行相同', { n: stats.same }) }}</span>
       </span>
-      <button class="btn" @click="loadSample">示例</button>
-      <button class="btn" @click="swap">⇄ 交换</button>
-      <button class="btn" @click="clearAll">清空</button>
+      <button class="btn" @click="loadSample">{{ tt('示例') }}</button>
+      <button class="btn" @click="swap">{{ tt('⇄ 交换') }}</button>
+      <button class="btn" @click="clearAll">{{ tt('清空') }}</button>
       <button class="btn primary" :disabled="!diffRows.length" @click="copyDiff">
-        {{ copied ? '已复制' : '复制差异' }}
+        {{ copied ? tt('已复制') : tt('复制差异') }}
       </button>
     </div>
 
     <p v-if="tooLarge" class="err-bar">
-      文本超过 {{ MAX_LINES }} 行，为保护性能暂不对比，请分段处理
+      {{ tt('文本超过 {n} 行，为保护性能暂不对比，请分段处理', { n: MAX_LINES }) }}
     </p>
 
     <div class="body">
       <section class="pane">
         <header>
-          <span class="pane-title">原始文本</span>
-          <span class="pane-meta">{{ leftLines.length }} 行</span>
+          <span class="pane-title">{{ tt('原始文本') }}</span>
+          <span class="pane-meta">{{ tt('{n} 行', { n: leftLines.length }) }}</span>
         </header>
-        <textarea v-model="left" class="code" spellcheck="false" placeholder="粘贴原始文本" />
+        <textarea v-model="left" class="code" spellcheck="false" :placeholder="tt('粘贴原始文本')" />
       </section>
 
       <section class="pane">
         <header>
-          <span class="pane-title">修改后文本</span>
-          <span class="pane-meta">{{ rightLines.length }} 行</span>
+          <span class="pane-title">{{ tt('修改后文本') }}</span>
+          <span class="pane-meta">{{ tt('{n} 行', { n: rightLines.length }) }}</span>
         </header>
-        <textarea v-model="right" class="code" spellcheck="false" placeholder="粘贴修改后的文本" />
+        <textarea v-model="right" class="code" spellcheck="false" :placeholder="tt('粘贴修改后的文本')" />
       </section>
     </div>
 
     <section class="result">
       <header>
-        <span class="pane-title">对比结果</span>
+        <span class="pane-title">{{ tt('对比结果') }}</span>
         <span class="legend">
-          <i class="lg add" /> 新增
-          <i class="lg del" /> 删除
-          <i class="lg chg" /> 修改
+          <i class="lg add" /> {{ tt('新增') }}
+          <i class="lg del" /> {{ tt('删除') }}
+          <i class="lg chg" /> {{ tt('修改') }}
         </span>
       </header>
 
-      <div v-if="!diffRows.length" class="empty">两侧都填入内容后这里显示逐行差异</div>
+      <div v-if="!diffRows.length" class="empty">{{ tt('两侧都填入内容后这里显示逐行差异') }}</div>
 
       <div v-else class="rows">
         <div v-for="(row, i) in diffRows" :key="i" class="row" :class="row.type">
@@ -225,8 +229,9 @@ async function loadSample() {
     </section>
 
     <p class="hint">
-      逐行对比（LCS 算法），左侧为删除/修改前，右侧为新增/修改后；
-      「复制差异」输出 <code>-</code> / <code>+</code> 前缀的标准 diff 文本，可直接贴进 PR 或邮件。
+      {{ tt('逐行对比（LCS 算法），左侧为删除/修改前，右侧为新增/修改后；') }}
+      {{ tt('「复制差异」输出') }} <code>-</code> / <code>+</code>
+      {{ tt('前缀的标准 diff 文本，可直接贴进 PR 或邮件。') }}
     </p>
   </div>
 </template>

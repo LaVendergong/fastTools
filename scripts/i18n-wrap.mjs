@@ -30,6 +30,11 @@ try {
 let source = readFileSync(file, 'utf8')
 const report = []
 
+// 放进 tt('...') 时，单引号要转义；放进双引号属性里，双引号也要转义
+// 双引号在 Vue 属性里要用实体，否则模板解析会截断
+const esc = (text) =>
+  String(text).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;')
+
 for (const zh of Object.keys(dict)) {
   // 已经是 tt(...) 的跳过，保证可重复执行
   if (source.includes(`tt('${zh}')`) || source.includes(`tt("${zh}")`)) {
@@ -37,17 +42,25 @@ for (const zh of Object.keys(dict)) {
     continue
   }
 
+  const q = esc(zh)
   const patterns = [
     // 文本节点：>文案<（也处理独占一行、带缩进的情况）
-    [`>${zh}<`, `>{{ tt('${zh}') }}<`],
-    [`>\r\n${' '.repeat(8)}${zh}\r\n${' '.repeat(6)}<`, `>{{ tt('${zh}') }}<`],
-    [`>\r\n${' '.repeat(10)}${zh}\r\n${' '.repeat(8)}<`, `>{{ tt('${zh}') }}<`],
-    // 属性：title="文案" / alt="文案" / placeholder="文案"
-    [`title="${zh}"`, `:title="tt('${zh}')"`],
-    [`alt="${zh}"`, `:alt="tt('${zh}')"`],
-    [`placeholder="${zh}"`, `:placeholder="tt('${zh}')"`],
-    // 脚本里的对象字段：label: '文案'
-    [`label: '${zh}'`, `label: tt('${zh}')`],
+    [`>${zh}<`, `>{{ tt('${q}') }}<`],
+    [`>\r\n${' '.repeat(8)}${zh}\r\n${' '.repeat(6)}<`, `>{{ tt('${q}') }}<`],
+    [`>\r\n${' '.repeat(10)}${zh}\r\n${' '.repeat(8)}<`, `>{{ tt('${q}') }}<`],
+    // 属性：title / alt / placeholder，双引号与单引号都要处理
+    [`title="${zh}"`, `:title="tt('${q}')"`],
+    [`alt="${zh}"`, `:alt="tt('${q}')"`],
+    [`placeholder="${zh}"`, `:placeholder="tt('${q}')"`],
+    [`placeholder='${zh}'`, `:placeholder="tt('${q}')"`],
+    // 三目与 || 兜底：字符串字面量单独出现时可以直接包
+    [`? '${zh}'`, `? tt('${q}')`],
+    [`: '${zh}'`, `: tt('${q}')`],
+    [`|| '${zh}'`, `|| tt('${q}')`],
+    // 脚本里对象字段的文案
+    [`label: '${zh}'`, `label: tt('${q}')`],
+    [`name: '${zh}'`, `name: tt('${q}')`],
+    [`desc: '${zh}'`, `desc: tt('${q}')`],
   ]
 
   let hit = 0

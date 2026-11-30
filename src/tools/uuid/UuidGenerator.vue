@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('uuid')
+
 import { computed, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 
@@ -13,10 +17,10 @@ const noDash = ref(saved.noDash ?? false)
 const type = ref(saved.type ?? 'v4')
 
 const TYPES = [
-  { id: 'v4', name: 'UUID v4', desc: '完全随机，通用标识', len: 36 },
-  { id: 'v7', name: 'UUID v7', desc: '带时间戳，可排序', len: 36 },
-  { id: 'ulid', name: 'ULID', desc: '26 字符，按时间可排序', len: 26 },
-  { id: 'short', name: '短 ID', desc: '21 字符，类似 nanoid', len: 21 },
+  { id: 'v4', name: 'UUID v4', desc: tt('完全随机，通用标识'), len: 36 },
+  { id: 'v7', name: 'UUID v7', desc: tt('带时间戳，可排序'), len: 36 },
+  { id: 'ulid', name: 'ULID', desc: tt('26 字符，按时间可排序'), len: 26 },
+  { id: 'short', name: tt('短 ID'), desc: tt('21 字符，类似 nanoid'), len: 21 },
 ]
 
 const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
@@ -140,12 +144,12 @@ async function copy(value, key) {
 <template>
   <div class="uuid-tool">
     <div class="toolbar">
-      <span class="label">类型</span>
+      <span class="label">{{ tt('类型') }}</span>
       <select v-model="type" class="select">
         <option v-for="t in TYPES" :key="t.id" :value="t.id">{{ t.name }}</option>
       </select>
 
-      <span class="label">数量</span>
+      <span class="label">{{ tt('数量') }}</span>
       <select v-model.number="count" class="select">
         <option v-for="n in COUNTS" :key="n" :value="n">{{ n }}</option>
       </select>
@@ -155,23 +159,19 @@ async function copy(value, key) {
         class="toggle"
         :class="{ on: upper }"
         @click="upper = !upper"
-      >
-        大写
-      </button>
+      >{{ tt('大写') }}</button>
       <button
         v-if="type === 'v4' || type === 'v7'"
         class="toggle"
         :class="{ on: noDash }"
         @click="noDash = !noDash"
-      >
-        无连字符
-      </button>
+      >{{ tt('无连字符') }}</button>
       <span class="type-desc">{{ TYPES.find((t) => t.id === type)?.desc }}</span>
 
       <div class="right">
-        <button class="tbtn" @click="generate">重新生成</button>
+        <button class="tbtn" @click="generate">{{ tt('重新生成') }}</button>
         <button class="tbtn primary" @click="copy(list.join('\n'), 'all')">
-          {{ copiedKey === 'all' ? '已复制全部' : '复制全部' }}
+          {{ copiedKey === 'all' ? tt('已复制全部') : tt('复制全部') }}
         </button>
       </div>
     </div>
@@ -179,13 +179,15 @@ async function copy(value, key) {
     <div class="panel">
       <div class="panel-head">
         <span class="panel-title">{{ TYPES.find((t) => t.id === type)?.name }}</span>
-        <span class="mini">{{ list.length }} 条 · {{ list[0]?.length || 0 }} 字符</span>
+        <span class="mini">{{
+        tt('{a} 条 · {b} 字符', { a: list.length, b: list[0]?.length || 0 })
+      }}</span>
       </div>
       <div class="list">
         <div v-for="(id, i) in list" :key="i" class="row" @click="copy(id, i)">
           <span class="idx">{{ i + 1 }}</span>
           <code>{{ id }}</code>
-          <span class="copied" :class="{ show: copiedKey === i }">已复制</span>
+          <span class="copied" :class="{ show: copiedKey === i }">{{ tt('已复制') }}</span>
         </div>
       </div>
     </div>

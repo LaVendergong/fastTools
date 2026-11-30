@@ -1,0 +1,17 @@
+{
+  "文本": "Text",
+  "文件": "File",
+  "大写输出": "Uppercase output",
+  "拖文件到窗口也可直接计算": "You can also drop a file onto the window",
+  "输入要计算摘要的文本": "Text to hash",
+  "更换文件": "Change file",
+  "点击选择文件，或把文件拖到这里": "Click to choose a file, or drop it here",
+  "已复制": "Copied",
+  "复制": "Copy",
+  "校验": "Verify",
+  "粘贴一个摘要，自动比对是哪种算法": "Paste a digest to match against algorithms",
+  "命中 {names}": "Matched {names}",
+  "未匹配": "No match",
+  "计算中…": "Computing…",
+  "当前环境不支持 WebCrypto（需 HTTPS 或 localhost），仅能计算 MD5": "WebCrypto is unavailable (needs HTTPS or localhost); only MD5 works"
+}

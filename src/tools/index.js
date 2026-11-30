@@ -89,6 +89,7 @@ const SshConfigGenerator = lazy(() => import('./ssh/SshConfigGenerator.vue'))
 const GitCommandBuilder = lazy(() => import('./git/GitCommandBuilder.vue'))
 const SchemaValidator = lazy(() => import('./schema/SchemaValidator.vue'))
 const QrBatchGenerator = lazy(() => import('./qr-batch/QrBatchGenerator.vue'))
+const SvgViewer = lazy(() => import('./svg/SvgViewer.vue'))
 
 
 /**
@@ -629,6 +630,15 @@ const rawTools = [
     hue: 50,
     category: 'media',
     component: FaviconGenerator,
+  },
+  {
+    id: 'svg',
+    name: 'SVG 查看',
+    desc: '预览、检查与优化 SVG 图标',
+    glyph: '◇',
+    hue: 280,
+    category: 'media',
+    component: SvgViewer,
   },
   {
     id: 'qr-design',

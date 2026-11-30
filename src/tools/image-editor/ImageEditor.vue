@@ -1,5 +1,9 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue'
+import { useToolT } from '../../lib/useI18n.js'
+
+// 工具内部文案：中文原文作为 key，译文在同目录 i18n/en.json
+const tt = useToolT('image-editor')
 
 const FILTER_DEFAULTS = { brightness: 100, contrast: 100, saturate: 100, grayscale: 0, blur: 0 }
 const SCALES = [25, 50, 75, 100]
@@ -151,7 +155,7 @@ watch(
 const cropMode = ref(false)
 const crop = reactive({ x: 0.1, y: 0.1, w: 0.8, h: 0.8 })
 const CROP_PRESETS = [
-  { label: '自由', w: 0.8, h: 0.8 },
+  { label: tt('自由'), w: 0.8, h: 0.8 },
   { label: '1:1', w: 0.7, h: 0.7 },
   { label: '4:3', w: 0.8, h: 0.6 },
   { label: '16:9', w: 0.9, h: 0.506 },
@@ -272,22 +276,18 @@ async function copySize() {
 <template>
   <div class="editor">
     <div class="bar">
-      <button class="tbtn" @click="fileInputEl?.click()">打开图片</button>
+      <button class="tbtn" @click="fileInputEl?.click()">{{ tt('打开图片') }}</button>
       <i class="vline" />
-      <button class="tbtn" :disabled="!photo" @click="rotateBy(90)">旋转 90°</button>
-      <button class="tbtn" :disabled="!photo" @click="rotateBy(-90)">旋转 -90°</button>
-      <button class="tbtn" :class="{ on: flipH }" :disabled="!photo" @click="flipH = !flipH">
-        水平翻转
-      </button>
-      <button class="tbtn" :class="{ on: flipV }" :disabled="!photo" @click="flipV = !flipV">
-        垂直翻转
-      </button>
+      <button class="tbtn" :disabled="!photo" @click="rotateBy(90)">{{ tt('旋转 90°') }}</button>
+      <button class="tbtn" :disabled="!photo" @click="rotateBy(-90)">{{ tt('旋转 -90°') }}</button>
+      <button class="tbtn" :class="{ on: flipH }" :disabled="!photo" @click="flipH = !flipH">{{ tt('水平翻转') }}</button>
+      <button class="tbtn" :class="{ on: flipV }" :disabled="!photo" @click="flipV = !flipV">{{ tt('垂直翻转') }}</button>
       <i class="vline" />
-      <button class="tbtn" :disabled="!photo || undoStack.length < 2" title="撤销" @click="undo">
-        撤销
+      <button class="tbtn" :disabled="!photo || undoStack.length < 2" :title="tt('撤销')" @click="undo">
+        {{ tt('撤销') }}
       </button>
-      <button class="tbtn" :disabled="!redoStack.length" title="重做" @click="redo">重做</button>
-      <button class="tbtn" :disabled="!photo" @click="reset">重置</button>
+      <button class="tbtn" :disabled="!redoStack.length" :title="tt('重做')" @click="redo">{{ tt('重做') }}</button>
+      <button class="tbtn" :disabled="!photo" @click="reset">{{ tt('重置') }}</button>
       <span v-if="photo" class="meta">
         {{ photo.name }} · {{ photo.width }}×{{ photo.height }} · {{ formatSize(photo.size) }}
       </span>
@@ -307,7 +307,7 @@ async function copySize() {
             :src="photo.src"
             class="photo"
             :style="{ filter: filterCss, transform: transformCss }"
-            alt="编辑预览"
+            :alt="tt('编辑预览')"
           />
           <div
             v-if="cropMode"
@@ -324,14 +324,14 @@ async function copySize() {
         </div>
         <div v-else class="placeholder">
           <div class="drop-icon">🖼️</div>
-          <p class="drop-title">拖入图片或点击选择</p>
-          <p class="drop-sub">支持 PNG / JPEG / WebP / GIF / BMP / SVG，本地处理不上传</p>
+          <p class="drop-title">{{ tt('拖入图片或点击选择') }}</p>
+          <p class="drop-sub">{{ tt('支持 PNG / JPEG / WebP / GIF / BMP / SVG，本地处理不上传') }}</p>
         </div>
       </div>
 
       <div class="side">
         <div class="panel">
-          <div class="panel-head"><span class="panel-title">调整</span></div>
+          <div class="panel-head"><span class="panel-title">{{ tt('调整') }}</span></div>
           <div class="pane">
             <div class="crop-row">
               <button
@@ -340,61 +340,61 @@ async function copySize() {
                 :disabled="!photo"
                 @click="cropMode = !cropMode"
               >
-                {{ cropMode ? '退出裁剪' : '裁剪' }}
+                {{ cropMode ? tt('退出裁剪') : tt('裁剪') }}
               </button>
               <template v-if="cropMode">
                 <button v-for="p in CROP_PRESETS" :key="p.label" class="chip" @click="setPreset(p)">
                   {{ p.label }}
                 </button>
-                <button class="tbtn primary" @click="applyCrop">应用</button>
+                <button class="tbtn primary" @click="applyCrop">{{ tt('应用') }}</button>
               </template>
             </div>
 
             <div v-if="cropMode" class="crop-sliders">
               <div class="ctrl">
-                <label>水平</label>
+                <label>{{ tt('水平') }}</label>
                 <input v-model.number="crop.x" type="range" min="0" max="0.9" step="0.01" />
                 <span class="val">{{ Math.round(crop.x * 100) }}%</span>
               </div>
               <div class="ctrl">
-                <label>垂直</label>
+                <label>{{ tt('垂直') }}</label>
                 <input v-model.number="crop.y" type="range" min="0" max="0.9" step="0.01" />
                 <span class="val">{{ Math.round(crop.y * 100) }}%</span>
               </div>
               <div class="ctrl">
-                <label>宽度</label>
+                <label>{{ tt('宽度') }}</label>
                 <input v-model.number="crop.w" type="range" min="0.05" max="1" step="0.01" />
                 <span class="val">{{ Math.round(crop.w * 100) }}%</span>
               </div>
               <div class="ctrl">
-                <label>高度</label>
+                <label>{{ tt('高度') }}</label>
                 <input v-model.number="crop.h" type="range" min="0.05" max="1" step="0.01" />
                 <span class="val">{{ Math.round(crop.h * 100) }}%</span>
               </div>
             </div>
 
             <div class="ctrl">
-              <label>亮度</label>
+              <label>{{ tt('亮度') }}</label>
               <input v-model.number="filters.brightness" type="range" min="0" max="200" />
               <span class="val">{{ filters.brightness }}%</span>
             </div>
             <div class="ctrl">
-              <label>对比度</label>
+              <label>{{ tt('对比度') }}</label>
               <input v-model.number="filters.contrast" type="range" min="0" max="200" />
               <span class="val">{{ filters.contrast }}%</span>
             </div>
             <div class="ctrl">
-              <label>饱和度</label>
+              <label>{{ tt('饱和度') }}</label>
               <input v-model.number="filters.saturate" type="range" min="0" max="200" />
               <span class="val">{{ filters.saturate }}%</span>
             </div>
             <div class="ctrl">
-              <label>灰度</label>
+              <label>{{ tt('灰度') }}</label>
               <input v-model.number="filters.grayscale" type="range" min="0" max="100" />
               <span class="val">{{ filters.grayscale }}%</span>
             </div>
             <div class="ctrl">
-              <label>模糊</label>
+              <label>{{ tt('模糊') }}</label>
               <input v-model.number="filters.blur" type="range" min="0" max="20" step="0.5" />
               <span class="val">{{ filters.blur }}px</span>
             </div>
@@ -402,17 +402,17 @@ async function copySize() {
         </div>
 
         <div class="panel">
-          <div class="panel-head"><span class="panel-title">输出</span></div>
+          <div class="panel-head"><span class="panel-title">{{ tt('输出') }}</span></div>
           <div class="pane">
             <div class="ctrl">
-              <label>格式</label>
+              <label>{{ tt('格式') }}</label>
               <select v-model="format" class="select">
                 <option v-for="f in FORMATS" :key="f.value" :value="f.value">{{ f.label }}</option>
               </select>
               <span class="val">{{ outputSize ? `${outputSize.w}×${outputSize.h}` : '—' }}</span>
             </div>
             <div class="ctrl">
-              <label>质量</label>
+              <label>{{ tt('质量') }}</label>
               <input
                 v-model.number="quality"
                 type="range"
@@ -423,7 +423,7 @@ async function copySize() {
               <span class="val">{{ qualityEnabled ? `${quality}%` : '—' }}</span>
             </div>
             <div class="ctrl">
-              <label>缩放</label>
+              <label>{{ tt('缩放') }}</label>
               <div class="segmented">
                 <button
                   v-for="s in SCALES"
@@ -437,20 +437,22 @@ async function copySize() {
             </div>
 
             <button class="export" :disabled="!photo || exporting" @click="exportImage">
-              {{ exporting ? '导出中…' : '导出' }}
+              {{ exporting ? tt('导出中…') : tt('导出') }}
             </button>
 
             <div v-if="result" class="result">
               <p class="result-line">
                 <code>{{ formatSize(result.size) }}</code>
-                <span v-if="result.saved > 0" class="saved">比原图小 {{ result.saved }}%</span>
+                <span v-if="result.saved > 0" class="saved">{{
+        tt('比原图小 {n}%', { n: result.saved })
+      }}</span>
               </p>
               <p class="result-sub">
                 {{ result.width }}×{{ result.height }} · {{ format.split('/')[1].toUpperCase() }}
               </p>
               <div class="result-actions">
-                <a class="download" :href="result.url" :download="result.name">保存到本地</a>
-                <button class="copy" @click="copySize">{{ copied ? '已复制' : '复制信息' }}</button>
+                <a class="download" :href="result.url" :download="result.name">{{ tt('保存到本地') }}</a>
+                <button class="copy" @click="copySize">{{ copied ? tt('已复制') : tt('复制信息') }}</button>
               </div>
             </div>
           </div>

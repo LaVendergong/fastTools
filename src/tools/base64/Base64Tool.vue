@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('base64')
+
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 
@@ -131,7 +135,7 @@ const result = computed(() => {
     return {
       ok: false,
       text: '',
-      error: mode.value === 'decode' ? '不是合法的 Base64 内容' : '编码失败',
+      error: mode.value === 'decode' ? tt('不是合法的 Base64 内容') : tt('编码失败'),
       image: null,
     }
   }
@@ -211,9 +215,9 @@ async function copyText(value) {
   <div class="b64-tool">
     <div class="toolbar">
       <div class="segmented">
-        <button :class="{ on: mode === 'encode' }" @click="mode = 'encode'">文本编码</button>
-        <button :class="{ on: mode === 'decode' }" @click="mode = 'decode'">文本解码</button>
-        <button :class="{ on: mode === 'file' }" @click="mode = 'file'">文件</button>
+        <button :class="{ on: mode === 'encode' }" @click="mode = 'encode'">{{ tt('文本编码') }}</button>
+        <button :class="{ on: mode === 'decode' }" @click="mode = 'decode'">{{ tt('文本解码') }}</button>
+        <button :class="{ on: mode === 'file' }" @click="mode = 'file'">{{ tt('文件') }}</button>
       </div>
 
       <button
@@ -229,20 +233,22 @@ async function copyText(value) {
         <template v-if="fileInfo">
           {{ formatSize(fileInfo.size) }} → {{ formatSize(fileBase64.length) }}
         </template>
-        <template v-else>选择文件后自动生成 Base64</template>
+        <template v-else>{{ tt('选择文件后自动生成 Base64') }}</template>
       </span>
-      <span v-else class="stats">{{ input.length }} → {{ result.text.length }} 字符</span>
+      <span v-else class="stats">{{
+        tt('{a} → {b} 字符', { a: input.length, b: result.text.length })
+      }}</span>
 
       <div class="right">
         <template v-if="mode === 'file'">
           <button class="tbtn" :disabled="!fileInfo" @click="copyText(fileOutput)">
-            {{ copied ? '已复制' : '复制' }}
+            {{ copied ? tt('已复制') : tt('复制') }}
           </button>
         </template>
         <template v-else>
-          <button class="tbtn" :disabled="!result.ok || !result.text" @click="swap">互换</button>
+          <button class="tbtn" :disabled="!result.ok || !result.text" @click="swap">{{ tt('互换') }}</button>
           <button class="tbtn" :disabled="!result.ok || !result.text" @click="copyText(result.text)">
-            {{ copied ? '已复制' : '复制' }}
+            {{ copied ? tt('已复制') : tt('复制') }}
           </button>
         </template>
       </div>
@@ -262,31 +268,32 @@ async function copyText(value) {
             <div v-else class="doc">📄</div>
             <p class="file-name">{{ fileInfo.name }}</p>
             <p class="file-sub">
-              {{ fileInfo.type || '未知类型' }} · {{ formatSize(fileInfo.size) }} · 点击更换
+              {{ fileInfo.type || tt('未知类型') }} · {{ formatSize(fileInfo.size) }} ·
+              {{ tt('点击更换') }}
             </p>
           </template>
           <template v-else>
             <div class="doc">＋</div>
-            <p class="file-name">拖入文件或点击选择</p>
-            <p class="file-sub">图片、PDF、字体等任意文件</p>
+            <p class="file-name">{{ tt('拖入文件或点击选择') }}</p>
+            <p class="file-sub">{{ tt('图片、PDF、字体等任意文件') }}</p>
           </template>
           <input ref="fileInputEl" type="file" class="hidden" @change="onPickFile" />
         </div>
 
         <div class="panel">
           <div class="panel-head">
-            <span class="panel-title">Base64 结果</span>
+            <span class="panel-title">{{ tt('Base64 结果') }}</span>
             <div v-if="fileInfo" class="segmented small">
               <button :class="{ on: outputMode === 'dataurl' }" @click="outputMode = 'dataurl'">
                 DataURL
               </button>
               <button :class="{ on: outputMode === 'raw' }" @click="outputMode = 'raw'">
-                纯 Base64
+                {{ tt('纯 Base64') }}
               </button>
             </div>
           </div>
           <div class="out" :class="{ placeholder: !fileInfo }">
-            {{ fileInfo ? fileOutput : '选择文件后自动转换…' }}
+            {{ fileInfo ? fileOutput : tt('选择文件后自动转换…') }}
           </div>
         </div>
       </template>
@@ -297,16 +304,26 @@ async function copyText(value) {
           class="in"
           spellcheck="false"
           :placeholder="
-            mode === 'encode' ? '输入要编码的文本（支持中文）' : '粘贴 Base64 或 data:image/... 开头的 DataURL'
+            mode === 'encode'
+          ? tt('输入要编码的文本（支持中文）')
+          : tt('粘贴 Base64 或 data:image/... 开头的 DataURL')
           "
         />
 
         <div class="panel">
           <div class="panel-head">
             <span class="panel-title">
-              {{ result.file ? (result.file.image ? '图片预览' : '文件内容') : mode === 'encode' ? 'Base64 结果' : '解码结果' }}
+              {{
+          result.file
+            ? result.file.image
+              ? tt('图片预览')
+              : tt('文件内容')
+            : mode === 'encode'
+              ? tt('Base64 结果')
+              : tt('解码结果')
+        }}
             </span>
-            <button v-if="result.file" class="tbtn small" @click="downloadDecoded">下载文件</button>
+            <button v-if="result.file" class="tbtn small" @click="downloadDecoded">{{ tt('下载文件') }}</button>
           </div>
 
           <div v-if="result.file && result.file.image" class="image-view">
@@ -321,12 +338,12 @@ async function copyText(value) {
                 {{ result.file.mime }} · {{ formatSize(result.file.size) }}
               </p>
             </div>
-            <button class="tbtn" @click="downloadDecoded">下载</button>
+            <button class="tbtn" @click="downloadDecoded">{{ tt('下载') }}</button>
           </div>
 
           <div v-else class="out" :class="{ error: !result.ok, placeholder: !input.trim() }">
             <template v-if="!result.ok">{{ result.error }}</template>
-            <template v-else>{{ result.text || '等待输入…' }}</template>
+            <template v-else>{{ result.text || tt('等待输入…') }}</template>
           </div>
         </div>
       </template>

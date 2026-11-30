@@ -38,6 +38,39 @@ npm run build    # 构建
 2. 在 `src/locales/index.js` 的 `LOCALES` 里加进去，并补一行 `MESSAGES` 映射；
 3. 工具名翻译（可选）：在 `src/locales/tools.en.js` 按工具 id 补 `[名称, 描述]`，缺条目自动回落中文，不会出现空标题。
 
+### 工具内部文案
+
+每个工具自带翻译文件，放在自己的目录下，互不影响：
+
+```
+src/tools/image-editor/
+├── ImageEditor.vue
+└── i18n/
+    └── en.json      ← { "打开图片": "Open image", ... }
+```
+
+组件里用 `tt()` 包一层，**中文原文就是 key**：
+
+```js
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('image-editor')
+```
+
+```html
+<button>{{ tt('打开图片') }}</button>
+<span :title="tt('撤销')">…</span>
+<span>{{ tt('比原图小 {n}%', { n: 12 }) }}</span>
+```
+
+好处是**可以逐个工具增量接入**：没有 `i18n/en.json` 的工具照常显示中文，不会出现空白或 key 名。新增语言只要在同一目录再放一个 `zh-TW.json`。
+
+批量包裹用脚本，它会读该工具的 `i18n/en.json`，把模板里的普通文本、`title`/`alt`/`placeholder` 属性和脚本里的 `label: '...'` 自动包成 `tt(...)`：
+
+```bash
+node scripts/i18n-wrap.mjs src/tools/pdf/PdfTool.vue pdf
+```
+
 ### 组件里怎么用
 
 ```js
@@ -63,6 +96,8 @@ const { t } = useI18n()
 | 无多余 key | 改文案后残留的旧 key 会被揪出来 |
 | 7 个分类都有翻译 | 新增分类必须补文案 |
 | 75 个工具 id 都有英文 | 新增工具必须补 `tools.en.js` |
+| 工具 i18n JSON 的 key 能在组件里找到 | 改了中文原字却忘了改 JSON，会立刻报出来 |
+| 用了 `tt()` 必须引入 `useToolT` | 防止复制组件时漏掉 import |
 
 核心逻辑（取值、插值、回落、语言探测）在 `src/lib/i18n.js`，是纯函数，不依赖 Vue，可以直接单测。
 

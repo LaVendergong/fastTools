@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('sql-code')
+
 import { computed, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 import { useCopy } from '../../lib/useCopy'
@@ -8,15 +12,15 @@ const { copied, copy: copyText } = useCopy()
 const SAMPLE = `CREATE TABLE \`sys_user\` (
   \`user_id\` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '用户ID',
   \`dept_id\` bigint(20) DEFAULT NULL COMMENT '部门ID',
-  \`user_name\` varchar(30) NOT NULL COMMENT '用户账号',
-  \`nick_name\` varchar(30) NOT NULL COMMENT '用户昵称',
+  \`user_name\` varchar(30) NOT NULL COMMENT tt('用户账号'),
+  \`nick_name\` varchar(30) NOT NULL COMMENT tt('用户昵称'),
   \`email\` varchar(50) DEFAULT '' COMMENT '用户邮箱',
   \`phone\` varchar(11) DEFAULT '' COMMENT '手机号码',
   \`status\` char(1) DEFAULT '0' COMMENT '帐号状态（0正常 1停用）',
   \`balance\` decimal(10,2) DEFAULT 0.00 COMMENT '账户余额',
   \`create_time\` datetime DEFAULT NULL COMMENT '创建时间',
   PRIMARY KEY (\`user_id\`)
-) ENGINE=InnoDB AUTO_INCREMENT=100 DEFAULT CHARSET=utf8mb4 COMMENT='用户信息表';`
+) ENGINE=InnoDB AUTO_INCREMENT=100 DEFAULT CHARSET=utf8mb4 COMMENT=tt('用户信息表');`
 
 const STORAGE_KEY = 'toolbox:sqlcode'
 
@@ -100,7 +104,7 @@ const parsed = computed(() => {
 
   const tableMatch = /create\s+table\s+(?:if\s+not\s+exists\s+)?([`"']?[\w.]+[`"']?)/i.exec(text)
   if (!tableMatch) {
-    error.value = '没找到 CREATE TABLE 语句'
+    error.value = tt('没找到 CREATE TABLE 语句')
     return null
   }
 
@@ -109,7 +113,7 @@ const parsed = computed(() => {
 
   const open = text.indexOf('(', tableMatch.index)
   if (open < 0) {
-    error.value = '建表语句缺少括号'
+    error.value = tt('建表语句缺少括号')
     return null
   }
 
@@ -126,7 +130,7 @@ const parsed = computed(() => {
     }
   }
   if (close < 0) {
-    error.value = '建表语句括号不匹配'
+    error.value = tt('建表语句括号不匹配')
     return null
   }
 
@@ -234,7 +238,7 @@ const entityCode = computed(() => {
     ...imports.map((i) => `import ${i};`),
     '',
     '/**',
-    ` * ${info.tableComment || info.tableName} 实体类`,
+    ` * ${info.tableComment || info.tableName} ${tt('实体类')}`,
     ' */',
     '@Data',
     `public class ${name} {`,
@@ -310,7 +314,7 @@ const vueCode = computed(() => {
   const searchLines = searchCols
     .map(
       (c) => `      <el-form-item label="${c.comment || c.name}" prop="${camel(c.name)}">
-        <el-input v-model="queryParams.${camel(c.name)}" placeholder="请输入${c.comment || c.name}" clearable
+        <el-input v-model="queryParams.${camel(c.name)}" placeholder=tt('请输入${c.comment || c.name}') clearable
           @keyup.enter="handleQuery" />
       </el-form-item>`,
     )
@@ -319,7 +323,7 @@ const vueCode = computed(() => {
   const formLines = formCols
     .map(
       (c) => `        <el-form-item label="${c.comment || c.name}" prop="${camel(c.name)}">
-          <el-input v-model="form.${camel(c.name)}" placeholder="请输入${c.comment || c.name}" />
+          <el-input v-model="form.${camel(c.name)}" placeholder=tt('请输入${c.comment || c.name}') />
         </el-form-item>`,
     )
     .join('\n')
@@ -334,18 +338,18 @@ const vueCode = computed(() => {
     <el-form ref="queryRef" :model="queryParams" :inline="true">
 ${searchLines}
       <el-form-item>
-        <el-button type="primary" @click="handleQuery">搜索</el-button>
-        <el-button @click="resetQuery">重置</el-button>
-        <el-button type="success" @click="handleAdd">新增</el-button>
+        <el-button type="primary" @click="handleQuery">{{ tt('搜索') }}</el-button>
+        <el-button @click="resetQuery">{{ tt('重置') }}</el-button>
+        <el-button type="success" @click="handleAdd">{{ tt('新增') }}</el-button>
       </el-form-item>
     </el-form>
 
     <el-table v-loading="loading" :data="list" border>
 ${colLines}
-      <el-table-column label="操作" width="140" fixed="right">
+      <el-table-column :label="tt('操作')" width="140" fixed="right">
         <template #default="{ row }">
-          <el-button link type="primary" @click="handleEdit(row)">修改</el-button>
-          <el-button link type="danger" @click="handleDelete(row)">删除</el-button>
+          <el-button link type="primary" @click="handleEdit(row)">{{ tt('修改') }}</el-button>
+          <el-button link type="danger" @click="handleDelete(row)">{{ tt('删除') }}</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -360,13 +364,13 @@ ${colLines}
       @change="getList"
     />
 
-    <el-dialog v-model="open" :title="form.${pkName} ? '修改' : '新增'" width="620px">
+    <el-dialog v-model="open" :title=tt('form.${pkName} ? \'修改\' : \'新增\'') width="620px">
       <el-form ref="formRef" :model="form" label-width="110px">
 ${formLines}
       </el-form>
       <template #footer>
-        <el-button @click="open = false">取消</el-button>
-        <el-button type="primary" @click="submitForm">确定</el-button>
+        <el-button @click="open = false">{{ tt('取消') }}</el-button>
+        <el-button type="primary" @click="submitForm">{{ tt('确定') }}</el-button>
       </template>
     </el-dialog>
   </div>
@@ -458,9 +462,9 @@ onMounted(getList)
 })
 
 const TABS = [
-  { id: 'entity', name: 'Java 实体', file: 'Entity.java' },
+  { id: 'entity', name: tt('Java 实体'), file: 'Entity.java' },
   { id: 'mapper', name: 'Mapper', file: 'Mapper.java' },
-  { id: 'vue', name: 'Vue 页面', file: 'index.vue' },
+  { id: 'vue', name: tt('Vue 页面'), file: 'index.vue' },
 ]
 
 const currentCode = computed(() => {
@@ -529,28 +533,26 @@ watch(
 <template>
   <div class="sql2c">
     <div class="toolbar">
-      <span class="label">建表语句</span>
+      <span class="label">{{ tt('建表语句') }}</span>
       <span v-if="parsed" class="meta">
         {{ parsed.tableName }} · {{ parsed.columns.length }} 列 · 实体 {{ entityName }}
       </span>
 
       <span class="spacer" />
-      <label class="opt">
-        包名
+      <label class="opt">{{ tt('包名') }}
         <input v-model="pkg" class="tiny-input wide" spellcheck="false" />
       </label>
       <label class="opt">
-        表前缀
+        {{ tt('表前缀') }}
         <input v-model="prefix" class="tiny-input" placeholder="sys_" spellcheck="false" />
       </label>
-      <label class="opt">
-        类名
+      <label class="opt">{{ tt('类名') }}
         <input v-model="className" class="tiny-input" :placeholder="entityName" spellcheck="false" />
       </label>
       <button class="btn" @click="loadSample">示例</button>
       <button class="btn" :disabled="!currentCode" @click="download">下载</button>
       <button class="btn primary" :disabled="!currentCode" @click="copy">
-        {{ copied ? '已复制' : '复制' }}
+        {{ copied ? '已复制' : tt('复制') }}
       </button>
     </div>
 
@@ -560,7 +562,7 @@ watch(
       <section class="pane">
         <header>
           <span class="pane-title">CREATE TABLE</span>
-          <span class="pane-meta">粘贴 MySQL 建表语句</span>
+          <span class="pane-meta">{{ tt('粘贴 MySQL 建表语句') }}</span>
         </header>
         <textarea v-model="ddl" class="code" spellcheck="false" placeholder="CREATE TABLE ..." />
       </section>
@@ -583,7 +585,7 @@ watch(
 
     <p class="hint">
       解析 MySQL DDL：列名、类型、注释、可空、自增、主键都会识别。
-      实体默认用 Lombok <code>@Data</code>；Mapper 是 MyBatis 注解接口；Vue 页面基于 Element Plus，
+      实体默认用 Lombok <code>@Data</code>；Mapper 是 MyBatis 注解接口；{{ tt('Vue 页面') }}基于 Element Plus，
       接口路径按 <code>/表名/list</code> 生成，请按项目实际调整。
     </p>
   </div>

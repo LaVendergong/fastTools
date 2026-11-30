@@ -236,7 +236,7 @@ async function copyText(value) {
         <template v-else>{{ tt('选择文件后自动生成 Base64') }}</template>
       </span>
       <span v-else class="stats">{{
-        tt('{a} → {b} 字符', { a: input.length, b: result.text.length })
+        tt(tt('{a} → {b} 字符'), { a: input.length, b: result.text.length })
       }}</span>
 
       <div class="right">

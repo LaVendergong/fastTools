@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('unicode')
+
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 
@@ -111,25 +115,25 @@ async function copyOutput() {
   <div class="uni-tool">
     <div class="toolbar">
       <div class="segmented">
-        <button :class="{ on: mode === 'encode' }" @click="mode = 'encode'">中文 → Unicode</button>
-        <button :class="{ on: mode === 'decode' }" @click="mode = 'decode'">Unicode → 中文</button>
+        <button :class="{ on: mode === 'encode' }" @click="mode = 'encode'">{{ tt('中文 → Unicode') }}</button>
+        <button :class="{ on: mode === 'decode' }" @click="mode = 'decode'">{{ tt('Unicode → 中文') }}</button>
       </div>
 
       <button
         v-if="mode === 'encode'"
         class="toggle"
         :class="{ on: nonAsciiOnly }"
-        title="开启后英文、数字、标点等 ASCII 字符保持原样"
+        :title="tt('开启后英文、数字、标点等 ASCII 字符保持原样')"
         @click="nonAsciiOnly = !nonAsciiOnly"
       >
-        仅转义非 ASCII
+        {{ tt('仅转义非 ASCII') }}
       </button>
 
-      <span class="stats">{{ input.length }} → {{ result.text.length }} 字符</span>
+      <span class="stats">{{ input.length }} → {{ result.text.length }} {{ tt('字符') }}</span>
 
       <div class="right">
         <button class="tbtn" :disabled="!result.text" @click="copyOutput">
-          {{ copied ? '已复制' : '复制' }}
+          {{ copied ? tt('已复制') : tt('复制') }}
         </button>
       </div>
     </div>
@@ -140,17 +144,17 @@ async function copyOutput() {
         class="in"
         spellcheck="false"
         :placeholder="
-          mode === 'encode' ? '输入中文或任意文本，如：你好' : '粘贴转义序列，如：\\u4F60\\u597D'
+          mode === 'encode' ? tt('输入中文或任意文本，如：你好') : tt('粘贴转义序列，如：\\\\u4F60\\\\u597D')
         "
       />
 
       <div class="panel">
         <div class="panel-head">
-          <span class="panel-title">{{ mode === 'encode' ? 'Unicode 结果' : '中文结果' }}</span>
+          <span class="panel-title">{{ mode === 'encode' ? tt('Unicode 结果') : tt('中文结果') }}</span>
           <span v-if="result.note" class="note">{{ result.note }}</span>
         </div>
         <div class="out" :class="{ placeholder: !result.text }">
-          {{ result.text || '等待输入…' }}
+          {{ result.text || tt('等待输入…') }}
         </div>
       </div>
     </div>

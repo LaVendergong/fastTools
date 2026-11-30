@@ -1,0 +1,18 @@
+{
+  "已复制": "Duplicated",
+  "格式化": "Format",
+  "draft-07 / 2020-12 常用关键字": "draft-07 / 2020-12 Common Keywords",
+  "✓ 校验通过": "✓ Validation passed",
+  "处不符合": "Non-compliant",
+  "复制错误": "Copy error",
+  "形式，能直接定位到出错字段。": "Format that can directly locate the field with the error.",
+  "待校验数据": "Data to be validated",
+  "按 Schema 生成示例": "Generate example according to Schema",
+  "数据完全符合 Schema": "Data fully complies with the Schema",
+  "最多显示 50 条": "Display up to 50 items",
+  "校验结果": "Validation results",
+  "支持": "Supports",
+  "路径用": "Paths use",
+  "数据": "Data",
+  "解析失败": "Parse failed"
+}

@@ -1,0 +1,22 @@
+{
+  "删除": "Delete",
+  "已复制": "Duplicated",
+  "IP 或域名": "IP or domain name",
+  "ssh 别名": "SSH alias",
+  "下载 config": "Download config",
+  "保存后 chmod 600": "chmod 600 after saving",
+  "保持连接": "Keep connection alive",
+  "别名，如 prod": "Alias, e.g., prod",
+  "即可。跳板机要先单独配一段 Host，再在目标主机里用 ProxyJump 引用它的别名。": "That's it. The jump host needs to be configured with a separate Host section first, and then its alias is referenced in the target host using ProxyJump.",
+  "压缩传输": "Compressed transfer",
+  "只用指定密钥": "Use only the specified key",
+  "台主机": "Hosts",
+  "后执行": "Execute afterwards",
+  "复制配置": "Copy Configuration",
+  "密钥入 agent": "Add key to agent",
+  "跳板机别名": "Jump server alias",
+  "还没有主机，点右上角「＋ 主机」开始配置": "There are no hosts yet. Click \"+ Host\" in the upper right corner to start configuration.",
+  "配置写进": "Configuration written to",
+  "＋ 主机": "＋ Host",
+  "， 之后直接": ", then directly"
+}

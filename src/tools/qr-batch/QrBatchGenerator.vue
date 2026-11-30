@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('qr-batch')
+
 import { computed, ref, watch } from 'vue'
 import QRCode from 'qrcode'
 import JSZip from 'jszip'
@@ -137,42 +141,42 @@ watch(
     <div class="toolbar">
       <label class="chk">
         <input v-model="withName" type="checkbox" />
-        每行带文件名
+        {{ tt('每行带文件名') }}
       </label>
       <label class="field">
-        尺寸
+        {{ tt('尺寸') }}
         <select v-model.number="size" class="select">
           <option v-for="s in SIZES" :key="s" :value="s">{{ s }}px</option>
         </select>
       </label>
       <label class="field">
-        纠错
+        {{ tt('纠错') }}
         <select v-model="level" class="select">
           <option v-for="l in LEVELS" :key="l.id" :value="l.id">{{ l.name }}</option>
         </select>
       </label>
       <label class="field">
-        前景
+        {{ tt('前景') }}
         <input v-model="dark" type="color" class="color" />
       </label>
       <label class="field">
-        背景
+        {{ tt('背景') }}
         <input v-model="light" type="color" class="color" />
       </label>
 
       <span class="spacer" />
-      <span class="stat">{{ items.length }} 条</span>
+      <span class="stat">{{ items.length }} {{ tt('条') }}</span>
       <button class="btn primary" :disabled="!items.length || busy" @click="generate">
-        {{ busy ? `生成中 ${progress}%` : '生成并下载 zip' }}
+        {{ busy ? `生成中 ${progress}%` : tt('生成并下载 zip') }}
       </button>
     </div>
 
     <div class="body">
       <section class="pane">
         <header>
-          <span class="pane-title">内容清单</span>
+          <span class="pane-title">{{ tt('内容清单') }}</span>
           <span class="pane-meta">
-            {{ withName ? '内容,文件名' : '每行一条' }}
+            {{ withName ? tt('内容,文件名') : tt('每行一条') }}
           </span>
         </header>
         <textarea
@@ -185,8 +189,8 @@ watch(
 
       <section class="pane preview">
         <header>
-          <span class="pane-title">预览</span>
-          <span class="pane-meta">前 {{ Math.min(items.length, 8) }} 个</span>
+          <span class="pane-title">{{ tt('预览') }}</span>
+          <span class="pane-meta">{{ tt('前') }} {{ Math.min(items.length, 8) }} {{ tt('个') }}</span>
         </header>
 
         <div class="grid">
@@ -194,23 +198,22 @@ watch(
             <img :src="item.url" alt="" />
             <figcaption>{{ item.name || `第 ${item.line} 行` }}</figcaption>
           </figure>
-          <p v-if="!previews.length" class="empty">左侧粘贴内容后这里会显示预览</p>
+          <p v-if="!previews.length" class="empty">{{ tt('左侧粘贴内容后这里会显示预览') }}</p>
         </div>
       </section>
     </div>
 
     <p v-if="parsed.invalid.length" class="warn-bar">
-      第 {{ parsed.invalid.map((i) => i.line).join('、') }} 行格式不对（{{ parsed.invalid[0].reason }}），已跳过
+      {{ tt('第') }} {{ parsed.invalid.map((i) => i.line).join('、') }}{{ tt('行格式不对（') }} {{ parsed.invalid[0].reason }}{{ tt('），已跳过') }}
     </p>
     <p v-if="overflow.length" class="warn-bar">
-      第 {{ overflow.join('、') }} 行内容过长，超出二维码容量后可能生成失败，建议调高纠错级别前先精简内容
+      {{ tt('第') }} {{ overflow.join('、') }} {{ tt('行内容过长，超出二维码容量后可能生成失败，建议调高纠错级别前先精简内容') }}
     </p>
     <p v-if="message" class="ok-bar">{{ message }}</p>
 
     <p class="hint">
-      勾选「每行带文件名」后按 <code>内容,文件名</code> 写，逗号只按第一个拆，内容里可以再带逗号；
-      不勾选则自动命名为 <code>qr-001.png</code> 并保证与输入顺序一致。下载包内含
-      <code>qrcodes/</code> 目录与 <code>index.csv</code> 对照表。
+      {{ tt('勾选「每行带文件名」后按') }} <code>{{ tt('内容,文件名') }}</code> {{ tt('写，逗号只按第一个拆，内容里可以再带逗号； 不勾选则自动命名为') }} <code>qr-001.png</code> {{ tt('并保证与输入顺序一致。下载包内含') }}
+      <code>qrcodes/</code> {{ tt('目录与') }} <code>index.csv</code> {{ tt('对照表。') }}
     </p>
   </div>
 </template>

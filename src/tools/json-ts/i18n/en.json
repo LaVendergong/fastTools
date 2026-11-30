@@ -1,0 +1,23 @@
+{
+  "interface（否则 type）": "interface (otherwise type)",
+  "上海": "Shanghai",
+  "包名": "Package name",
+  "已格式化": "Formatted",
+  "李四": "John Doe",
+  "杭州": "Hangzhou",
+  "根类型": "Root type",
+  "输出": "Output",
+  "复制": "Copy",
+  "已复制": "Duplicated",
+  "数组会合并所有元素的字段：某字段只在部分元素里出现时标记为": "The array will merge the fields of all elements: A field is marked as  when it appears in only some elements.",
+  "数组里某个对象缺字段时，该字段标记为可选": "When an object in the array is missing a field, that field is marked as optional",
+  "格式化": "Format",
+  "示例": "EXAMPLE",
+  "粘贴接口返回的 JSON，右侧自动生成类型定义": "Paste the JSON returned by the interface, and the type definition will be automatically generated on the right.",
+  "缺字段标 ?": "Missing field marker ?",
+  "行": "Row",
+  "（结果会显示在这里）": "(The results will be displayed here)",
+  "）； 结构相同的对象复用同一个 interface。全部本地解析，不上传。": ") ; Objects with the same structure reuse the same interface. All parsed locally, not uploaded.",
+  "； 不同类型的同名字段合并成联合类型（": "; Fields of different types with the same name are merged into a union type (",
+  "下载": "Download"
+}

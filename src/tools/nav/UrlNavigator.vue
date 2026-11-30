@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('nav')
+
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { BUILTIN_SITES, GROUPS } from './sites'
 import { readJSON } from '../../lib/storage'
@@ -103,7 +107,7 @@ function saveSite() {
   const url = normalizeUrl(form.url)
   if (!form.name.trim() || !url) return
   if (!/^https?:\/\/[^\s]+\.[^\s]+/i.test(url)) {
-    importMessage.value = '请输入有效的网址'
+    importMessage.value = tt('请输入有效的网址')
     return
   }
 
@@ -184,18 +188,18 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
   <div class="nav">
     <div class="head">
       <div class="search-wrap">
-        <input v-model="keyword" class="search" placeholder="搜索站点名称、描述或域名" />
+        <input v-model="keyword" class="search" :placeholder="tt('搜索站点名称、描述或域名')" />
         <button v-if="keyword" class="clear" @click="keyword = ''">✕</button>
       </div>
       <div class="actions">
-        <button class="btn primary" @click="openDialog(null)">＋ 添加站点</button>
-        <button class="btn" @click="pickImport">导入</button>
-        <button class="btn" @click="exportSites">导出</button>
+        <button class="btn primary" @click="openDialog(null)">{{ tt('＋ 添加站点') }}</button>
+        <button class="btn" @click="pickImport">{{ tt('导入') }}</button>
+        <button class="btn" @click="exportSites">{{ tt('导出') }}</button>
       </div>
     </div>
 
     <div class="tabs">
-      <button :class="{ on: group === 'all' }" @click="group = 'all'">全部 {{ counts.all }}</button>
+      <button :class="{ on: group === 'all' }" @click="group = 'all'">{{ tt('全部') }} {{ counts.all }}</button>
       <button
         v-for="g in GROUPS"
         :key="g.id"
@@ -203,7 +207,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
         :disabled="!counts[g.id] && g.id === 'custom'"
         @click="group = g.id"
       >
-        {{ g.name }} {{ counts[g.id] || 0 }}
+        {{ tt(g.name) }} {{ counts[g.id] || 0 }}
       </button>
     </div>
 
@@ -211,7 +215,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
 
     <div class="scroll">
       <p v-if="!visibleSites.length" class="empty">
-        {{ keyword ? '没有匹配的站点' : '这个分组还没有站点' }}
+        {{ keyword ? tt('没有匹配的站点') : tt('这个分组还没有站点') }}
       </p>
 
       <div v-else class="grid">
@@ -235,11 +239,11 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
             />
             <span v-else class="letter">{{ initialOf(site) }}</span>
           </span>
-          <span class="name">{{ site.name }}</span>
+          <span class="name">{{ tt(site.name) }}</span>
           <span class="host">{{ hostOf(site.url) }}</span>
-          <span class="desc">{{ site.desc || '—' }}</span>
-          <span v-if="site.custom" class="custom-tag">自定义</span>
-          <span v-if="site.custom" class="del" title="删除" @click.stop="removeSite(site)">✕</span>
+          <span class="desc">{{ site.desc ? tt(site.desc) : '—' }}</span>
+          <span v-if="site.custom" class="custom-tag">{{ tt('自定义') }}</span>
+          <span v-if="site.custom" class="del" :title="tt('删除')" @click.stop="removeSite(site)">✕</span>
         </button>
       </div>
     </div>
@@ -247,32 +251,32 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
     <div v-if="dialogVisible" class="mask" @click.self="dialogVisible = false">
       <div class="dialog">
         <div class="dialog-head">
-          <span>{{ editing ? '编辑站点' : '添加站点' }}</span>
+          <span>{{ editing ? tt('编辑站点') : tt('添加站点') }}</span>
           <button class="close" @click="dialogVisible = false">✕</button>
         </div>
 
         <div class="field">
-          <label>名称</label>
-          <input v-model="form.name" placeholder="例如：GitHub" spellcheck="false" />
+          <label>{{ tt('名称') }}</label>
+          <input v-model="form.name" :placeholder="tt('例如：GitHub')" spellcheck="false" />
         </div>
         <div class="field">
-          <label>网址</label>
-          <input v-model="form.url" placeholder="github.com 或 https://github.com" spellcheck="false" />
+          <label>{{ tt('网址') }}</label>
+          <input v-model="form.url" :placeholder="tt('github.com 或 https://github.com')" spellcheck="false" />
         </div>
         <div class="field">
-          <label>分组</label>
+          <label>{{ tt('分组') }}</label>
           <select v-model="form.group">
-            <option v-for="g in GROUPS" :key="g.id" :value="g.id">{{ g.name }}</option>
+            <option v-for="g in GROUPS" :key="g.id" :value="g.id">{{ tt(g.name) }}</option>
           </select>
         </div>
         <div class="field">
-          <label>描述</label>
-          <input v-model="form.desc" placeholder="一句话说明（可选）" spellcheck="false" />
+          <label>{{ tt('描述') }}</label>
+          <input v-model="form.desc" :placeholder="tt('一句话说明（可选）')" spellcheck="false" />
         </div>
 
         <div class="dialog-foot">
-          <button class="btn" @click="dialogVisible = false">取消</button>
-          <button class="btn primary" @click="saveSite">保存</button>
+          <button class="btn" @click="dialogVisible = false">{{ tt('取消') }}</button>
+          <button class="btn primary" @click="saveSite">{{ tt('保存') }}</button>
         </div>
       </div>
     </div>

@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('qr-design')
+
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 
@@ -165,7 +169,7 @@ function onLogoPick(e) {
   img.onload = () => {
     if (logo.value?.url) URL.revokeObjectURL(logo.value.url)
     logo.value = { url, img }
-    message.value = '已添加 logo'
+    message.value = tt('已添加 logo')
     setTimeout(() => (message.value = ''), 1500)
   }
 }
@@ -201,11 +205,11 @@ async function copyText() {
 }
 
 const PRESETS = [
-  { name: '默认', fg: '#111827', bg: '#ffffff', dot: 'rounded' },
-  { name: '微信绿', fg: '#07C160', bg: '#ffffff', dot: 'dots' },
-  { name: '深蓝', fg: '#1D4ED8', bg: '#F8FAFC', dot: 'rounded' },
-  { name: '暗色', fg: '#F9FAFB', bg: '#111827', dot: 'dots' },
-  { name: '橙色', fg: '#EA580C', bg: '#FFFBEB', dot: 'square' },
+  { name: tt('默认'), fg: '#111827', bg: '#ffffff', dot: 'rounded' },
+  { name: tt('微信绿'), fg: '#07C160', bg: '#ffffff', dot: 'dots' },
+  { name: tt('深蓝'), fg: '#1D4ED8', bg: '#F8FAFC', dot: 'rounded' },
+  { name: tt('暗色'), fg: '#F9FAFB', bg: '#111827', dot: 'dots' },
+  { name: tt('橙色'), fg: '#EA580C', bg: '#FFFBEB', dot: 'square' },
 ]
 
 function applyPreset(preset) {
@@ -246,17 +250,17 @@ onBeforeUnmount(() => {
 <template>
   <div class="qrd">
     <div class="toolbar">
-      <input v-model="text" class="input" spellcheck="false" placeholder="输入网址或文本" />
-      <button class="btn" @click="copyText">{{ copied ? '已复制' : '复制内容' }}</button>
+      <input v-model="text" class="input" spellcheck="false" :placeholder="tt('输入网址或文本')" />
+      <button class="btn" @click="copyText">{{ copied ? tt('已复制') : tt('复制内容') }}</button>
       <span class="spacer" />
-      <button class="btn" @click="logoFileEl?.click()">上传 logo</button>
-      <button class="btn" :disabled="!canvasEl?.width" @click="download">下载 PNG</button>
+      <button class="btn" @click="logoFileEl?.click()">{{ tt('上传 logo') }}</button>
+      <button class="btn" :disabled="!canvasEl?.width" @click="download">{{ tt('下载 PNG') }}</button>
     </div>
 
     <div class="body">
       <aside class="panel">
         <div class="group">
-          <span class="group-title">配色</span>
+          <span class="group-title">{{ tt('配色') }}</span>
           <div class="presets">
             <button
               v-for="p in PRESETS"
@@ -268,27 +272,27 @@ onBeforeUnmount(() => {
             />
           </div>
           <label class="field">
-            前景色
+            {{ tt('前景色') }}
             <input v-model="fg" type="color" class="color" />
             <code>{{ fg }}</code>
           </label>
           <label class="field">
-            背景色
+            {{ tt('背景色') }}
             <input v-model="bg" type="color" class="color" />
             <code>{{ bg }}</code>
           </label>
         </div>
 
         <div class="group">
-          <span class="group-title">样式</span>
+          <span class="group-title">{{ tt('样式') }}</span>
           <div class="seg">
-            <button :class="{ on: dot === 'square' }" @click="dot = 'square'">方块</button>
-            <button :class="{ on: dot === 'rounded' }" @click="dot = 'rounded'">圆角</button>
-            <button :class="{ on: dot === 'dots' }" @click="dot = 'dots'">圆点</button>
+            <button :class="{ on: dot === 'square' }" @click="dot = 'square'">{{ tt('方块') }}</button>
+            <button :class="{ on: dot === 'rounded' }" @click="dot = 'rounded'">{{ tt('圆角') }}</button>
+            <button :class="{ on: dot === 'dots' }" @click="dot = 'dots'">{{ tt('圆点') }}</button>
           </div>
 
           <label class="field">
-            尺寸
+            {{ tt('尺寸') }}
             <select v-model.number="size" class="select">
               <option :value="256">256 px</option>
               <option :value="512">512 px</option>
@@ -297,13 +301,13 @@ onBeforeUnmount(() => {
           </label>
 
           <label class="field">
-            留白
+            {{ tt('留白') }}
             <input v-model.number="margin" class="num" type="number" min="0" max="10" />
-            <span class="unit">模块</span>
+            <span class="unit">{{ tt('模块') }}</span>
           </label>
 
           <label class="field">
-            纠错级别
+            {{ tt('纠错级别') }}
             <select v-model="level" class="select">
               <option value="L">L（7%）</option>
               <option value="M">M（15%）</option>
@@ -313,14 +317,14 @@ onBeforeUnmount(() => {
           </label>
 
           <label v-if="logo" class="field">
-            logo 大小
+            {{ tt('logo 大小') }}
             <input v-model.number="logoSize" class="num" type="number" min="10" max="35" />
-            <button class="mini" @click="removeLogo">移除</button>
+            <button class="mini" @click="removeLogo">{{ tt('移除') }}</button>
           </label>
         </div>
 
         <p class="note">
-          加 logo 时建议纠错级别选 H（30%），被遮挡也能扫出来。
+          {{ tt('加 logo 时建议纠错级别选 H（30%），被遮挡也能扫出来。') }}
         </p>
       </aside>
 
@@ -330,7 +334,7 @@ onBeforeUnmount(() => {
         </div>
         <p v-if="error" class="err">{{ error }}</p>
         <p v-else-if="message" class="msg">{{ message }}</p>
-        <p v-else class="tip">改动即时重绘，下载为 PNG（透明背景可用留白 0 + 背景色透明实现）</p>
+        <p v-else class="tip">{{ tt('改动即时重绘，下载为 PNG（透明背景可用留白 0 + 背景色透明实现）') }}</p>
       </section>
     </div>
 

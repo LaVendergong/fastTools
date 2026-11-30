@@ -27,6 +27,7 @@ export default {
   sidebar: { all: '全部工具', categories: '分类', favorites: '收藏夹' },
 
   grid: { empty: '没有匹配的工具' },
+  common: { loading: '加载中…' },
 
   categories: {
     text: '文本处理',

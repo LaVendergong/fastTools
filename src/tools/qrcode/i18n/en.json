@@ -1,0 +1,13 @@
+{
+  "前景色": "Foreground Color",
+  "背景色": "Background",
+  "下载 PNG": "Download PNG",
+  "内容": "Content",
+  "内容与样式": "Content and Style",
+  "内容太长，无法在所选尺寸下生成，可降低纠错级别或缩短内容": "The content is too long to be generated at the selected size. You can lower the error correction level or shorten the content.",
+  "尺寸": "Size",
+  "留白": "White space",
+  "纠错级别": "Error Correction Level",
+  "请输入要生成二维码的内容": "Please enter the content for which you want to generate a QR code",
+  "输入文本、链接或任意内容": "Enter text, links, or any content"
+}

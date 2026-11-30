@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('text-batch')
+
 import { computed, onMounted, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 
@@ -8,45 +12,45 @@ const STORAGE_KEY = 'toolbox:text-batch'
 
 const GROUPS = [
   {
-    name: '大小写',
+    name: tt('大小写'),
     ops: [
-      { id: 'upper', name: '全部大写' },
-      { id: 'lower', name: '全部小写' },
-      { id: 'capitalize', name: '每行首字母大写' },
-      { id: 'titleCase', name: '每词首字母大写' },
+      { id: 'upper', name: tt('全部大写') },
+      { id: 'lower', name: tt('全部小写') },
+      { id: 'capitalize', name: tt('每行首字母大写') },
+      { id: 'titleCase', name: tt('每词首字母大写') },
     ],
   },
   {
-    name: '行处理',
+    name: tt('行处理'),
     ops: [
-      { id: 'trim', name: '去行首尾空格' },
-      { id: 'removeEmpty', name: '删除空行' },
-      { id: 'dedupe', name: '去重行' },
-      { id: 'sortAsc', name: '升序排列' },
-      { id: 'sortDesc', name: '降序排列' },
-      { id: 'reverse', name: '反转行序' },
-      { id: 'shuffle', name: '随机打乱' },
-      { id: 'joinLines', name: '合并为一行', params: { sep: ' ' } },
-      { id: 'addLineNo', name: '加行号', params: { start: 1, sep: '. ' } },
-      { id: 'addAffix', name: '加前后缀', params: { prefix: '', suffix: '' } },
+      { id: 'trim', name: tt('去行首尾空格') },
+      { id: 'removeEmpty', name: tt('删除空行') },
+      { id: 'dedupe', name: tt('去重行') },
+      { id: 'sortAsc', name: tt('升序排列') },
+      { id: 'sortDesc', name: tt('降序排列') },
+      { id: 'reverse', name: tt('反转行序') },
+      { id: 'shuffle', name: tt('随机打乱') },
+      { id: 'joinLines', name: tt('合并为一行'), params: { sep: ' ' } },
+      { id: 'addLineNo', name: tt('加行号'), params: { start: 1, sep: '. ' } },
+      { id: 'addAffix', name: tt('加前后缀'), params: { prefix: '', suffix: '' } },
     ],
   },
   {
-    name: '筛选提取',
+    name: tt('筛选提取'),
     ops: [
-      { id: 'filterInclude', name: '只保留包含', params: { value: '', regex: false } },
-      { id: 'filterExclude', name: '排除包含', params: { value: '', regex: false } },
-      { id: 'extract', name: '正则提取', params: { pattern: '' } },
+      { id: 'filterInclude', name: tt('只保留包含'), params: { value: '', regex: false } },
+      { id: 'filterExclude', name: tt('排除包含'), params: { value: '', regex: false } },
+      { id: 'extract', name: tt('正则提取'), params: { pattern: '' } },
     ],
   },
   {
-    name: '字符',
+    name: tt('字符'),
     ops: [
-      { id: 'toFull', name: '半角 → 全角' },
-      { id: 'toHalf', name: '全角 → 半角' },
-      { id: 'collapseSpace', name: '合并连续空格' },
-      { id: 'stripHtml', name: '清除 HTML 标签' },
-      { id: 'stripPunct', name: '去掉标点符号' },
+      { id: 'toFull', name: tt('半角 → 全角') },
+      { id: 'toHalf', name: tt('全角 → 半角') },
+      { id: 'collapseSpace', name: tt('合并连续空格') },
+      { id: 'stripHtml', name: tt('清除 HTML 标签') },
+      { id: 'stripPunct', name: tt('去掉标点符号') },
     ],
   },
 ]
@@ -282,7 +286,7 @@ function clearAll() {
 function outputToInput() {
   input.value = output.value
   chain.value = []
-  message.value = '已把结果作为新输入'
+  message.value = tt('已把结果作为新输入')
   setTimeout(() => {
     if (message.value.startsWith('已把')) message.value = ''
   }, 1800)
@@ -335,21 +339,21 @@ onMounted(() => {
 <template>
   <div class="batch">
     <div class="toolbar">
-      <span class="label">操作链</span>
+      <span class="label">{{ tt('操作链') }}</span>
       <select v-model="pending" class="add-select" @change="addOp">
-        <option value="">＋ 添加操作…</option>
+        <option value="">{{ tt('＋ 添加操作…') }}</option>
         <optgroup v-for="g in GROUPS" :key="g.name" :label="g.name">
           <option v-for="op in g.ops" :key="op.id" :value="op.id">{{ op.name }}</option>
         </optgroup>
       </select>
-      <button class="btn" :disabled="!chain.length" @click="clearChain">清空操作</button>
+      <button class="btn" :disabled="!chain.length" @click="clearChain">{{ tt('清空操作') }}</button>
       <span class="spacer" />
-      <button class="btn" @click="loadSample">示例</button>
-      <button class="btn" @click="clearAll">清空全部</button>
-      <button class="btn" :disabled="!output" @click="outputToInput">结果作为输入</button>
-      <button class="btn" :disabled="!output" @click="downloadOutput">下载</button>
+      <button class="btn" @click="loadSample">{{ tt('示例') }}</button>
+      <button class="btn" @click="clearAll">{{ tt('清空全部') }}</button>
+      <button class="btn" :disabled="!output" @click="outputToInput">{{ tt('结果作为输入') }}</button>
+      <button class="btn" :disabled="!output" @click="downloadOutput">{{ tt('下载') }}</button>
       <button class="btn primary" :disabled="!output" @click="copyOutput">
-        {{ copied ? '已复制' : '复制结果' }}
+        {{ copied ? tt('已复制') : tt('复制结果') }}
       </button>
     </div>
 
@@ -358,64 +362,64 @@ onMounted(() => {
         <div class="op-head">
           <span class="op-index">{{ i + 1 }}</span>
           <span class="op-name">{{ defOf(op.id).name }}</span>
-          <button class="mini" :disabled="i === 0" title="上移" @click="moveOp(i, -1)">↑</button>
-          <button class="mini" :disabled="i === chain.length - 1" title="下移" @click="moveOp(i, 1)">↓</button>
-          <button class="mini del" title="删除" @click="removeOp(i)">✕</button>
+          <button class="mini" :disabled="i === 0" :title="tt('上移')" @click="moveOp(i, -1)">↑</button>
+          <button class="mini" :disabled="i === chain.length - 1" :title="tt('下移')" @click="moveOp(i, 1)">↓</button>
+          <button class="mini del" :title="tt('删除')" @click="removeOp(i)">✕</button>
         </div>
 
         <div v-if="op.id === 'addLineNo'" class="op-body">
-          <span class="p">起始</span>
+          <span class="p">{{ tt('起始') }}</span>
           <input v-model.number="op.params.start" class="num" type="number" />
-          <span class="p">分隔</span>
+          <span class="p">{{ tt('分隔') }}</span>
           <input v-model="op.params.sep" class="sep" maxlength="3" />
         </div>
 
         <div v-else-if="op.id === 'addAffix'" class="op-body">
-          <input v-model="op.params.prefix" class="txt" placeholder="前缀" spellcheck="false" />
-          <input v-model="op.params.suffix" class="txt" placeholder="后缀" spellcheck="false" />
+          <input v-model="op.params.prefix" class="txt" :placeholder="tt('前缀')" spellcheck="false" />
+          <input v-model="op.params.suffix" class="txt" :placeholder="tt('后缀')" spellcheck="false" />
         </div>
 
         <div v-else-if="op.id === 'joinLines'" class="op-body">
-          <span class="p">分隔符</span>
+          <span class="p">{{ tt('分隔符') }}</span>
           <input v-model="op.params.sep" class="sep" spellcheck="false" />
         </div>
 
         <div v-else-if="op.id === 'filterInclude' || op.id === 'filterExclude'" class="op-body">
-          <input v-model="op.params.value" class="txt" placeholder="关键词" spellcheck="false" />
-          <label class="chk"><input v-model="op.params.regex" type="checkbox" />正则</label>
+          <input v-model="op.params.value" class="txt" :placeholder="tt('关键词')" spellcheck="false" />
+          <label class="chk"><input v-model="op.params.regex" type="checkbox" />{{ tt('正则') }}</label>
         </div>
 
         <div v-else-if="op.id === 'extract'" class="op-body">
           <input
             v-model="op.params.pattern"
             class="txt wide"
-            placeholder="正则，取捕获组 1，如 \\d+"
+            :placeholder="tt('正则，取捕获组 1，如 \\\\d+')"
             spellcheck="false"
           />
         </div>
       </div>
     </div>
 
-    <p v-else class="chain-empty">还没有操作 —— 从上方「添加操作」开始，按顺序执行</p>
+    <p v-else class="chain-empty">{{ tt('还没有操作 —— 从上方「添加操作」开始，按顺序执行') }}</p>
 
     <div class="panes">
       <section class="pane">
         <header>
-          <span class="pane-title">输入</span>
-          <span class="pane-meta">{{ stats.inLines }} 行</span>
+          <span class="pane-title">{{ tt('输入') }}</span>
+          <span class="pane-meta">{{ stats.inLines }} {{ tt('行') }}</span>
         </header>
-        <textarea v-model="input" class="code" spellcheck="false" placeholder="粘贴要处理的文本" />
+        <textarea v-model="input" class="code" spellcheck="false" :placeholder="tt('粘贴要处理的文本')" />
       </section>
 
       <section class="pane">
         <header>
-          <span class="pane-title">输出</span>
+          <span class="pane-title">{{ tt('输出') }}</span>
           <span class="pane-meta">
-            {{ stats.outLines }} 行 · {{ stats.outChars }} 字符
-            <template v-if="stats.outLines !== stats.unique"> · 去重后 {{ stats.unique }}</template>
+            {{ stats.outLines }} {{ tt('行 ·') }} {{ stats.outChars }} {{ tt('字符') }}
+            <template v-if="stats.outLines !== stats.unique"> {{ tt('· 去重后') }} {{ stats.unique }}</template>
           </span>
         </header>
-        <pre class="code output">{{ output || '（处理后结果显示在这里）' }}</pre>
+        <pre class="code output">{{ output || tt('（处理后结果显示在这里）') }}</pre>
       </section>
     </div>
 

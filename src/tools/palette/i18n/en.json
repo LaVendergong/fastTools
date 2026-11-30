@@ -1,0 +1,19 @@
+{
+  "已复制": "Duplicated",
+  "清空": "Clear",
+  "选择图片": "Select Image",
+  "还没有提取结果": "No results have been extracted yet",
+  "主色 ·": "Dominant color ·",
+  "也可以把图片拖进来": "You can also drag images in.",
+  "分析中…": "Analyzing...",
+  "取色数量": "Number of colors to extract",
+  "图片读取失败，请换一张试试": "Failed to read the image. Please try another one.",
+  "复制 CSS 变量": "Copy CSS variables",
+  "拖入一张图片": "Drag in an image",
+  "种": "Type",
+  "自动提取画面里的主要颜色，用于配色参考": "Automatically extract the main colors in the image for color scheme reference",
+  "预览": "Preview",
+  "主色": "Dominant color",
+  "，点击复制": ", click to copy",
+  "点击复制": "Click to copy"
+}

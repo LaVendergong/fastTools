@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('hmac')
+
 import { computed, onMounted, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 import { useCopy } from '../../lib/useCopy'
@@ -138,73 +142,72 @@ onMounted(compute)
       <select v-model="algo" class="select">
         <option v-for="a in ALGOS" :key="a.id" :value="a.id">{{ a.name }}</option>
       </select>
-      <span class="jwt-tag" :title="`对应 JWT 的 ${jwtHint} 算法`">{{ jwtHint }}</span>
+      <span class="jwt-tag" :title="tt(tt('对应 JWT 的 {name} 算法'), { name: jwtHint })">{{ jwtHint }}</span>
 
       <span class="divider" />
 
       <label class="chk">
         <input v-model="showSecret" type="checkbox" />
-        显示密钥
+        {{ tt('显示密钥') }}
       </label>
       <select v-model="secretFormat" class="select small">
-        <option value="text">密钥：文本</option>
-        <option value="hex">密钥：Hex</option>
+        <option value="text">{{ tt('密钥：文本') }}</option>
+        <option value="hex">{{ tt('密钥：Hex') }}</option>
       </select>
       <select v-model="outputFormat" class="select small">
-        <option value="hex">输出：Hex</option>
-        <option value="base64">输出：Base64</option>
-        <option value="base64url">输出：Base64URL</option>
+        <option value="hex">{{ tt('输出：Hex') }}</option>
+        <option value="base64">{{ tt('输出：Base64') }}</option>
+        <option value="base64url">{{ tt('输出：Base64URL') }}</option>
       </select>
 
       <span class="spacer" />
-      <button class="btn" @click="loadSample">示例</button>
-      <button class="btn" @click="clearAll">清空</button>
+      <button class="btn" @click="loadSample">{{ tt('示例') }}</button>
+      <button class="btn" @click="clearAll">{{ tt('清空') }}</button>
       <button class="btn primary" :disabled="!result" @click="copy(result, 'sig')">
-        {{ copied ? '已复制' : '复制签名' }}
+        {{ copied ? tt('已复制') : tt('复制签名') }}
       </button>
     </div>
 
     <div class="panes">
       <section class="pane">
         <header>
-          <span class="pane-title">待签内容</span>
-          <span class="pane-meta">{{ byteLength }} 字节</span>
+          <span class="pane-title">{{ tt('待签内容') }}</span>
+          <span class="pane-meta">{{ byteLength }} {{ tt('字节') }}</span>
         </header>
         <textarea
           v-model="message"
           class="code"
           spellcheck="false"
-          placeholder="要签名的字符串，例如 timestamp=1730000000&amount=100&#10;（可以是空字符串）"
+          :placeholder="tt('要签名的字符串，例如 timestamp=1730000000&amount=100\n（可以是空字符串）')"
         />
       </section>
 
       <aside class="side">
         <div class="field">
-          <label>密钥（Secret）</label>
+          <label>{{ tt('密钥（Secret）') }}</label>
           <input
             v-model="secret"
             class="input mono"
             :type="showSecret ? 'text' : 'password'"
             spellcheck="false"
-            :placeholder="secretFormat === 'hex' ? '十六进制，如 6d795f6b6579' : '随便一串字符'"
+            :placeholder="secretFormat === 'hex' ? tt('十六进制，如 6d795f6b6579') : tt('随便一串字符')"
           />
         </div>
 
         <div class="result-box">
           <div class="result-head">
-            <span>签名结果</span>
-            <span v-if="result" class="len">{{ result.length }} 字符</span>
+            <span>{{ tt('签名结果') }}</span>
+            <span v-if="result" class="len">{{ result.length }} {{ tt('字符') }}</span>
           </div>
           <p v-if="error" class="err">{{ error }}</p>
-          <code v-else class="result mono">{{ result || '（填写密钥后自动计算）' }}</code>
+          <code v-else class="result mono">{{ result || tt('（填写密钥后自动计算）') }}</code>
           <button v-if="result" class="copy-inline" @click="copy(result, 'sig')">
-            {{ copied ? '已复制' : '复制' }}
+            {{ copied ? tt('已复制') : tt('复制') }}
           </button>
         </div>
 
         <p class="note">
-          用 WebCrypto 的 HMAC 计算，全程本地。签名常用于开放平台鉴权：
-          把参数按字典序拼接后用密钥签名，服务端用同样方式校验。
+          {{ tt('用 WebCrypto 的 HMAC 计算，全程本地。签名常用于开放平台鉴权： 把参数按字典序拼接后用密钥签名，服务端用同样方式校验。') }}
         </p>
       </aside>
     </div>

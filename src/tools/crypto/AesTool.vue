@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('crypto')
+
 import { computed, ref, watch } from 'vue'
 
 const PREFIX = 'TBOX1:'
@@ -18,9 +22,9 @@ const canRun = computed(() => input.value.trim() && password.value.length > 0 &&
 const passwordHint = computed(() => {
   const len = password.value.length
   if (!len) return ''
-  if (len < 6) return '口令太短，建议 12 位以上'
-  if (len < 12) return '口令偏弱，建议加入大小写、数字与符号'
-  return '口令长度足够'
+  if (len < 6) return tt('口令太短，建议 12 位以上')
+  if (len < 12) return tt('口令偏弱，建议加入大小写、数字与符号')
+  return tt('口令长度足够')
 })
 
 /* ---------------- 编码工具 ---------------- */
@@ -161,8 +165,8 @@ watch([input, password, direction], () => {
   <div class="aes">
     <div class="toolbar">
       <div class="seg">
-        <button :class="{ on: direction === 'encrypt' }" @click="direction = 'encrypt'">加密</button>
-        <button :class="{ on: direction === 'decrypt' }" @click="direction = 'decrypt'">解密</button>
+        <button :class="{ on: direction === 'encrypt' }" @click="direction = 'encrypt'">{{ tt('加密') }}</button>
+        <button :class="{ on: direction === 'decrypt' }" @click="direction = 'decrypt'">{{ tt('解密') }}</button>
       </div>
 
       <div class="pwd-wrap">
@@ -171,9 +175,9 @@ watch([input, password, direction], () => {
           class="pwd-input"
           :type="showPassword ? 'text' : 'password'"
           spellcheck="false"
-          :placeholder="direction === 'encrypt' ? '设置一个口令（加密与解密必须一致）' : '输入解密口令'"
+          :placeholder="direction === 'encrypt' ? tt('设置一个口令（加密与解密必须一致）') : tt('输入解密口令')"
         />
-        <button class="eye" :title="showPassword ? '隐藏' : '显示'" @click="showPassword = !showPassword">
+        <button class="eye" :title="showPassword ? tt('隐藏') : tt('显示')" @click="showPassword = !showPassword">
           {{ showPassword ? '🙈' : '👁' }}
         </button>
       </div>
@@ -183,43 +187,42 @@ watch([input, password, direction], () => {
       </span>
 
       <span class="spacer" />
-      <button class="btn" @click="swap">⇄ 切换方向</button>
+      <button class="btn" @click="swap">{{ tt('⇄ 切换方向') }}</button>
       <button class="btn" :disabled="!output" @click="copyOutput">
-        {{ copied ? '已复制' : '复制结果' }}
+        {{ copied ? tt('已复制') : tt('复制结果') }}
       </button>
-      <button class="btn" :disabled="!input && !output" @click="clearAll">清空</button>
+      <button class="btn" :disabled="!input && !output" @click="clearAll">{{ tt('清空') }}</button>
       <button class="btn primary" :disabled="!canRun" @click="run">
-        {{ busy ? '处理中…' : direction === 'encrypt' ? '加密' : '解密' }}
+        {{ busy ? tt('处理中…') : direction === 'encrypt' ? tt('加密') : tt('解密') }}
       </button>
     </div>
 
     <div class="panes">
       <section class="pane">
         <header>
-          <span class="pane-title">{{ direction === 'encrypt' ? '明文' : '密文（Base64）' }}</span>
-          <span class="pane-meta">{{ input.length }} 字符</span>
+          <span class="pane-title">{{ direction === 'encrypt' ? tt('明文') : tt('密文（Base64）') }}</span>
+          <span class="pane-meta">{{ input.length }} {{ tt('字符') }}</span>
         </header>
         <textarea
           v-model="input"
           class="code"
           spellcheck="false"
-          :placeholder="direction === 'encrypt' ? '输入要加密的文本' : '粘贴以 TBOX1: 开头的密文'"
+          :placeholder="direction === 'encrypt' ? tt('输入要加密的文本') : tt('粘贴以 TBOX1: 开头的密文')"
         />
       </section>
 
       <section class="pane">
         <header>
-          <span class="pane-title">{{ direction === 'encrypt' ? '密文（Base64）' : '明文' }}</span>
-          <span class="pane-meta">{{ output.length }} 字符</span>
+          <span class="pane-title">{{ direction === 'encrypt' ? tt('密文（Base64）') : tt('明文') }}</span>
+          <span class="pane-meta">{{ output.length }} {{ tt('字符') }}</span>
         </header>
-        <pre class="code output">{{ output || (error ? '' : '（结果会显示在这里）') }}</pre>
+        <pre class="code output">{{ output || (error ? '' : tt('（结果会显示在这里）')) }}</pre>
         <p v-if="error" class="err-bar">{{ error }}</p>
       </section>
     </div>
 
     <p class="hint">
-      使用 AES-256-GCM 加密，密钥由口令经 PBKDF2-SHA256（{{ ITERATIONS.toLocaleString() }} 次迭代）派生，
-      随机 salt 与 IV 一并写入密文。全部在本机完成，不会上传；口令丢失后无法恢复内容。
+      {{ tt('使用 AES-256-GCM 加密，密钥由口令经 PBKDF2-SHA256（') }}{{ ITERATIONS.toLocaleString() }} {{ tt('次迭代）派生， 随机 salt 与 IV 一并写入密文。全部在本机完成，不会上传；口令丢失后无法恢复内容。') }}
     </p>
   </div>
 </template>

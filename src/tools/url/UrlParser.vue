@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('url')
+
 import { computed, ref, watch } from 'vue'
 import { useCopy } from '../../lib/useCopy'
 const { copied, copy } = useCopy()
@@ -102,19 +106,19 @@ const rows = computed(() => {
   const p = parsed.value
   if (!p.ok) return []
   return [
-    { label: '协议', value: p.protocol, tag: 'protocol', mono: true },
-    { label: '主机名', value: p.host, tag: 'host', mono: true },
-    { label: '端口', value: p.port, tag: 'port', mono: true },
-    { label: '路径', value: p.path, tag: 'path', mono: true },
+    { label: tt('协议'), value: p.protocol, tag: 'protocol', mono: true },
+    { label: tt('主机名'), value: p.host, tag: 'host', mono: true },
+    { label: tt('端口'), value: p.port, tag: 'port', mono: true },
+    { label: tt('路径'), value: p.path, tag: 'path', mono: true },
     { label: 'Origin', value: p.origin, tag: 'origin', mono: true },
-    { label: 'Hash', value: p.hash ? `#${p.hash}` : '（无）', tag: 'hash', mono: true },
+    { label: 'Hash', value: p.hash ? `#${p.hash}` : tt('（无）'), tag: 'hash', mono: true },
     {
-      label: '认证信息',
-      value: p.username ? `${p.username}${p.password ? `:${p.password}` : ''}` : '（无）',
+      label: tt('认证信息'),
+      value: p.username ? `${p.username}${p.password ? `:${p.password}` : ''}` : tt('（无）'),
       tag: 'auth',
       mono: true,
     },
-    { label: '是否 HTTPS', value: p.secure ? '是' : '否', tag: 'secure' },
+    { label: tt('是否 HTTPS'), value: p.secure ? tt('是') : tt('否'), tag: 'secure' },
   ]
 })
 
@@ -135,9 +139,9 @@ const queryString = computed(() => {
         placeholder="https://example.com/path?a=1&b=2#hash"
       />
       <button class="btn" :disabled="!parsed.ok" @click="copy(url, 'url')">
-        {{ copied === 'url' ? '已复制' : '复制 URL' }}
+        {{ copied === 'url' ? tt('已复制') : tt('复制 URL') }}
       </button>
-      <button class="btn" :disabled="!parsed.ok" @click="url = ''">清空</button>
+      <button class="btn" :disabled="!parsed.ok" @click="url = ''">{{ tt('清空') }}</button>
     </div>
 
     <p v-if="parsed.error" class="err-bar">{{ parsed.error }}</p>
@@ -145,8 +149,8 @@ const queryString = computed(() => {
     <div v-if="parsed.ok" class="body">
       <section class="info">
         <header>
-          <span class="pane-title">组成部分</span>
-          <span class="pane-meta">{{ queryString ? '含查询参数' : '无查询参数' }}</span>
+          <span class="pane-title">{{ tt('组成部分') }}</span>
+          <span class="pane-meta">{{ queryString ? tt('含查询参数') : tt('无查询参数') }}</span>
         </header>
         <div class="rows">
           <div v-for="row in rows" :key="row.label" class="row">
@@ -157,52 +161,52 @@ const queryString = computed(() => {
               class="mini"
               @click="copy(String(row.value), row.tag)"
             >
-              {{ copied === row.tag ? '已复制' : '复制' }}
+              {{ copied === row.tag ? tt('已复制') : tt('复制') }}
             </button>
           </div>
         </div>
 
         <div class="query-box">
           <div class="q-head">
-            <span class="k">查询参数</span>
-            <button class="mini" @click="addParam">＋ 添加</button>
+            <span class="k">{{ tt('查询参数') }}</span>
+            <button class="mini" @click="addParam">{{ tt('＋ 添加') }}</button>
           </div>
-          <div v-if="!params.length" class="q-empty">没有查询参数</div>
+          <div v-if="!params.length" class="q-empty">{{ tt('没有查询参数') }}</div>
           <div v-for="(p, i) in params" :key="p.id" class="q-row">
             <input v-model="p.key" class="q-input" placeholder="key" spellcheck="false" @input="rebuild" />
             <span class="eq">=</span>
             <input v-model="p.value" class="q-input" placeholder="value" spellcheck="false" @input="rebuild" />
-            <button class="mini del" title="删除" @click="removeParam(p.id)">✕</button>
+            <button class="mini del" :title="tt('删除')" @click="removeParam(p.id)">✕</button>
           </div>
         </div>
       </section>
 
       <aside class="side">
         <div class="card">
-          <span class="card-label">查询字符串</span>
-          <code class="card-value mono">{{ queryString || '（空）' }}</code>
+          <span class="card-label">{{ tt('查询字符串') }}</span>
+          <code class="card-value mono">{{ queryString || tt('（空）') }}</code>
           <button class="mini" :disabled="!queryString" @click="copy(queryString, 'qs')">
-            {{ copied === 'qs' ? '已复制' : '复制' }}
+            {{ copied === 'qs' ? tt('已复制') : tt('复制') }}
           </button>
         </div>
 
         <div class="card codec">
-          <span class="card-label">编解码</span>
-          <textarea v-model="raw" class="codec-input mono" spellcheck="false" placeholder="原文" />
+          <span class="card-label">{{ tt('编解码') }}</span>
+          <textarea v-model="raw" class="codec-input mono" spellcheck="false" :placeholder="tt('原文')" />
           <div class="codec-actions">
             <button class="mini" @click="encodeAll">encodeURIComponent</button>
             <button class="mini" @click="encodePartial">encodeURI</button>
             <button class="mini" @click="decodeAll">decode</button>
-            <button class="mini" @click="swapCodec">⇄ 互换</button>
+            <button class="mini" @click="swapCodec">{{ tt('⇄ 互换') }}</button>
           </div>
           <textarea
             v-model="encoded"
             class="codec-input mono"
             spellcheck="false"
-            placeholder="结果"
+            :placeholder="tt('结果')"
           />
           <button class="mini" :disabled="!encoded" @click="copy(encoded, 'enc')">
-            {{ copied === 'enc' ? '已复制' : '复制结果' }}
+            {{ copied === 'enc' ? tt('已复制') : tt('复制结果') }}
           </button>
         </div>
 
@@ -211,9 +215,8 @@ const queryString = computed(() => {
     </div>
 
     <p class="hint">
-      修改参数后 URL 会实时重建（参数按 UTF-8 百分号编码）。
-      编解码区常用区别：<code>encodeURI</code> 保留 <code>/ ? & = #</code> 等结构字符，适合整条 URL；
-      <code>encodeURIComponent</code> 会把它们也编码，适合单个参数值。
+      {{ tt('修改参数后 URL 会实时重建（参数按 UTF-8 百分号编码）。 编解码区常用区别：') }}<code>encodeURI</code> {{ tt('保留') }} <code>/ ? & = #</code> {{ tt('等结构字符，适合整条 URL；') }}
+      <code>encodeURIComponent</code> {{ tt('会把它们也编码，适合单个参数值。') }}
     </p>
   </div>
 </template>

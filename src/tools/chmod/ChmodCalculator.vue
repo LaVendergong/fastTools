@@ -1,34 +1,38 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('chmod')
+
 import { computed, reactive, ref, watch } from 'vue'
 import { useCopy } from '../../lib/useCopy'
 const { copied, copy } = useCopy()
 
 const ROLES = [
-  { id: 'u', name: '所有者', en: 'user', hint: '文件的主人' },
-  { id: 'g', name: '同组用户', en: 'group', hint: '与所有者同组的其他用户' },
-  { id: 'o', name: '其他用户', en: 'others', hint: '系统里的其他人' },
+  { id: 'u', name: tt('所有者'), en: 'user', hint: tt('文件的主人') },
+  { id: 'g', name: tt('同组用户'), en: 'group', hint: tt('与所有者同组的其他用户') },
+  { id: 'o', name: tt('其他用户'), en: 'others', hint: tt('系统里的其他人') },
 ]
 
 const PERMS = [
-  { id: 'r', name: '读', value: 4, desc: '查看文件内容 / 列出目录' },
-  { id: 'w', name: '写', value: 2, desc: '修改文件 / 在目录中增删文件' },
-  { id: 'x', name: '执行', value: 1, desc: '运行程序 / 进入目录' },
+  { id: 'r', name: tt('读'), value: 4, desc: tt('查看文件内容 / 列出目录') },
+  { id: 'w', name: tt('写'), value: 2, desc: tt('修改文件 / 在目录中增删文件') },
+  { id: 'x', name: tt('执行'), value: 1, desc: tt('运行程序 / 进入目录') },
 ]
 
 const SPECIALS = [
-  { id: 'setuid', name: 'setuid', value: 4, desc: '以文件所有者身份执行（如 sudo）' },
-  { id: 'setgid', name: 'setgid', value: 2, desc: '以文件所属组身份执行' },
-  { id: 'sticky', name: 'sticky', value: 1, desc: '仅所有者可删除（如 /tmp）' },
+  { id: 'setuid', name: 'setuid', value: 4, desc: tt('以文件所有者身份执行（如 sudo）') },
+  { id: 'setgid', name: 'setgid', value: 2, desc: tt('以文件所属组身份执行') },
+  { id: 'sticky', name: 'sticky', value: 1, desc: tt('仅所有者可删除（如 /tmp）') },
 ]
 
 const PRESETS = [
-  { name: '600', desc: '私钥文件', bits: 'rw-------' },
-  { name: '644', desc: '普通文件', bits: 'rw-r--r--' },
-  { name: '664', desc: '组内可写文件', bits: 'rw-rw-r--' },
-  { name: '700', desc: '私有目录', bits: 'rwx------' },
-  { name: '755', desc: '可执行 / 目录', bits: 'rwxr-xr-x' },
-  { name: '775', desc: '组内可写目录', bits: 'rwxrwxr-x' },
-  { name: '777', desc: '完全开放（慎用）', bits: 'rwxrwxrwx' },
+  { name: '600', desc: tt('私钥文件'), bits: 'rw-------' },
+  { name: '644', desc: tt('普通文件'), bits: 'rw-r--r--' },
+  { name: '664', desc: tt('组内可写文件'), bits: 'rw-rw-r--' },
+  { name: '700', desc: tt('私有目录'), bits: 'rwx------' },
+  { name: '755', desc: tt('可执行 / 目录'), bits: 'rwxr-xr-x' },
+  { name: '775', desc: tt('组内可写目录'), bits: 'rwxrwxr-x' },
+  { name: '777', desc: tt('完全开放（慎用）'), bits: 'rwxrwxrwx' },
 ]
 
 const bits = reactive({
@@ -73,7 +77,7 @@ const symbolic = computed(() => {
   )}${symbolicTriplet('o', special.sticky, 't')}`
 })
 
-const command = computed(() => `chmod ${octal.value} 文件名`)
+const command = computed(() => `chmod ${octal.value} ${tt('文件名')}`)
 
 const summary = computed(() =>
   ROLES.map((role) => ({
@@ -111,7 +115,7 @@ watch(octalInput, (text) => {
   if (applyOctal(text)) {
     message.value = ''
   } else {
-    message.value = '八进制只能是 3~4 位 0-7 的数字，如 755 / 0644'
+    message.value = tt('八进制只能是 3~4 位 0-7 的数字，如 755 / 0644')
   }
 })
 
@@ -136,7 +140,7 @@ function toggleAll(role, on) {
 <template>
   <div class="chmod">
     <div class="toolbar">
-      <span class="label">常用</span>
+      <span class="label">{{ tt('常用') }}</span>
       <button v-for="p in PRESETS" :key="p.name" class="chip" :title="p.bits" @click="usePreset(p)">
         {{ p.name }}
         <span class="chip-desc">{{ p.desc }}</span>
@@ -151,7 +155,7 @@ function toggleAll(role, on) {
             {{ p.name }}
             <i>{{ p.value }}</i>
           </span>
-          <span class="col-head all">全选</span>
+          <span class="col-head all">{{ tt('全选') }}</span>
         </div>
 
         <div v-for="role in ROLES" :key="role.id" class="row">
@@ -164,13 +168,13 @@ function toggleAll(role, on) {
             <span class="mark">{{ bits[role.id][p.id] ? '✓' : '' }}</span>
           </label>
           <div class="row-actions">
-            <button class="mini" @click="toggleAll(role.id, true)">全给</button>
-            <button class="mini" @click="toggleAll(role.id, false)">清空</button>
+            <button class="mini" @click="toggleAll(role.id, true)">{{ tt('全给') }}</button>
+            <button class="mini" @click="toggleAll(role.id, false)">{{ tt('清空') }}</button>
           </div>
         </div>
 
         <div class="special">
-          <span class="role-name">特殊位</span>
+          <span class="role-name">{{ tt('特殊位') }}</span>
           <label v-for="sp in SPECIALS" :key="sp.id" class="sp-item" :title="sp.desc">
             <input v-model="special[sp.id]" type="checkbox" />
             {{ sp.name }}
@@ -180,16 +184,16 @@ function toggleAll(role, on) {
 
       <aside class="result">
         <div class="big-card">
-          <span class="card-label">八进制权限</span>
+          <span class="card-label">{{ tt('八进制权限') }}</span>
           <span class="big mono" @click="copy(octal, 'octal')">{{ octal }}</span>
-          <span class="card-sub">点击复制</span>
+          <span class="card-sub">{{ tt('点击复制') }}</span>
         </div>
 
         <div class="line-card">
           <div class="line-head">
-            <span>符号形式</span>
+            <span>{{ tt('符号形式') }}</span>
             <button class="mini" @click="copy(symbolic, 'sym')">
-              {{ copied === 'sym' ? '已复制' : '复制' }}
+              {{ copied === 'sym' ? tt('已复制') : tt('复制') }}
             </button>
           </div>
           <code class="mono sym">{{ symbolic }}</code>
@@ -197,16 +201,16 @@ function toggleAll(role, on) {
 
         <div class="line-card">
           <div class="line-head">
-            <span>命令</span>
+            <span>{{ tt('命令') }}</span>
             <button class="mini" @click="copy(command, 'cmd')">
-              {{ copied === 'cmd' ? '已复制' : '复制' }}
+              {{ copied === 'cmd' ? tt('已复制') : tt('复制') }}
             </button>
           </div>
           <code class="mono">{{ command }}</code>
         </div>
 
         <div class="reverse">
-          <label class="rev-label">反查：输入八进制</label>
+          <label class="rev-label">{{ tt('反查：输入八进制') }}</label>
           <input v-model="octalInput" class="rev-input mono" placeholder="755" maxlength="4" spellcheck="false" />
         </div>
 
@@ -214,7 +218,7 @@ function toggleAll(role, on) {
           <div v-for="item in summary" :key="item.id" class="detail-row">
             <span class="d-role">{{ item.name }}</span>
             <span class="d-digit mono">{{ item.digit }}</span>
-            <span class="d-perms">{{ item.allowed.length ? item.allowed.join('、') : '无权限' }}</span>
+            <span class="d-perms">{{ item.allowed.length ? item.allowed.join('、') : tt('无权限') }}</span>
           </div>
         </div>
 
@@ -223,8 +227,7 @@ function toggleAll(role, on) {
     </div>
 
     <p class="hint">
-      权限数值：读 4、写 2、执行 1，三个角色相加即为一位八进制数；
-      特殊位 setuid(4) / setgid(2) / sticky(1) 加在最前面，例如 <code>4755</code>、<code>1777</code>。
+      {{ tt('权限数值：读 4、写 2、执行 1，三个角色相加即为一位八进制数； 特殊位 setuid(4) / setgid(2) / sticky(1) 加在最前面，例如') }} <code>4755</code>、<code>1777</code>。
     </p>
   </div>
 </template>

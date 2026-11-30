@@ -1,12 +1,16 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('shadow')
+
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
 const STORAGE_KEY = 'toolbox:shadow'
 const PRESETS = [
-  { name: '柔和', x: 0, y: 4, blur: 12, spread: 0, opacity: 12, inset: false },
-  { name: '浮起', x: 0, y: 10, blur: 30, spread: -6, opacity: 18, inset: false },
-  { name: '锐利', x: 0, y: 2, blur: 4, spread: 0, opacity: 24, inset: false },
-  { name: '内凹', x: 0, y: 2, blur: 8, spread: 0, opacity: 14, inset: true },
+  { name: tt('柔和'), x: 0, y: 4, blur: 12, spread: 0, opacity: 12, inset: false },
+  { name: tt('浮起'), x: 0, y: 10, blur: 30, spread: -6, opacity: 18, inset: false },
+  { name: tt('锐利'), x: 0, y: 2, blur: 4, spread: 0, opacity: 24, inset: false },
+  { name: tt('内凹'), x: 0, y: 2, blur: 8, spread: 0, opacity: 14, inset: true },
 ]
 
 const saved = (() => {
@@ -97,13 +101,13 @@ async function copy() {
   <div class="shadow-tool">
     <div class="toolbar">
       <div class="presets">
-        <span class="label">预设</span>
+        <span class="label">{{ tt('预设') }}</span>
         <button v-for="p in PRESETS" :key="p.name" class="tbtn" @click="applyPreset(p)">
           {{ p.name }}
         </button>
       </div>
       <div class="right">
-        <button class="toggle" :class="{ on: inset }" @click="inset = !inset">内阴影</button>
+        <button class="toggle" :class="{ on: inset }" @click="inset = !inset">{{ tt('内阴影') }}</button>
       </div>
     </div>
 
@@ -114,32 +118,32 @@ async function copy() {
 
       <div class="controls">
         <div class="ctrl">
-          <label>水平偏移 X</label>
+          <label>{{ tt('水平偏移 X') }}</label>
           <input v-model.number="x" type="range" min="-50" max="50" />
           <span class="val">{{ x }}px</span>
         </div>
         <div class="ctrl">
-          <label>垂直偏移 Y</label>
+          <label>{{ tt('垂直偏移 Y') }}</label>
           <input v-model.number="y" type="range" min="-50" max="50" />
           <span class="val">{{ y }}px</span>
         </div>
         <div class="ctrl">
-          <label>模糊半径</label>
+          <label>{{ tt('模糊半径') }}</label>
           <input v-model.number="blur" type="range" min="0" max="100" />
           <span class="val">{{ blur }}px</span>
         </div>
         <div class="ctrl">
-          <label>扩展半径</label>
+          <label>{{ tt('扩展半径') }}</label>
           <input v-model.number="spread" type="range" min="-50" max="50" />
           <span class="val">{{ spread }}px</span>
         </div>
         <div class="ctrl">
-          <label>阴影颜色</label>
+          <label>{{ tt('阴影颜色') }}</label>
           <input v-model="color" type="color" class="color" />
           <span class="val">{{ color.toUpperCase() }}</span>
         </div>
         <div class="ctrl">
-          <label>不透明度</label>
+          <label>{{ tt('不透明度') }}</label>
           <input v-model.number="opacity" type="range" min="0" max="100" />
           <span class="val">{{ opacity }}%</span>
         </div>
@@ -149,7 +153,7 @@ async function copy() {
     <div class="panel">
       <div class="panel-head">
         <span class="panel-title">CSS</span>
-        <button class="copy" @click="copy">{{ copied ? '已复制' : '复制' }}</button>
+        <button class="copy" @click="copy">{{ copied ? tt('已复制') : tt('复制') }}</button>
       </div>
       <code class="code">{{ css }}</code>
     </div>

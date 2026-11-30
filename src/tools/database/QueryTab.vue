@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('database')
+
 import { computed, nextTick, ref } from 'vue'
 
 const props = defineProps({
@@ -30,7 +34,7 @@ async function run() {
 
   loading.value = true
   error.value = ''
-  message.value = '执行中…'
+  message.value = tt('执行中…')
   const started = performance.now()
 
   try {
@@ -42,7 +46,7 @@ async function run() {
   } catch (e) {
     result.value = null
     error.value = e.message
-    message.value = '执行失败'
+    message.value = tt('执行失败')
   } finally {
     loading.value = false
   }
@@ -180,14 +184,14 @@ function pickHistory(item) {
   <div class="query-tab">
     <div class="editor-panel">
       <div class="head">
-        <span class="title">SQL 控制台</span>
-        <span class="hint">Ctrl / ⌘ + Enter 执行，选中时只执行选中部分</span>
+        <span class="title">{{ tt('SQL 控制台') }}</span>
+        <span class="hint">{{ tt('Ctrl / ⌘ + Enter 执行，选中时只执行选中部分') }}</span>
         <div class="head-actions">
-          <button class="link" @click="showHistory = !showHistory">历史 {{ history.length }}</button>
-          <button class="run" :disabled="loading" @click="run">{{ loading ? '执行中…' : '执行' }}</button>
+          <button class="link" @click="showHistory = !showHistory">{{ tt('历史') }} {{ history.length }}</button>
+          <button class="run" :disabled="loading" @click="run">{{ loading ? tt('执行中…') : tt('执行') }}</button>
         </div>
         <div v-if="showHistory" class="history">
-          <p v-if="!history.length" class="tip">还没有执行记录</p>
+          <p v-if="!history.length" class="tip">{{ tt('还没有执行记录') }}</p>
           <button v-for="(h, i) in history" :key="i" class="history-item" @click="pickHistory(h)">
             {{ h.replace(/\s+/g, ' ').slice(0, 80) }}
           </button>
@@ -220,10 +224,10 @@ function pickHistory(item) {
 
     <div class="result-panel">
       <div class="head">
-        <span class="title">结果</span>
+        <span class="title">{{ tt('结果') }}</span>
         <span class="mini" :class="{ err: !!error }">{{ message }}</span>
         <div v-if="hasResult" class="head-actions">
-          <button class="link" @click="copyResult">{{ copied ? '已复制' : '复制' }}</button>
+          <button class="link" @click="copyResult">{{ copied ? tt('已复制') : tt('复制') }}</button>
           <button class="link" @click="exportCsv">CSV</button>
           <button class="link" @click="exportJson">JSON</button>
         </div>
@@ -253,13 +257,13 @@ function pickHistory(item) {
       </div>
 
       <div v-else-if="result" class="empty-state">
-        <p>{{ result.message || '执行成功' }}</p>
-        <p class="sub">影响 {{ result.rowCount }} 行 · {{ result.duration }} ms</p>
+        <p>{{ result.message || tt('执行成功') }}</p>
+        <p class="sub">{{ tt('影响') }} {{ result.rowCount }} {{ tt('行 ·') }} {{ result.duration }} ms</p>
       </div>
 
       <div v-else class="empty-state">
-        <p>还没有执行 SQL</p>
-        <p class="sub">写入语句后按 Ctrl + Enter，或选中一段再执行</p>
+        <p>{{ tt('还没有执行 SQL') }}</p>
+        <p class="sub">{{ tt('写入语句后按 Ctrl + Enter，或选中一段再执行') }}</p>
       </div>
     </div>
   </div>

@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('docker')
+
 import { computed, ref, watch } from 'vue'
 import { dump as yamlDump } from 'js-yaml'
 import { readJSON } from '../../lib/storage'
@@ -254,7 +258,7 @@ function parseRun(cmd) {
           break
         case '-d':
         case '--detach':
-          warnings.push('`-d` 无需转换：compose 启动时默认就是后台运行')
+          warnings.push(tt('`-d` 无需转换：compose 启动时默认就是后台运行'))
           break
         case '--rm':
           warnings.push('`--rm` 在 compose 中没有等价项，容器会保留（如需清理用 docker compose down）')
@@ -334,7 +338,7 @@ function parseRun(cmd) {
   if (network) {
     compose.networks = { [network]: {} }
     warnings.push(
-      `网络 \`${network}\` 若已由 docker network create 创建，需要在该网络下加 \`external: true\`，否则 compose 会自己新建一个同名网络`,
+      `${tt('网络')} \`${network}\` ${tt('若已由')} docker network create ${tt('创建')}，${tt('需要在该网络下加')} \`external: true\`，${tt('否则')} compose ${tt('会自己新建一个同名网络')}`,
     )
   }
 
@@ -402,13 +406,13 @@ watch(input, () => {
 <template>
   <div class="dc">
     <div class="toolbar">
-      <span class="label">粘贴 docker run 命令</span>
+      <span class="label">{{ tt('粘贴 docker run 命令') }}</span>
       <span class="spacer" />
-      <button class="btn" @click="input = SAMPLE">示例</button>
-      <button class="btn" @click="clearAll">清空</button>
-      <button class="btn" :disabled="!result.yaml" @click="download">下载 yml</button>
+      <button class="btn" @click="input = SAMPLE">{{ tt('示例') }}</button>
+      <button class="btn" @click="clearAll">{{ tt('清空') }}</button>
+      <button class="btn" :disabled="!result.yaml" @click="download">{{ tt('下载 yml') }}</button>
       <button class="btn primary" :disabled="!result.yaml" @click="copy(result.yaml, 'yaml')">
-        {{ copied ? '已复制' : '复制 YAML' }}
+        {{ copied ? tt('已复制') : tt('复制 YAML') }}
       </button>
     </div>
 
@@ -416,7 +420,7 @@ watch(input, () => {
       <section class="pane">
         <header>
           <span class="pane-title">docker run</span>
-          <span class="pane-meta">支持 -p / -v / -e / --restart / --network 等常用参数</span>
+          <span class="pane-meta">{{ tt('支持 -p / -v / -e / --restart / --network 等常用参数') }}</span>
         </header>
         <textarea
           v-model="input"
@@ -429,9 +433,9 @@ watch(input, () => {
       <section class="pane">
         <header>
           <span class="pane-title">docker-compose.yml</span>
-          <span v-if="result.yaml" class="pane-meta">{{ lineCount }} 行</span>
+          <span v-if="result.yaml" class="pane-meta">{{ lineCount }} {{ tt('行') }}</span>
         </header>
-        <pre class="code out">{{ result.yaml || (result.error ? '' : '（结果会显示在这里）') }}</pre>
+        <pre class="code out">{{ result.yaml || (result.error ? '' : tt('（结果会显示在这里）')) }}</pre>
         <p v-if="result.error" class="err-bar">{{ result.error }}</p>
       </section>
     </div>
@@ -441,9 +445,8 @@ watch(input, () => {
     </div>
 
     <p class="hint">
-      生成的是 Compose v2 格式（不需要 <code>version</code> 字段）。
-      <code>-d</code> 在 compose 里是默认行为，<code>--rm</code> 没有等价项；
-      环境变量用列表形式保留原始顺序，端口与挂载原样输出。
+      {{ tt('生成的是 Compose v2 格式（不需要') }} <code>version</code> {{ tt('字段）。') }}
+      <code>-d</code> {{ tt('在 compose 里是默认行为，') }}<code>--rm</code> {{ tt('没有等价项； 环境变量用列表形式保留原始顺序，端口与挂载原样输出。') }}
     </p>
   </div>
 </template>

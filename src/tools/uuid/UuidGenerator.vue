@@ -180,7 +180,7 @@ async function copy(value, key) {
       <div class="panel-head">
         <span class="panel-title">{{ TYPES.find((t) => t.id === type)?.name }}</span>
         <span class="mini">{{
-        tt('{a} 条 · {b} 字符', { a: list.length, b: list[0]?.length || 0 })
+        tt(tt('{a} 条 · {b} 字符'), { a: list.length, b: list[0]?.length || 0 })
       }}</span>
       </div>
       <div class="list">

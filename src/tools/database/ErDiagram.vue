@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('database')
+
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 const props = defineProps({
@@ -146,27 +150,26 @@ onBeforeUnmount(endDrag)
 <template>
   <div class="er">
     <div class="bar">
-      <span class="title">表关系图</span>
+      <span class="title">{{ tt('表关系图') }}</span>
       <span class="mini">
-        {{ nodes.length }} 张表 · {{ relations.length }} 条外键
-        <template v-if="inferred.length">· {{ inferred.length }} 条推断</template>
+        {{ nodes.length }} {{ tt('张表 ·') }} {{ relations.length }} {{ tt('条外键') }}
+        <template v-if="inferred.length">· {{ inferred.length }} {{ tt('条推断') }}</template>
       </span>
-      <label class="switch" title="按 xxx_id 列名推断逻辑关系">
+      <label class="switch" :title="tt('按 xxx_id 列名推断逻辑关系')">
         <input v-model="showInferred" type="checkbox" />
-        显示推断关系
+        {{ tt('显示推断关系') }}
       </label>
-      <button class="link" @click="load">重新加载</button>
+      <button class="link" @click="load">{{ tt('重新加载') }}</button>
     </div>
 
     <div ref="canvasEl" class="canvas">
-      <p v-if="loading" class="tip">生成关系图…</p>
+      <p v-if="loading" class="tip">{{ tt('生成关系图…') }}</p>
       <p v-else-if="error" class="tip err">{{ error }}</p>
-      <p v-else-if="!nodes.length" class="tip">没有可显示的表</p>
+      <p v-else-if="!nodes.length" class="tip">{{ tt('没有可显示的表') }}</p>
       <div v-else-if="!edges.length" class="notice">
-        <p class="notice-title">这些表之间没有可显示的关系</p>
+        <p class="notice-title">{{ tt('这些表之间没有可显示的关系') }}</p>
         <p class="notice-sub">
-          数据库未定义外键约束{{ showInferred ? '，也没有匹配到 「xxx_id → 对应表主键」 的列名' : '' }}。
-          关系图依据外键定义绘制，与 IDEA 的 ER 图一致。
+          {{ tt('数据库未定义外键约束') }}{{ showInferred ? tt('，也没有匹配到 「xxx_id → 对应表主键」 的列名') : '' }}{{ tt('。 关系图依据外键定义绘制，与 IDEA 的 ER 图一致。') }}
         </p>
       </div>
 
@@ -195,7 +198,7 @@ onBeforeUnmount(endDrag)
             <span class="col-name" :class="{ pk: c.primary }">{{ c.name }}</span>
             <span class="col-type">{{ c.type }}</span>
           </div>
-          <div v-if="n.more" class="more">+{{ n.more }} 列</div>
+          <div v-if="n.more" class="more">+{{ n.more }} {{ tt('列') }}</div>
         </div>
       </div>
     </div>

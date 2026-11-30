@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('jwt')
+
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import hljsCore from 'highlight.js/lib/core'
 import hljsJson from 'highlight.js/lib/languages/json'
@@ -12,11 +16,11 @@ const SAMPLE =
 const SAMPLE_SECRET = 'your-256-bit-secret'
 
 const TIME_CLAIMS = {
-  exp: '过期时间',
-  iat: '签发时间',
-  nbf: '生效时间',
-  auth_time: '认证时间',
-  updated_at: '更新时间',
+  exp: tt('过期时间'),
+  iat: tt('签发时间'),
+  nbf: tt('生效时间'),
+  auth_time: tt('认证时间'),
+  updated_at: tt('更新时间'),
 }
 
 const token = ref('')
@@ -93,7 +97,7 @@ const status = computed(() => {
     if (exp < now.value) return { kind: 'bad', text: `已过期 ${relative(now.value - exp)}` }
     return { kind: 'ok', text: `有效（${relative(exp - now.value)} 后过期）` }
   }
-  return { kind: 'neutral', text: '无 exp 声明，不会自动过期' }
+  return { kind: 'neutral', text: tt('无 exp 声明，不会自动过期') }
 })
 
 const timeClaims = computed(() => {
@@ -143,7 +147,7 @@ function relative(deltaSeconds) {
       return `${value} ${name}${deltaSeconds < 0 ? '前' : ''}`
     }
   }
-  return '刚刚'
+  return tt('刚刚')
 }
 
 /* ---------------- 验签 ---------------- */
@@ -158,12 +162,12 @@ async function verify() {
     verifyState.value = {
       checked: true,
       ok: false,
-      message: `不支持 ${alg || '未知'} 的本地验签（本工具仅支持 HS256 / HS384 / HS512）`,
+      message: `不支持 ${alg || tt('未知')} 的本地验签（本工具仅支持 HS256 / HS384 / HS512）`,
     }
     return
   }
   if (!secret.value) {
-    verifyState.value = { checked: true, ok: false, message: '请填写密钥' }
+    verifyState.value = { checked: true, ok: false, message: tt('请填写密钥') }
     return
   }
 
@@ -182,7 +186,7 @@ async function verify() {
     verifyState.value = {
       checked: true,
       ok,
-      message: ok ? '签名验证通过' : '签名不匹配（密钥或算法不对）',
+      message: ok ? '签名验证通过' : tt('签名不匹配（密钥或算法不对）'),
     }
   } catch (e) {
     verifyState.value = { checked: true, ok: false, message: e.message }
@@ -241,15 +245,15 @@ onBeforeUnmount(() => clearInterval(timer))
         v-model="token"
         class="token"
         spellcheck="false"
-        placeholder="粘贴 JWT（可带 Bearer 前缀），会自动解析"
+        :placeholder="tt('粘贴 JWT（可带 Bearer 前缀），会自动解析')"
       />
       <div class="input-side">
         <span v-if="parsed.ok" class="badge" :class="status?.kind">{{ status?.text }}</span>
         <span v-else-if="parsed.error" class="badge bad">{{ parsed.error }}</span>
-        <span v-else class="badge neutral">等待输入</span>
+        <span v-else class="badge neutral">{{ tt('等待输入') }}</span>
         <div class="side-actions">
-          <button class="btn" @click="loadSample">示例</button>
-          <button class="btn" @click="clearAll">清空</button>
+          <button class="btn" @click="loadSample">{{ tt('示例') }}</button>
+          <button class="btn" @click="clearAll">{{ tt('清空') }}</button>
         </div>
       </div>
     </div>
@@ -259,7 +263,7 @@ onBeforeUnmount(() => clearInterval(timer))
         <header>
           <span class="panel-title">Header</span>
           <button class="mini" @click="copy(parsed.headerText, 'header')">
-            {{ copied === 'header' ? '已复制' : '复制' }}
+            {{ copied === 'header' ? tt('已复制') : tt('复制') }}
           </button>
         </header>
         <pre class="code"><code v-html="parsed.headerHtml" /></pre>
@@ -269,7 +273,7 @@ onBeforeUnmount(() => clearInterval(timer))
         <header>
           <span class="panel-title">Payload</span>
           <button class="mini" @click="copy(parsed.payloadText, 'payload')">
-            {{ copied === 'payload' ? '已复制' : '复制' }}
+            {{ copied === 'payload' ? tt('已复制') : tt('复制') }}
           </button>
         </header>
         <pre class="code"><code v-html="parsed.payloadHtml" /></pre>
@@ -279,19 +283,19 @@ onBeforeUnmount(() => clearInterval(timer))
         <header>
           <span class="panel-title">Signature</span>
           <button class="mini" @click="copy(parsed.signature, 'sig')">
-            {{ copied === 'sig' ? '已复制' : '复制' }}
+            {{ copied === 'sig' ? tt('已复制') : tt('复制') }}
           </button>
         </header>
         <div class="sig">
-          <p class="alg">算法：{{ parsed.header?.alg || '—' }} / {{ parsed.header?.typ || '—' }}</p>
-          <code class="sig-text">{{ parsed.signature || '（无签名，可能是 JWT 前两段）' }}</code>
+          <p class="alg">{{ tt('算法：') }}{{ parsed.header?.alg || '—' }} / {{ parsed.header?.typ || '—' }}</p>
+          <code class="sig-text">{{ parsed.signature || tt('（无签名，可能是 JWT 前两段）') }}</code>
         </div>
       </section>
     </div>
 
     <div v-if="parsed.ok" class="bottom">
       <section class="claims">
-        <p class="section-title">声明解读</p>
+        <p class="section-title">{{ tt('声明解读') }}</p>
         <div class="claim-grid">
           <div v-for="c in timeClaims" :key="c.key" class="claim time" :class="c.state">
             <span class="k">{{ c.key }} · {{ c.label }}</span>
@@ -302,20 +306,20 @@ onBeforeUnmount(() => clearInterval(timer))
             <span class="k">{{ k }}</span>
             <span class="v">{{ typeof v === 'object' ? JSON.stringify(v) : String(v) }}</span>
           </div>
-          <p v-if="!timeClaims.length && !otherClaims.length" class="empty">payload 为空</p>
+          <p v-if="!timeClaims.length && !otherClaims.length" class="empty">{{ tt('payload 为空') }}</p>
         </div>
       </section>
 
       <section class="verify">
-        <p class="section-title">签名验证（HMAC）</p>
+        <p class="section-title">{{ tt('签名验证（HMAC）') }}</p>
         <div class="verify-row">
-          <input v-model="secret" class="secret" placeholder="填写密钥 / secret" spellcheck="false" />
-          <button class="btn primary" @click="verify">验证</button>
+          <input v-model="secret" class="secret" :placeholder="tt('填写密钥 / secret')" spellcheck="false" />
+          <button class="btn primary" @click="verify">{{ tt('验证') }}</button>
         </div>
         <p v-if="verifyState.checked" class="verify-msg" :class="{ ok: verifyState.ok, bad: !verifyState.ok }">
           {{ verifyState.message }}
         </p>
-        <p class="hint">仅 HS256 / HS384 / HS512 可在本地验签，RS / ES 系列需公钥，暂不支持。</p>
+        <p class="hint">{{ tt('仅 HS256 / HS384 / HS512 可在本地验签，RS / ES 系列需公钥，暂不支持。') }}</p>
       </section>
     </div>
 

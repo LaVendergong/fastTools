@@ -1,36 +1,40 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('cron')
+
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 
 const STORAGE_KEY = 'toolbox:cron'
 
 const FIELDS = [
-  { key: 'minute', name: '分钟', min: 0, max: 59, unit: '分' },
-  { key: 'hour', name: '小时', min: 0, max: 23, unit: '时' },
-  { key: 'day', name: '日', min: 1, max: 31, unit: '号' },
-  { key: 'month', name: '月', min: 1, max: 12, unit: '月' },
-  { key: 'week', name: '星期', min: 0, max: 6, unit: '周' },
+  { key: 'minute', name: tt('分钟'), min: 0, max: 59, unit: tt('分') },
+  { key: 'hour', name: tt('小时'), min: 0, max: 23, unit: tt('时') },
+  { key: 'day', name: tt('日'), min: 1, max: 31, unit: tt('号') },
+  { key: 'month', name: tt('月'), min: 1, max: 12, unit: tt('月') },
+  { key: 'week', name: tt('星期'), min: 0, max: 6, unit: tt('周') },
 ]
 
-const WEEK_NAMES = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+const WEEK_NAMES = [tt('周日'), tt('周一'), tt('周二'), tt('周三'), tt('周四'), tt('周五'), tt('周六')]
 
 const MODES = [
-  { id: 'every', name: '每（*）' },
-  { id: 'interval', name: '每隔' },
-  { id: 'list', name: '指定值' },
-  { id: 'range', name: '区间' },
+  { id: 'every', name: tt('每（*）') },
+  { id: 'interval', name: tt('每隔') },
+  { id: 'list', name: tt('指定值') },
+  { id: 'range', name: tt('区间') },
 ]
 
 const TEMPLATES = [
-  { name: '每分钟', expr: '* * * * *' },
-  { name: '每 5 分钟', expr: '*/5 * * * *' },
-  { name: '每 30 分钟', expr: '*/30 * * * *' },
-  { name: '每小时整点', expr: '0 * * * *' },
-  { name: '每天 9 点', expr: '0 9 * * *' },
-  { name: '工作日 9 点', expr: '0 9 * * 1-5' },
-  { name: '每周一 9 点', expr: '0 9 * * 1' },
-  { name: '每月 1 号 0 点', expr: '0 0 1 * *' },
-  { name: '每天 9 点与 18 点', expr: '0 9,18 * * *' },
+  { name: tt('每分钟'), expr: '* * * * *' },
+  { name: tt('每 5 分钟'), expr: '*/5 * * * *' },
+  { name: tt('每 30 分钟'), expr: '*/30 * * * *' },
+  { name: tt('每小时整点'), expr: '0 * * * *' },
+  { name: tt('每天 9 点'), expr: '0 9 * * *' },
+  { name: tt('工作日 9 点'), expr: '0 9 * * 1-5' },
+  { name: tt('每周一 9 点'), expr: '0 9 * * 1' },
+  { name: tt('每月 1 号 0 点'), expr: '0 0 1 * *' },
+  { name: tt('每天 9 点与 18 点'), expr: '0 9,18 * * *' },
 ]
 
 const saved = readJSON(STORAGE_KEY)
@@ -83,7 +87,7 @@ const expression = computed(() => (useCustom.value ? customExpr.value.trim() : g
 /* ---------------- 描述 ---------------- */
 
 function describe() {
-  if (useCustom.value) return '自定义表达式'
+  if (useCustom.value) return tt('自定义表达式')
   const { minute, hour, day, month, week } = {
     minute: fieldExpr(state.minute),
     hour: fieldExpr(state.hour),
@@ -94,12 +98,12 @@ function describe() {
 
   const parts = []
   if (minute === '*') parts.push('每分钟')
-  else if (minute.startsWith('*/')) parts.push(`每 ${minute.slice(2)} 分钟`)
-  else parts.push(`${minute} 分`)
+  else if (minute.startsWith('*/')) parts.push(`每 ${minute.slice(2)} ${tt('分')}钟`)
+  else parts.push(`${minute} ${tt('分')}`)
 
   if (hour === '*') parts.push('每小时')
-  else if (hour.startsWith('*/')) parts.push(`每 ${hour.slice(2)} 小时`)
-  else parts.push(`${hour} 时`)
+  else if (hour.startsWith('*/')) parts.push(`每 ${hour.slice(2)} 小${tt('时')}`)
+  else parts.push(`${hour} ${tt('时')}`)
 
   if (month !== '*') parts.push(`仅 ${month} 月`)
   if (day !== '*' && week !== '*') parts.push(`${day} 号或 ${weekName(week)}`)
@@ -110,7 +114,7 @@ function describe() {
 }
 
 function weekName(expr) {
-  if (expr.startsWith('*')) return '每天'
+  if (expr.startsWith('*')) return tt('每天')
   const names = expr.split(',').map((v) => {
     if (v.includes('-')) {
       const [a, b] = v.split('-').map(Number)
@@ -151,19 +155,19 @@ function compute() {
   const parts = expr.split(/\s+/).filter(Boolean)
   const value = { valid: false, nextRuns: [], error: '' }
   if (!parts.length) {
-    value.error = '请输入表达式'
+    value.error = tt('请输入表达式')
     cache = { key: expr, value }
     return value
   }
   if (parts.length !== 5) {
-    value.error = `标准 Cron 需要 5 段（分 时 日 月 周），当前 ${parts.length} 段`
+    value.error = `标准 Cron 需要 5 段（${tt('分')} ${tt('时')} 日 月 周），当前 ${parts.length} 段`
     cache = { key: expr, value }
     return value
   }
 
   const [m, h, dom, mon, dow] = parts
   if (!/^[\d*/,\-\s]+$/.test(expr)) {
-    value.error = '包含无法识别的字符'
+    value.error = tt('包含无法识别的字符')
     cache = { key: expr, value }
     return value
   }
@@ -192,7 +196,7 @@ function compute() {
   }
 
   if (!runs.length) {
-    value.error = '未来 400 天内没有匹配的执行时间'
+    value.error = tt('未来 400 天内没有匹配的执行时间')
   } else {
     value.valid = true
     value.nextRuns = runs
@@ -278,7 +282,7 @@ onMounted(() => {
   <div class="cron">
     <div class="expr-bar">
       <code class="expr">{{ expression || '—' }}</code>
-      <button class="btn" @click="copyExpr">{{ copied ? '已复制' : '复制' }}</button>
+      <button class="btn" @click="copyExpr">{{ copied ? tt('已复制') : tt('复制') }}</button>
       <span class="desc">{{ description }}</span>
     </div>
 
@@ -291,7 +295,7 @@ onMounted(() => {
           </select>
 
           <template v-if="state[field.key].mode === 'interval'">
-            <span class="mid">每</span>
+            <span class="mid">{{ tt('每') }}</span>
             <input v-model.number="state[field.key].interval" class="num" type="number" :min="1" :max="field.max" />
             <span class="mid">{{ field.unit }}</span>
           </template>
@@ -307,7 +311,7 @@ onMounted(() => {
 
           <template v-else-if="state[field.key].mode === 'range'">
             <input v-model.number="state[field.key].from" class="num" type="number" :min="field.min" :max="field.max" />
-            <span class="mid">至</span>
+            <span class="mid">{{ tt('至') }}</span>
             <input v-model.number="state[field.key].to" class="num" type="number" :min="field.min" :max="field.max" />
           </template>
 
@@ -317,7 +321,7 @@ onMounted(() => {
         <div class="custom">
           <label class="checkbox">
             <input v-model="useCustom" type="checkbox" />
-            直接手写表达式
+            {{ tt('直接手写表达式') }}
           </label>
           <input
             v-if="useCustom"
@@ -330,7 +334,7 @@ onMounted(() => {
       </section>
 
       <section class="next">
-        <p class="next-title">接下来 5 次执行</p>
+        <p class="next-title">{{ tt('接下来 5 次执行') }}</p>
         <p v-if="exprError" class="next-err">{{ exprError }}</p>
         <ol v-else class="next-list">
           <li v-for="(run, i) in nextList" :key="i">{{ formatDate(run) }}</li>
@@ -339,14 +343,14 @@ onMounted(() => {
     </div>
 
     <div class="templates">
-      <span class="tpl-title">常用模板</span>
+      <span class="tpl-title">{{ tt('常用模板') }}</span>
       <button v-for="t in TEMPLATES" :key="t.expr" class="tpl" :title="t.expr" @click="applyTemplate(t)">
         {{ t.name }}
       </button>
     </div>
 
     <p class="hint">
-      格式：<code>分 时 日 月 周</code>，支持 <code>*</code> 任意、<code>*/n</code> 间隔、<code>a-b</code> 区间、<code>a,b</code> 列表；星期 0 = 周日。
+      {{ tt('格式：') }}<code>{{ tt('分 时 日 月 周') }}</code>{{ tt('，支持') }} <code>*</code> {{ tt('任意、') }}<code>*/n</code> {{ tt('间隔、') }}<code>a-b</code> {{ tt('区间、') }}<code>a,b</code> {{ tt('列表；星期 0 = 周日。') }}
     </p>
   </div>
 </template>

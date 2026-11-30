@@ -1,0 +1,22 @@
+{
+  "下载": "Download",
+  "复制": "Copy",
+  "已复制": "Duplicated",
+  "清空": "Clear",
+  "生成中…": "Generating...",
+  "生成失败：${e.message}": "Generation failed: ${e.message}",
+  "重新生成": "Regenerate",
+  "RSA 用于 JWT RS256 验签、SSH、证书签发；ECDSA 密钥更短、性能更好。 生成的 PEM 可直接用于": "RSA is used for JWT RS256 signature verification, SSH, and certificate issuance; ECDSA keys are shorter and perform better. The generated PEM can be used directly for",
+  "之外的场景，或导入 Java / Node 的密钥工具。": "in scenarios other than , or to import into Java/Node key tools.",
+  "公钥（SPKI / PEM）": "Public Key (SPKI / PEM)",
+  "国密级别强度": "Chinese National Cryptography Standard strength level",
+  "密钥在浏览器本地通过 WebCrypto 生成，不会上传；RSA 4096 可能需要几秒。 私钥请妥善保管，一旦泄露等同于身份被冒用。": "The key is generated locally in the browser using WebCrypto and is not uploaded; RSA 4096 may take a few seconds. Please keep the private key safe. Once it is leaked, it is equivalent to identity theft.",
+  "密钥短、速度快，现代首选": "Short key, fast speed, the modern choice",
+  "更高强度，稍慢": "Higher strength, slightly slower",
+  "最高强度，生成较慢（数秒）": "Highest strength, slower generation (several seconds)",
+  "生成密钥对": "Generate key pair",
+  "私钥（PKCS#8 / PEM）": "Private Key (PKCS#8 / PEM)",
+  "耗时": "Time-consuming",
+  "选择算法后点「生成密钥对」": "After selecting the algorithm, click \"Generate Key Pair\"",
+  "通用强度，兼容性最好": "General strength, best compatibility"
+}

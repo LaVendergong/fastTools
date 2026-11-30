@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('graphing')
+
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { evaluate } from '../calculator/expr'
 import { readJSON } from '../../lib/storage'
@@ -271,13 +275,13 @@ function drawCurves(ctx, w, h) {
     if (kind === 'points') {
       const pairs = parsePoints(e.text)
       const pts = []
-      if (!pairs.length) firstError = '点的写法：(1,2) (3,4)'
+      if (!pairs.length) firstError = tt('点的写法：(1,2) (3,4)')
       for (const [xs, ys] of pairs) {
         try {
           const wx = evaluate(xs, { vars: varsAt(0) })
           const wy = evaluate(ys, { vars: varsAt(0) })
           if (Number.isFinite(wx) && Number.isFinite(wy)) pts.push([wx, wy])
-          else firstError = '点的坐标不是有效数值'
+          else firstError = tt('点的坐标不是有效数值')
         } catch (err) {
           firstError = err.message
         }
@@ -625,7 +629,7 @@ function addTable() {
   expressions.value.push({
     id: seq++,
     kind: 'table',
-    text: '表格',
+    text: tt('表格'),
     data: [
       [1, 2],
       [2, 4],
@@ -747,8 +751,8 @@ onBeforeUnmount(() => {
   <div class="graph-tool">
     <aside class="side">
       <div class="side-head">
-        <span>函数</span>
-        <span class="mini">{{ expressions.length }} 条</span>
+        <span>{{ tt('函数') }}</span>
+        <span class="mini">{{ expressions.length }} {{ tt('条') }}</span>
       </div>
 
       <div class="exprs">
@@ -761,7 +765,7 @@ onBeforeUnmount(() => {
           <button
             class="dot"
             :style="{ background: e.color, borderColor: e.color }"
-            :title="e.visible ? '隐藏' : '显示'"
+            :title="e.visible ? tt('隐藏') : tt('显示')"
             @click="e.visible = !e.visible"
             @contextmenu.prevent="setColor(e)"
           />
@@ -769,12 +773,12 @@ onBeforeUnmount(() => {
             v-if="e.kind !== 'table'"
             class="mode-btn"
             :class="{ polar: e.polar }"
-            :title="e.polar ? '极坐标：r = f(theta)' : '直角坐标：y = f(x)'"
+            :title="e.polar ? tt('极坐标：r = f(theta)') : tt('直角坐标：y = f(x)')"
             @click="e.polar = !e.polar"
           >
             {{ e.polar ? 'r' : 'y' }}
           </button>
-          <span v-else class="mode-btn table" title="数据表格">▦</span>
+          <span v-else class="mode-btn table" :title="tt('数据表格')">▦</span>
 
           <div class="expr-main">
             <template v-if="e.kind === 'table'">
@@ -787,14 +791,14 @@ onBeforeUnmount(() => {
                 <div v-for="(row, ri) in e.data" :key="ri" class="tbl-row">
                   <input v-model.number="row[0]" class="cell" type="number" step="any" />
                   <input v-model.number="row[1]" class="cell" type="number" step="any" />
-                  <button class="cell-del" title="删除这行" @click="e.data.splice(ri, 1)">✕</button>
+                  <button class="cell-del" :title="tt('删除这行')" @click="e.data.splice(ri, 1)">✕</button>
                 </div>
                 <div class="tbl-foot">
-                  <button class="link-btn" @click="e.data.push([0, 0])">＋ 行</button>
+                  <button class="link-btn" @click="e.data.push([0, 0])">{{ tt('＋ 行') }}</button>
                   <select v-model="e.fit" class="fit-select">
-                    <option value="none">不拟合</option>
-                    <option value="linear">线性拟合</option>
-                    <option value="quad">二次拟合</option>
+                    <option value="none">{{ tt('不拟合') }}</option>
+                    <option value="linear">{{ tt('线性拟合') }}</option>
+                    <option value="quad">{{ tt('二次拟合') }}</option>
                   </select>
                 </div>
                 <p v-if="e.fitText" class="fit-text">{{ e.fitText }}</p>
@@ -814,17 +818,17 @@ onBeforeUnmount(() => {
               <p v-if="e.error" class="err">{{ e.error }}</p>
             </template>
           </div>
-          <button class="del" title="删除" @click="removeExpression(e.id)">✕</button>
+          <button class="del" :title="tt('删除')" @click="removeExpression(e.id)">✕</button>
         </div>
 
         <div class="add-row">
-          <button class="add" @click="addExpression">＋ 添加函数</button>
-          <button class="add" @click="addTable">▦ 表格</button>
+          <button class="add" @click="addExpression">{{ tt('＋ 添加函数') }}</button>
+          <button class="add" @click="addTable">{{ tt('▦ 表格') }}</button>
         </div>
       </div>
 
       <div class="params">
-        <p class="params-title">参数（输入 a = 2 自动生成滑块）</p>
+        <p class="params-title">{{ tt('参数（输入 a = 2 自动生成滑块）') }}</p>
         <div v-for="p in params" :key="p.name" class="param">
           <button
             class="anim"
@@ -851,13 +855,13 @@ onBeforeUnmount(() => {
             :step="p.step"
           />
         </div>
-        <p v-if="!params.length" class="empty-param">还没有参数</p>
+        <p v-if="!params.length" class="empty-param">{{ tt('还没有参数') }}</p>
       </div>
 
       <div class="tips">
-        拖动平移 · 滚轮缩放 · 双击重置 · 点击圆点隐藏 · 右键圆点换色
+        {{ tt('拖动平移 · 滚轮缩放 · 双击重置 · 点击圆点隐藏 · 右键圆点换色') }}
         <br />
-        支持 sin cos tan ln log sqrt abs exp、^、π、e、|x|
+        {{ tt('支持 sin cos tan ln log sqrt abs exp、^、π、e、|x|') }}
       </div>
     </aside>
 
@@ -865,8 +869,8 @@ onBeforeUnmount(() => {
       <div class="toolbar">
         <button @click="zoom(1 / 1.35)">＋</button>
         <button @click="zoom(1.35)">－</button>
-        <button @click="resetView">重置</button>
-        <button @click="exportPng">导出 PNG</button>
+        <button @click="resetView">{{ tt('重置') }}</button>
+        <button @click="exportPng">{{ tt('导出 PNG') }}</button>
         <span class="range">{{ viewLabel }}</span>
       </div>
       <div ref="wrapEl" class="canvas-wrap">

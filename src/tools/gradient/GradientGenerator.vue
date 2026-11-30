@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('gradient')
+
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
 const STORAGE_KEY = 'toolbox:gradient'
@@ -111,20 +115,20 @@ async function copy() {
   <div class="grad-tool">
     <div class="toolbar">
       <div class="segmented">
-        <button :class="{ on: type === 'linear' }" @click="type = 'linear'">线性</button>
-        <button :class="{ on: type === 'radial' }" @click="type = 'radial'">径向</button>
-        <button :class="{ on: type === 'conic' }" @click="type = 'conic'">锥形</button>
+        <button :class="{ on: type === 'linear' }" @click="type = 'linear'">{{ tt('线性') }}</button>
+        <button :class="{ on: type === 'radial' }" @click="type = 'radial'">{{ tt('径向') }}</button>
+        <button :class="{ on: type === 'conic' }" @click="type = 'conic'">{{ tt('锥形') }}</button>
       </div>
 
       <template v-if="type !== 'radial'">
-        <span class="label">角度</span>
+        <span class="label">{{ tt('角度') }}</span>
         <input v-model.number="angle" type="range" min="0" max="360" class="range" />
         <span class="value">{{ angle }}°</span>
       </template>
 
       <div class="right">
-        <button class="tbtn" @click="addStop">＋ 色标</button>
-        <button class="tbtn" @click="randomize">随机</button>
+        <button class="tbtn" @click="addStop">{{ tt('＋ 色标') }}</button>
+        <button class="tbtn" @click="randomize">{{ tt('随机') }}</button>
       </div>
     </div>
 
@@ -132,8 +136,8 @@ async function copy() {
 
     <div class="panel">
       <div class="panel-head">
-        <span class="panel-title">色标</span>
-        <span class="mini">{{ stops.length }} 个</span>
+        <span class="panel-title">{{ tt('色标') }}</span>
+        <span class="mini">{{ stops.length }} {{ tt('个') }}</span>
       </div>
       <div class="stops">
         <div v-for="(s, i) in stops" :key="i" class="stop">
@@ -155,7 +159,7 @@ async function copy() {
     <div class="panel">
       <div class="panel-head">
         <span class="panel-title">CSS</span>
-        <button class="copy" @click="copy">{{ copied ? '已复制' : '复制' }}</button>
+        <button class="copy" @click="copy">{{ copied ? tt('已复制') : tt('复制') }}</button>
       </div>
       <code class="code">{{ css }}</code>
     </div>

@@ -60,14 +60,23 @@ test('翻译的 key 能在对应组件里找到原文', () => {
 
   for (const item of LOCALES) {
     const dict = JSON.parse(readFileSync(item.path, 'utf8'))
-    // 组件文件：目录下唯一的 .vue（如果有多个就全部拼起来搜）
-    const vueFiles = readdirSync(item.toolDir).filter((name) => name.endsWith('.vue'))
-    const source = vueFiles
+    // 文案可能来自组件，也可能来自同目录的数据模块（如 git 场景名）
+    const files = readdirSync(item.toolDir).filter(
+      (name) => name.endsWith('.vue') || name.endsWith('.js'),
+    )
+    const source = files
       .map((name) => readFileSync(join(item.toolDir, name), 'utf8'))
       .join('\n')
 
+    // 文案已被包成 tt('...')，引号与反斜杠会被转义；把 tt 的实参还原出来一起比对
+    const unwrapped = [...source.matchAll(/\btt\(\s*(['"])((?:\\.|(?!\1)[^\\])*)\1/g)]
+      .map((m) => m[2].replace(/\\'/g, "'").replace(/\\"/g, '"').replace(/\\\\/g, '\\'))
+    const haystack = source + '\n' + unwrapped.join('\n')
+    const decode = (s) =>
+      s.replace(/\\'/g, "'").replace(/\\"/g, '"').replace(/&quot;/g, '"').replace(/\\\\/g, '\\')
+
     for (const key of Object.keys(dict)) {
-      if (!source.includes(key)) {
+      if (!haystack.includes(key) && !haystack.includes(decode(key))) {
         problems.push(`${item.toolDir}/${item.lang}: "${key}" 在组件里找不到`)
       }
     }

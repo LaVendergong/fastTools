@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('loan')
+
 import { computed, reactive, ref } from 'vue'
 
 const tab = ref('mortgage')
@@ -125,53 +129,53 @@ const taxResult = computed(() => {
 
 /* ---------------- 格式化 ---------------- */
 
-const formatWan = (value) => `${(Number(value) / 10000).toFixed(2)} 万`
+const formatWan = (value) => `${(Number(value) / 10000).toFixed(2)} ${tt('万')}`
 </script>
 
 <template>
   <div class="loan">
     <div class="tabs">
-      <button :class="{ on: tab === 'mortgage' }" @click="tab = 'mortgage'">房贷计算</button>
-      <button :class="{ on: tab === 'tax' }" @click="tab = 'tax'">个税计算</button>
+      <button :class="{ on: tab === 'mortgage' }" @click="tab = 'mortgage'">{{ tt('房贷计算') }}</button>
+      <button :class="{ on: tab === 'tax' }" @click="tab = 'tax'">{{ tt('个税计算') }}</button>
       <span class="spacer" />
-      <span class="hint">结果仅供参考，实际以银行 / 税务机构为准</span>
+      <span class="hint">{{ tt('结果仅供参考，实际以银行 / 税务机构为准') }}</span>
     </div>
 
     <!-- 房贷 -->
     <template v-if="tab === 'mortgage'">
       <div class="form">
         <label class="field">
-          <span>贷款总额</span>
+          <span>{{ tt('贷款总额') }}</span>
           <div class="input-wrap">
             <input v-model.number="mortgage.amount" class="input" type="number" min="0" step="10000" />
-            <span class="unit">元</span>
+            <span class="unit">{{ tt('元') }}</span>
           </div>
           <span class="sub">{{ formatWan(mortgage.amount) }}</span>
         </label>
 
         <label class="field">
-          <span>年利率</span>
+          <span>{{ tt('年利率') }}</span>
           <div class="input-wrap">
             <input v-model.number="mortgage.rate" class="input" type="number" min="0" step="0.05" />
             <span class="unit">%</span>
           </div>
-          <span class="sub">月利率 {{ ((mortgage.rate || 0) / 12).toFixed(4) }}%</span>
+          <span class="sub">{{ tt('月利率') }} {{ ((mortgage.rate || 0) / 12).toFixed(4) }}%</span>
         </label>
 
         <label class="field">
-          <span>贷款年限</span>
+          <span>{{ tt('贷款年限') }}</span>
           <div class="input-wrap">
             <input v-model.number="mortgage.years" class="input" type="number" min="1" max="40" step="1" />
-            <span class="unit">年</span>
+            <span class="unit">{{ tt('年') }}</span>
           </div>
-          <span class="sub">{{ mortgage.years * 12 }} 期</span>
+          <span class="sub">{{ mortgage.years * 12 }} {{ tt('期') }}</span>
         </label>
 
         <label class="field">
-          <span>还款方式</span>
+          <span>{{ tt('还款方式') }}</span>
           <select v-model="mortgage.method" class="input select">
-            <option value="equal-payment">等额本息（每月相同）</option>
-            <option value="equal-principal">等额本金（逐月递减）</option>
+            <option value="equal-payment">{{ tt('等额本息（每月相同）') }}</option>
+            <option value="equal-principal">{{ tt('等额本金（逐月递减）') }}</option>
           </select>
         </label>
       </div>
@@ -179,36 +183,36 @@ const formatWan = (value) => `${(Number(value) / 10000).toFixed(2)} 万`
       <template v-if="mortgageResult">
         <div class="cards">
           <div class="card accent">
-            <span class="card-label">每月还款</span>
+            <span class="card-label">{{ tt('每月还款') }}</span>
             <span class="card-value">{{ money(mortgageResult.first) }}</span>
             <span class="card-sub">
-              {{ mortgage.method === 'equal-payment' ? '每月固定' : `首月，末月 ${money(mortgageResult.last)}` }}
+              {{ mortgage.method === 'equal-payment' ? tt('每月固定') : `首月，末月 ${money(mortgageResult.last)}` }}
             </span>
           </div>
           <div class="card">
-            <span class="card-label">支付利息</span>
+            <span class="card-label">{{ tt('支付利息') }}</span>
             <span class="card-value">{{ money(mortgageResult.totalInterest) }}</span>
-            <span class="card-sub">占总还款 {{ ((mortgageResult.totalInterest / mortgageResult.total) * 100).toFixed(1) }}%</span>
+            <span class="card-sub">{{ tt('占总还款') }} {{ ((mortgageResult.totalInterest / mortgageResult.total) * 100).toFixed(1) }}%</span>
           </div>
           <div class="card">
-            <span class="card-label">还款总额</span>
+            <span class="card-label">{{ tt('还款总额') }}</span>
             <span class="card-value">{{ money(mortgageResult.total) }}</span>
-            <span class="card-sub">本金 + 利息</span>
+            <span class="card-sub">{{ tt('本金 + 利息') }}</span>
           </div>
           <div class="card">
-            <span class="card-label">贷款期数</span>
+            <span class="card-label">{{ tt('贷款期数') }}</span>
             <span class="card-value">{{ mortgageResult.months }}</span>
-            <span class="card-sub">期（月）</span>
+            <span class="card-sub">{{ tt('期（月）') }}</span>
           </div>
         </div>
 
         <div class="table-wrap">
           <div class="table-head">
-            <span class="th">期数</span>
-            <span class="th">月供</span>
-            <span class="th">本金</span>
-            <span class="th">利息</span>
-            <span class="th">剩余本金</span>
+            <span class="th">{{ tt('期数') }}</span>
+            <span class="th">{{ tt('月供') }}</span>
+            <span class="th">{{ tt('本金') }}</span>
+            <span class="th">{{ tt('利息') }}</span>
+            <span class="th">{{ tt('剩余本金') }}</span>
           </div>
           <div class="table-body">
             <div v-for="row in visibleRows" :key="row.index" class="tr">
@@ -224,78 +228,78 @@ const formatWan = (value) => `${(Number(value) / 10000).toFixed(2)} 万`
             class="more"
             @click="showAllRows = !showAllRows"
           >
-            {{ showAllRows ? '收起' : `展开全部 ${mortgageResult.rows.length} 期` }}
+            {{ showAllRows ? tt('收起') : `${tt('展开全部')} ${mortgageResult.rows.length} ${tt('期')}` }}
           </button>
         </div>
       </template>
 
-      <p v-else class="empty">请输入贷款总额</p>
+      <p v-else class="empty">{{ tt('请输入贷款总额') }}</p>
     </template>
 
     <!-- 个税 -->
     <template v-else>
       <div class="form">
         <label class="field">
-          <span>税前月收入</span>
+          <span>{{ tt('税前月收入') }}</span>
           <div class="input-wrap">
             <input v-model.number="tax.income" class="input" type="number" min="0" step="500" />
-            <span class="unit">元</span>
+            <span class="unit">{{ tt('元') }}</span>
           </div>
         </label>
         <label class="field">
-          <span>五险一金</span>
+          <span>{{ tt('五险一金') }}</span>
           <div class="input-wrap">
             <input v-model.number="tax.insurance" class="input" type="number" min="0" step="100" />
-            <span class="unit">元</span>
+            <span class="unit">{{ tt('元') }}</span>
           </div>
-          <span class="sub">按实际个人缴纳部分填写</span>
+          <span class="sub">{{ tt('按实际个人缴纳部分填写') }}</span>
         </label>
         <label class="field">
-          <span>专项附加扣除</span>
+          <span>{{ tt('专项附加扣除') }}</span>
           <div class="input-wrap">
             <input v-model.number="tax.special" class="input" type="number" min="0" step="500" />
-            <span class="unit">元</span>
+            <span class="unit">{{ tt('元') }}</span>
           </div>
-          <span class="sub">子女教育、房贷、赡养老人等合计</span>
+          <span class="sub">{{ tt('子女教育、房贷、赡养老人等合计') }}</span>
         </label>
         <label class="field">
-          <span>起征点</span>
+          <span>{{ tt('起征点') }}</span>
           <div class="input-wrap">
             <input v-model.number="tax.threshold" class="input" type="number" min="0" step="500" />
-            <span class="unit">元</span>
+            <span class="unit">{{ tt('元') }}</span>
           </div>
         </label>
       </div>
 
       <div class="cards">
         <div class="card accent">
-          <span class="card-label">应缴个税</span>
+          <span class="card-label">{{ tt('应缴个税') }}</span>
           <span class="card-value">{{ money(taxResult.taxAmount) }}</span>
-          <span class="card-sub">税率 {{ taxResult.rate }}%，速算扣除 {{ taxResult.deduct }}</span>
+          <span class="card-sub">{{ tt('税率') }} {{ taxResult.rate }}{{ tt('%，速算扣除') }} {{ taxResult.deduct }}</span>
         </div>
         <div class="card">
-          <span class="card-label">税后收入</span>
+          <span class="card-label">{{ tt('税后收入') }}</span>
           <span class="card-value">{{ money(taxResult.net) }}</span>
-          <span class="card-sub">到手（已扣五险一金与个税）</span>
+          <span class="card-sub">{{ tt('到手（已扣五险一金与个税）') }}</span>
         </div>
         <div class="card">
-          <span class="card-label">应纳税所得额</span>
+          <span class="card-label">{{ tt('应纳税所得额') }}</span>
           <span class="card-value">{{ money(taxResult.taxable) }}</span>
-          <span class="card-sub">收入 − 五险一金 − 专项附加 − 起征点</span>
+          <span class="card-sub">{{ tt('收入 − 五险一金 − 专项附加 − 起征点') }}</span>
         </div>
         <div class="card">
-          <span class="card-label">实际税负</span>
+          <span class="card-label">{{ tt('实际税负') }}</span>
           <span class="card-value">{{ taxResult.actualRate.toFixed(2) }}%</span>
-          <span class="card-sub">个税 / 税前收入</span>
+          <span class="card-sub">{{ tt('个税 / 税前收入') }}</span>
         </div>
       </div>
 
       <div class="table-wrap">
         <div class="table-head tax">
-          <span class="th">级数</span>
-          <span class="th">应纳税所得额</span>
-          <span class="th">税率</span>
-          <span class="th">速算扣除数</span>
+          <span class="th">{{ tt('级数') }}</span>
+          <span class="th">{{ tt('应纳税所得额') }}</span>
+          <span class="th">{{ tt('税率') }}</span>
+          <span class="th">{{ tt('速算扣除数') }}</span>
         </div>
         <div class="table-body">
           <div
@@ -306,7 +310,7 @@ const formatWan = (value) => `${(Number(value) / 10000).toFixed(2)} 万`
           >
             <span class="td num">{{ i + 1 }}</span>
             <span class="td">
-              {{ i === 0 ? '不超过 3,000' : b.limit === Infinity ? '超过 80,000' : `超过 ${TAX_TABLE[i - 1].limit.toLocaleString()} 至 ${b.limit.toLocaleString()}` }}
+              {{ i === 0 ? tt('不超过 3,000') : b.limit === Infinity ? tt('超过 80,000') : `超过 ${TAX_TABLE[i - 1].limit.toLocaleString()} 至 ${b.limit.toLocaleString()}` }}
             </span>
             <span class="td">{{ b.rate * 100 }}%</span>
             <span class="td">{{ b.deduct || '0' }}</span>

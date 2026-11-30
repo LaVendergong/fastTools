@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('schema')
+
 import { computed, reactive, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 import { useCopy } from '../../lib/useCopy'
@@ -43,7 +47,7 @@ const DEFAULT_DATA = `{
   "data": {
     "total": 1,
     "list": [
-      { "id": 1, "name": "张三", "role": "admin" }
+      { "id": 1, "name": tt('张三'), "role": "admin" }
     ]
   }
 }`
@@ -57,7 +61,7 @@ const parsed = computed(() => {
   try {
     return { schema: JSON.parse(form.schema), error: '' }
   } catch (e) {
-    return { schema: null, error: `Schema JSON 解析失败：${e.message}` }
+    return { schema: null, error: `Schema JSON ${tt('解析失败')}：${e.message}` }
   }
 })
 
@@ -65,7 +69,7 @@ const dataParsed = computed(() => {
   try {
     return { data: JSON.parse(form.data), error: '' }
   } catch (e) {
-    return { data: null, error: `数据 JSON 解析失败：${e.message}` }
+    return { data: null, error: `${tt('数据')} JSON ${tt('解析失败')}：${e.message}` }
   }
 })
 
@@ -126,13 +130,13 @@ watch(
     <div class="toolbar">
       <span class="spacer" />
       <span v-if="result.fatal" class="stat bad">{{ result.fatal }}</span>
-      <span v-else-if="result.valid" class="stat ok">✓ 校验通过</span>
-      <span v-else class="stat bad">{{ stats.errors }} 处不符合</span>
+      <span v-else-if="result.valid" class="stat ok">{{ tt('✓ 校验通过') }}</span>
+      <span v-else class="stat bad">{{ stats.errors }} {{ tt('处不符合') }}</span>
 
-      <button class="btn" @click="fillSample">按 Schema 生成示例</button>
-      <button class="btn" @click="formatBoth">格式化</button>
+      <button class="btn" @click="fillSample">{{ tt('按 Schema 生成示例') }}</button>
+      <button class="btn" @click="formatBoth">{{ tt('格式化') }}</button>
       <button class="btn" :disabled="!result.errors.length" @click="copyErrors">
-        {{ copied === 'errors' ? '已复制' : '复制错误' }}
+        {{ copied === 'errors' ? tt('已复制') : tt('复制错误') }}
       </button>
     </div>
 
@@ -140,14 +144,14 @@ watch(
       <section class="pane">
         <header>
           <span class="pane-title">JSON Schema</span>
-          <span class="pane-meta">draft-07 / 2020-12 常用关键字</span>
+          <span class="pane-meta">{{ tt('draft-07 / 2020-12 常用关键字') }}</span>
         </header>
         <textarea v-model="form.schema" class="code" spellcheck="false" />
       </section>
 
       <section class="pane">
         <header>
-          <span class="pane-title">待校验数据</span>
+          <span class="pane-title">{{ tt('待校验数据') }}</span>
           <span class="pane-meta">JSON</span>
         </header>
         <textarea v-model="form.data" class="code" spellcheck="false" />
@@ -155,15 +159,15 @@ watch(
 
       <section class="pane result">
         <header>
-          <span class="pane-title">校验结果</span>
-          <span class="pane-meta">最多显示 50 条</span>
+          <span class="pane-title">{{ tt('校验结果') }}</span>
+          <span class="pane-meta">{{ tt('最多显示 50 条') }}</span>
         </header>
 
         <div v-if="result.fatal" class="fatal">{{ result.fatal }}</div>
 
         <div v-else-if="result.valid" class="passed">
           <span class="tick">✓</span>
-          <p>数据完全符合 Schema</p>
+          <p>{{ tt('数据完全符合 Schema') }}</p>
         </div>
 
         <div v-else class="errors">
@@ -176,9 +180,9 @@ watch(
     </div>
 
     <p class="hint">
-      支持 type / required / properties / items / enum / const / minimum / maximum /
+      {{ tt('支持') }} type / required / properties / items / enum / const / minimum / maximum /
       minLength / maxLength / pattern / minItems / maxItems / uniqueItems / additionalProperties /
-      anyOf / oneOf / allOf / not。路径用 <code>$.data.list[0].id</code> 形式，能直接定位到出错字段。
+      anyOf / oneOf / allOf / not。{{ tt('路径用') }} <code>$.data.list[0].id</code> {{ tt('形式，能直接定位到出错字段。') }}
     </p>
   </div>
 </template>

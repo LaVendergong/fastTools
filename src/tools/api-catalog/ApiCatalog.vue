@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('api-catalog')
+
 import { computed, ref } from 'vue'
 import { APIS, CATEGORIES } from './apis'
 import { useCopy } from '../../lib/useCopy'
@@ -30,15 +34,15 @@ const counts = computed(() => {
 })
 
 function authText(auth) {
-  if (auth === 'none') return '免鉴权'
-  if (auth === 'key') return '需 Key'
+  if (auth === 'none') return tt('免鉴权')
+  if (auth === 'key') return tt('需 Key')
   return 'OAuth'
 }
 
 function corsText(cors) {
-  if (cors === true) return '可跨域'
-  if (cors === false) return '需服务端'
-  return '跨域未知'
+  if (cors === true) return tt('可跨域')
+  if (cors === false) return tt('需服务端')
+  return tt('跨域未知')
 }
 
 function fullUrl(api) {
@@ -115,16 +119,16 @@ function openDocs(api) {
       <input
         v-model="keyword"
         class="search"
-        placeholder="搜索接口名称、说明或域名"
+        :placeholder="tt('搜索接口名称、说明或域名')"
         spellcheck="false"
       />
       <label class="chk">
         <input v-model="onlyFree" type="checkbox" />
-        只看免鉴权
+        {{ tt('只看免鉴权') }}
       </label>
       <span class="count">{{ list.length }} / {{ APIS.length }}</span>
       <button class="btn" :disabled="!list.length" @click="copyList">
-        {{ copied === 'list' ? '已复制' : '复制清单' }}
+        {{ copied === 'list' ? tt('已复制') : tt('复制清单') }}
       </button>
     </div>
 
@@ -135,57 +139,56 @@ function openDocs(api) {
         :class="{ on: cat === item.id }"
         @click="cat = item.id"
       >
-        {{ item.name }}<span class="num">{{ counts[item.id] || 0 }}</span>
+        {{ tt(item.name) }}<span class="num">{{ counts[item.id] || 0 }}</span>
       </button>
     </div>
 
     <div class="scroll">
-      <p v-if="!list.length" class="tip">没有匹配的接口</p>
+      <p v-if="!list.length" class="tip">{{ tt('没有匹配的接口') }}</p>
 
       <div v-for="api in list" :key="api.name" class="row" :class="{ open: testing === api.name }">
         <div class="row-head">
           <div class="title-line">
-            <span class="name">{{ api.name }}</span>
+            <span class="name">{{ tt(api.name) }}</span>
             <span class="badge" :class="api.auth">{{ authText(api.auth) }}</span>
             <span class="badge" :class="{ warn: api.cors === false }">{{ corsText(api.cors) }}</span>
           </div>
-          <p class="desc">{{ api.desc }}</p>
+          <p class="desc">{{ tt(api.desc) }}</p>
           <div class="url-line">
             <code class="url" :title="fullUrl(api)">{{ api.url }}</code>
-            <button class="mini" @click="copy(api.url, api.name)">复制域名</button>
+            <button class="mini" @click="copy(api.url, api.name)">{{ tt('复制域名') }}</button>
             <button class="mini" @click="copy(fullUrl(api), `${api.name}-full`)">
-              复制示例地址
+              {{ tt('复制示例地址') }}
             </button>
           </div>
         </div>
 
         <div class="row-actions">
-          <button class="mini ghost" @click="openDocs(api)">文档</button>
+          <button class="mini ghost" @click="openDocs(api)">{{ tt('文档') }}</button>
           <button
             class="mini primary"
             :class="{ on: testing === api.name }"
             @click="tryApi(api)"
           >
-            {{ testing === api.name ? '收起' : '试调用' }}
+            {{ testing === api.name ? tt('收起') : tt('试调用') }}
           </button>
-          <span v-if="copied === api.name" class="copied">已复制</span>
-          <span v-else-if="copied === `${api.name}-full`" class="copied">已复制</span>
+          <span v-if="copied === api.name" class="copied">{{ tt('已复制') }}</span>
+          <span v-else-if="copied === `${api.name}-full`" class="copied">{{ tt('已复制') }}</span>
         </div>
 
         <div v-if="testing === api.name" class="try">
           <p class="try-url">{{ fullUrl(api) }}</p>
 
           <template v-if="tryResult?.loading">
-            <p class="try-tip">请求中…</p>
+            <p class="try-tip">{{ tt('请求中…') }}</p>
           </template>
 
           <template v-else-if="tryResult?.blocked">
             <p class="try-err">
-              请求被拦截：{{ tryResult.error }}
+              {{ tt('请求被拦截：') }}{{ tryResult.error }}
             </p>
             <p class="try-tip">
-              常见原因：该接口不支持浏览器跨域（CORS）、需要 Key，或网络不可达。
-              可以换用「HTTP 请求」工具，或把请求放到自己的服务端转发。
+              {{ tt('常见原因：该接口不支持浏览器跨域（CORS）、需要 Key，或网络不可达。 可以换用「HTTP 请求」工具，或把请求放到自己的服务端转发。') }}
             </p>
           </template>
 
@@ -195,20 +198,19 @@ function openDocs(api) {
                 {{ tryResult.status || 'ERR' }}
               </span>
               <span>{{ tryResult.ms }} ms</span>
-              <span>{{ tryResult.total }} 字节</span>
+              <span>{{ tryResult.total }} {{ tt('字节') }}</span>
               <button class="mini" @click="copy(tryResult.body, 'body')">
-                {{ copied === 'body' ? '已复制' : '复制响应' }}
+                {{ copied === 'body' ? tt('已复制') : tt('复制响应') }}
               </button>
             </div>
-            <pre class="try-body">{{ tryResult.body || '（空响应）' }}</pre>
+            <pre class="try-body">{{ tryResult.body || tt('（空响应）') }}</pre>
           </template>
         </div>
       </div>
     </div>
 
     <p class="hint">
-      所有接口均为公开的免费 / 开源服务，调用频率与商用限制以各自文档为准。
-      「试调用」由浏览器直连，受 CORS 限制；标记「需服务端」的接口请走代理或后端转发。
+      {{ tt('所有接口均为公开的免费 / 开源服务，调用频率与商用限制以各自文档为准。 「试调用」由浏览器直连，受 CORS 限制；标记「需服务端」的接口请走代理或后端转发。') }}
     </p>
   </div>
 </template>

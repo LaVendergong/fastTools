@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('devsetup')
+
 import { computed, ref, watch } from 'vue'
 import { PLATFORMS, STACKS, commandOf } from './stacks'
 import { readJSON } from '../../lib/storage'
@@ -81,7 +85,7 @@ function toggleInstalled(id) {
 
 function resetProgress() {
   installed.value = new Set()
-  message.value = '已清空安装记录'
+  message.value = tt('已清空安装记录')
   setTimeout(() => {
     if (message.value.startsWith('已清空')) message.value = ''
   }, 1600)
@@ -118,40 +122,40 @@ watch(
           :class="{ on: platform === p.id }"
           @click="platform = p.id"
         >
-          {{ p.name }}
+          {{ tt(p.name) }}
         </button>
       </div>
 
       <span class="pm-tag">{{ PLATFORMS.find((p) => p.id === platform)?.pm }}</span>
 
-      <input v-model="keyword" class="search" placeholder="搜索工具，如 jdk / docker / node" spellcheck="false" />
+      <input v-model="keyword" class="search" :placeholder="tt('搜索工具，如 jdk / docker / node')" spellcheck="false" />
 
       <span class="spacer" />
 
       <span class="progress">
-        已装 {{ progress.done }}/{{ progress.total }}
+        {{ tt('已装') }} {{ progress.done }}/{{ progress.total }}
         <i class="bar"><b :style="{ width: progress.percent + '%' }" /></i>
       </span>
 
-      <button class="btn" :disabled="!progress.done" @click="resetProgress">清空记录</button>
-      <button class="btn primary" @click="showScript = true">生成安装脚本</button>
+      <button class="btn" :disabled="!progress.done" @click="resetProgress">{{ tt('清空记录') }}</button>
+      <button class="btn primary" @click="showScript = true">{{ tt('生成安装脚本') }}</button>
     </div>
 
     <div class="tabs">
-      <button :class="{ on: stack === 'all' }" @click="stack = 'all'">全部</button>
+      <button :class="{ on: stack === 'all' }" @click="stack = 'all'">{{ tt('全部') }}</button>
       <button v-for="s in STACKS" :key="s.id" :class="{ on: stack === s.id }" @click="stack = s.id">
-        {{ s.name }}<span class="num">{{ s.tools.length }}</span>
+        {{ tt(s.name) }}<span class="num">{{ s.tools.length }}</span>
       </button>
     </div>
 
     <div class="scroll">
       <p v-if="message" class="msg">{{ message }}</p>
-      <p v-if="!filtered.length" class="empty">没有匹配的工具</p>
+      <p v-if="!filtered.length" class="empty">{{ tt('没有匹配的工具') }}</p>
 
       <section v-for="group in filtered" :key="group.id" class="group">
         <div class="group-head">
-          <span class="group-name">{{ group.name }}</span>
-          <span class="group-tip">{{ group.tip }}</span>
+          <span class="group-name">{{ tt(group.name) }}</span>
+          <span class="group-tip">{{ tt(group.tip) }}</span>
         </div>
 
         <div class="grid">
@@ -165,29 +169,29 @@ watch(
               <button
                 class="check"
                 :class="{ on: installed.has(tool.id) }"
-                :title="installed.has(tool.id) ? '标记为未安装' : '标记为已安装'"
+                :title="installed.has(tool.id) ? tt('标记为未安装') : tt('标记为已安装')"
                 @click="toggleInstalled(tool.id)"
               >
                 {{ installed.has(tool.id) ? '✓' : '' }}
               </button>
-              <span class="name">{{ tool.name }}</span>
-              <button class="site" title="打开官网下载页" @click="openSite(tool)">官网 ↗</button>
+              <span class="name">{{ tt(tool.name) }}</span>
+              <button class="site" :title="tt('打开官网下载页')" @click="openSite(tool)">{{ tt('官网 ↗') }}</button>
             </div>
 
-            <p class="desc">{{ tool.desc }}</p>
+            <p class="desc">{{ tt(tool.desc) }}</p>
 
-            <p v-if="tool.note" class="note">{{ tool.note }}</p>
+            <p v-if="tool.note" class="note">{{ tt(tool.note) }}</p>
 
             <div v-if="commandOf(tool, platform)" class="cmd">
               <code>{{ commandOf(tool, platform) }}</code>
               <button class="mini" @click="copy(commandOf(tool, platform), tool.id)">
-                {{ copied === tool.id ? '已复制' : '复制' }}
+                {{ copied === tool.id ? tt('已复制') : tt('复制') }}
               </button>
             </div>
             <p v-else-if="platform !== 'win'" class="no-cmd">
-              {{ platformName }} 请从官网下载安装
+              {{ platformName }} {{ tt('请从官网下载安装') }}
             </p>
-            <p v-else class="no-cmd">请从官网下载安装</p>
+            <p v-else class="no-cmd">{{ tt('请从官网下载安装') }}</p>
           </article>
         </div>
       </section>
@@ -197,26 +201,26 @@ watch(
     <div v-if="showScript" class="modal" @click.self="showScript = false">
       <div class="dialog">
         <div class="dialog-head">
-          <span class="dialog-title">一键安装脚本 · {{ platformName }}</span>
+          <span class="dialog-title">{{ tt('一键安装脚本 ·') }} {{ platformName }}</span>
           <label class="chk">
             <input v-model="onlyMissing" type="checkbox" />
-            只包含未安装的
+            {{ tt('只包含未安装的') }}
           </label>
           <button class="close" @click="showScript = false">✕</button>
         </div>
 
         <p class="dialog-tip">
-          复制后粘贴到终端执行。{{ platform === 'win' ? '需要 PowerShell + winget；' : '' }}
-          共 {{ scriptLineCount }} 条命令，装完可回来打勾标记进度。
+          {{ tt('复制后粘贴到终端执行。') }}{{ platform === 'win' ? tt('需要 PowerShell + winget；') : '' }}
+          {{ tt('共') }} {{ scriptLineCount }} {{ tt('条命令，装完可回来打勾标记进度。') }}
         </p>
 
         <pre class="script">{{ script }}</pre>
 
         <div class="dialog-foot">
           <button class="btn" @click="copy(script, 'script')">
-            {{ copied === 'script' ? '已复制' : '复制脚本' }}
+            {{ copied === 'script' ? tt('已复制') : tt('复制脚本') }}
           </button>
-          <button class="btn primary" @click="showScript = false">完成</button>
+          <button class="btn primary" @click="showScript = false">{{ tt('完成') }}</button>
         </div>
       </div>
     </div>

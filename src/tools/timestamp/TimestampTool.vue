@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('timestamp')
+
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 
@@ -49,16 +53,16 @@ function formatLocal(d) {
 function relative(ms) {
   const diff = ms - now.value
   const abs = Math.abs(diff)
-  const suffix = diff >= 0 ? '后' : '前'
+  const suffix = diff >= 0 ? tt('后') : tt('前')
   const steps = [
-    [31536000000, '年'],
-    [2592000000, '个月'],
-    [86400000, '天'],
-    [3600000, '小时'],
-    [60000, '分钟'],
-    [1000, '秒'],
+    [31536000000, tt('年')],
+    [2592000000, tt('个月')],
+    [86400000, tt('天')],
+    [3600000, tt('小时')],
+    [60000, tt('分钟')],
+    [1000, tt('秒')],
   ]
-  if (abs < 1000) return '刚刚'
+  if (abs < 1000) return tt('刚刚')
   for (const [size, label] of steps) {
     if (abs >= size) return `${Math.floor(abs / size)} ${label}${suffix}`
   }
@@ -76,17 +80,17 @@ const converted = computed(() => {
   if (unit.value === 'auto') {
     if (raw.replace('-', '').length >= 13) {
       ms = n
-      unitLabel = '按毫秒解析'
+      unitLabel = tt('按毫秒解析')
     } else {
       ms = n * 1000
-      unitLabel = '按秒解析'
+      unitLabel = tt('按秒解析')
     }
   } else if (unit.value === 's') {
     ms = n * 1000
-    unitLabel = '按秒解析'
+    unitLabel = tt('按秒解析')
   } else {
     ms = n
-    unitLabel = '按毫秒解析'
+    unitLabel = tt('按毫秒解析')
   }
 
   const d = new Date(ms)
@@ -96,11 +100,11 @@ const converted = computed(() => {
     error: '',
     unitLabel,
     rows: [
-      { key: '本地时间', value: formatLocal(d) },
-      { key: 'UTC 时间', value: d.toUTCString() },
+      { key: tt('本地时间'), value: formatLocal(d) },
+      { key: tt('UTC 时间'), value: d.toUTCString() },
       { key: 'ISO 8601', value: d.toISOString() },
-      { key: '相对现在', value: relative(ms) },
-      { key: '周几', value: `周${'日一二三四五六'[d.getDay()]}` },
+      { key: tt('相对现在'), value: relative(ms) },
+      { key: tt('周几'), value: tt('日一二三四五六').split(' ')[d.getDay()] },
     ],
   }
 })
@@ -140,34 +144,34 @@ async function copy(value, key) {
 <template>
   <div class="ts-tool">
     <div class="toolbar">
-      <span class="label">当前时间戳</span>
+      <span class="label">{{ tt('当前时间戳') }}</span>
       <code class="now">{{ Math.floor(now / 1000) }}</code>
       <button class="tbtn" @click="copy(String(Math.floor(now / 1000)), 'now')">
-        {{ copiedKey === 'now' ? '已复制' : '复制' }}
+        {{ copiedKey === 'now' ? tt('已复制') : tt('复制') }}
       </button>
-      <span class="ms">毫秒 {{ now }}</span>
+      <span class="ms">{{ tt('毫秒') }} {{ now }}</span>
 
       <div class="right">
         <div class="segmented">
-          <button :class="{ on: unit === 'auto' }" @click="unit = 'auto'">自动</button>
-          <button :class="{ on: unit === 's' }" @click="unit = 's'">秒</button>
-          <button :class="{ on: unit === 'ms' }" @click="unit = 'ms'">毫秒</button>
+          <button :class="{ on: unit === 'auto' }" @click="unit = 'auto'">{{ tt('自动') }}</button>
+          <button :class="{ on: unit === 's' }" @click="unit = 's'">{{ tt('秒') }}</button>
+          <button :class="{ on: unit === 'ms' }" @click="unit = 'ms'">{{ tt('毫秒') }}</button>
         </div>
-        <button class="tbtn" @click="useNow">当前时间</button>
+        <button class="tbtn" @click="useNow">{{ tt('当前时间') }}</button>
       </div>
     </div>
 
     <div class="body">
       <div class="panel">
         <div class="panel-head">
-          <span class="panel-title">时间戳 → 日期</span>
+          <span class="panel-title">{{ tt('时间戳 → 日期') }}</span>
           <span v-if="converted.unitLabel" class="mini">{{ converted.unitLabel }}</span>
         </div>
         <div class="pane">
           <input
             v-model="tsInput"
             class="input mono"
-            placeholder="如 1730000000 或 1730000000000"
+            :placeholder="tt('如 1730000000 或 1730000000000')"
             spellcheck="false"
           />
           <p v-if="converted.error" class="err">{{ converted.error }}</p>
@@ -176,7 +180,7 @@ async function copy(value, key) {
               <dt>{{ r.key }}</dt>
               <dd class="mono">
                 {{ r.value }}
-                <button class="mini-btn" @click="copy(r.value, r.key)">复制</button>
+                <button class="mini-btn" @click="copy(r.value, r.key)">{{ tt('复制') }}</button>
               </dd>
             </div>
           </dl>
@@ -185,31 +189,31 @@ async function copy(value, key) {
 
       <div class="panel">
         <div class="panel-head">
-          <span class="panel-title">日期 → 时间戳</span>
+          <span class="panel-title">{{ tt('日期 → 时间戳') }}</span>
         </div>
         <div class="pane">
           <input v-model="dateInput" type="datetime-local" step="1" class="input" />
           <dl v-if="dateResult" class="rows">
             <div class="row">
-              <dt>秒级</dt>
+              <dt>{{ tt('秒级') }}</dt>
               <dd class="mono">
                 {{ dateResult.sec }}
                 <button class="mini-btn" @click="copy(dateResult.sec, 'sec')">
-                  {{ copiedKey === 'sec' ? '已复制' : '复制' }}
+                  {{ copiedKey === 'sec' ? tt('已复制') : tt('复制') }}
                 </button>
               </dd>
             </div>
             <div class="row">
-              <dt>毫秒级</dt>
+              <dt>{{ tt('毫秒级') }}</dt>
               <dd class="mono">
                 {{ dateResult.ms }}
                 <button class="mini-btn" @click="copy(dateResult.ms, 'ms')">
-                  {{ copiedKey === 'ms' ? '已复制' : '复制' }}
+                  {{ copiedKey === 'ms' ? tt('已复制') : tt('复制') }}
                 </button>
               </dd>
             </div>
             <div class="row">
-              <dt>本地时间</dt>
+              <dt>{{ tt('本地时间') }}</dt>
               <dd class="mono">{{ dateResult.local }}</dd>
             </div>
             <div class="row">
@@ -217,7 +221,7 @@ async function copy(value, key) {
               <dd class="mono">{{ dateResult.utc }}</dd>
             </div>
           </dl>
-          <p v-else class="err">请选择一个有效的日期时间</p>
+          <p v-else class="err">{{ tt('请选择一个有效的日期时间') }}</p>
         </div>
       </div>
     </div>

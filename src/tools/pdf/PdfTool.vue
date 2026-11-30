@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('pdf')
+
 import { computed, ref } from 'vue'
 
 let pdfLib = null
@@ -8,9 +12,9 @@ async function ensurePdf() {
 }
 
 const MODES = [
-  { id: 'merge', name: '合并', desc: '多个 PDF 合成一个' },
-  { id: 'split', name: '拆分', desc: '提取指定页码' },
-  { id: 'image', name: '图片转 PDF', desc: '每张图一页 A4' },
+  { id: 'merge', name: tt('合并'), desc: tt('多个 PDF 合成一个') },
+  { id: 'split', name: tt('拆分'), desc: tt('提取指定页码') },
+  { id: 'image', name: tt('图片转 PDF'), desc: tt('每张图一页 A4') },
 ]
 
 const mode = ref('merge')
@@ -137,7 +141,7 @@ function download(bytes, filename) {
 
 async function run() {
   if (!files.value.length) {
-    error.value = '先添加文件'
+    error.value = tt('先添加文件')
     return
   }
   busy.value = true
@@ -227,11 +231,11 @@ async function run() {
 
       <span class="spacer" />
       <button class="btn" @click="fileInputEl?.click()">
-        {{ mode === 'image' ? '选择图片' : '选择 PDF' }}
+        {{ mode === 'image' ? tt('选择图片') : tt('选择 PDF') }}
       </button>
-      <button class="btn" :disabled="!files.length" @click="clearAll">清空</button>
+      <button class="btn" :disabled="!files.length" @click="clearAll">{{ tt('清空') }}</button>
       <button class="btn primary" :disabled="busy || !files.length" @click="run">
-        {{ busy ? '处理中…' : mode === 'merge' ? '合并下载' : mode === 'split' ? '提取下载' : '生成 PDF' }}
+        {{ busy ? tt('处理中…') : mode === 'merge' ? tt('合并下载') : mode === 'split' ? tt('提取下载') : tt('生成 PDF') }}
       </button>
     </div>
 
@@ -239,13 +243,13 @@ async function run() {
 
     <div v-if="!files.length" class="empty">
       <p class="big">
-        {{ mode === 'image' ? '拖入图片（PNG / JPEG）' : '拖入 PDF 文件' }}
+        {{ mode === 'image' ? tt('拖入图片（PNG / JPEG）') : tt('拖入 PDF 文件') }}
       </p>
       <p class="small">
-        {{ mode === 'merge' ? '可以选多个，按列表顺序合并；可上下调整次序。' : '' }}
-        {{ mode === 'split' ? '只选一个文件，然后在下方填要提取的页码。' : '' }}
-        {{ mode === 'image' ? '每张图会单独占一页 A4，等比缩放并居中。' : '' }}
-        文件只在本机处理，不会上传。
+        {{ mode === 'merge' ? tt('可以选多个，按列表顺序合并；可上下调整次序。') : '' }}
+        {{ mode === 'split' ? tt('只选一个文件，然后在下方填要提取的页码。') : '' }}
+        {{ mode === 'image' ? tt('每张图会单独占一页 A4，等比缩放并居中。') : '' }}
+        {{ tt('文件只在本机处理，不会上传。') }}
       </p>
     </div>
 
@@ -257,38 +261,38 @@ async function run() {
             <p class="name" :title="file.name">{{ file.name }}</p>
             <p class="sub">
               {{ formatSize(file.size) }}
-              <template v-if="file.pages"> · {{ file.pages }} 页</template>
+              <template v-if="file.pages"> · {{ file.pages }} {{ tt('页') }}</template>
             </p>
           </div>
           <div v-if="mode === 'merge'" class="order">
-            <button class="mini" :disabled="i === 0" title="上移" @click="move(file.id, -1)">↑</button>
+            <button class="mini" :disabled="i === 0" :title="tt('上移')" @click="move(file.id, -1)">↑</button>
             <button
               class="mini"
               :disabled="i === files.length - 1"
-              title="下移"
+              :title="tt('下移')"
               @click="move(file.id, 1)"
             >
               ↓
             </button>
           </div>
-          <button class="mini del" title="移除" @click="removeFile(file.id)">✕</button>
+          <button class="mini del" :title="tt('移除')" @click="removeFile(file.id)">✕</button>
         </div>
       </div>
 
       <div class="side">
         <template v-if="mode === 'split'">
-          <label class="field-label">提取页码</label>
+          <label class="field-label">{{ tt('提取页码') }}</label>
           <input v-model="rangeText" class="field-input mono" placeholder="1-3,5" spellcheck="false" />
           <p class="field-hint">
-            共 {{ files[0]?.pages || 0 }} 页，支持 <code>1-3</code>、<code>1,3,5</code> 或组合
+            {{ tt('共') }} {{ files[0]?.pages || 0 }} {{ tt('页，支持') }} <code>1-3</code>、<code>1,3,5</code> {{ tt('或组合') }}
           </p>
         </template>
 
         <div class="summary">
-          <span class="sum-label">{{ mode === 'mount' ? '' : '合计' }}</span>
+          <span class="sum-label">{{ mode === 'mount' ? '' : tt('合计') }}</span>
           <span class="sum-value">
-            {{ files.length }} 个文件
-            <template v-if="mode !== 'image'"> · {{ totalPages }} 页</template>
+            {{ files.length }} {{ tt('个文件') }}
+            <template v-if="mode !== 'image'"> · {{ totalPages }} {{ tt('页') }}</template>
           </span>
         </div>
       </div>
@@ -297,8 +301,7 @@ async function run() {
     <p v-if="notice" class="notice">{{ notice }}</p>
 
     <p class="hint">
-      基于 pdf-lib，纯前端处理。合并保留原页面尺寸与内容；拆分输出所选页组成的新文件；
-      图片转 PDF 默认 A4 竖版、24pt 页边距，图片不会放大超过原始尺寸。
+      {{ tt('基于 pdf-lib，纯前端处理。合并保留原页面尺寸与内容；拆分输出所选页组成的新文件； 图片转 PDF 默认 A4 竖版、24pt 页边距，图片不会放大超过原始尺寸。') }}
     </p>
 
     <input ref="fileInputEl" type="file" :accept="accept" multiple hidden @change="onPick" />

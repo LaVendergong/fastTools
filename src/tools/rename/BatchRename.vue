@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('rename')
+
 import { computed, onMounted, reactive, ref } from 'vue'
 import {
   extOf,
@@ -44,7 +48,7 @@ const currentDir = computed(() =>
   stack.value.length ? stack.value[stack.value.length - 1].handle : rootHandle.value,
 )
 const pathLabel = computed(() =>
-  [backend.value === 'opfs' ? '本站空间' : '本地目录', ...stack.value.map((s) => s.name)].join(' / '),
+  [backend.value === 'opfs' ? tt('本站空间') : tt('本地目录'), ...stack.value.map((s) => s.name)].join(' / '),
 )
 
 /* ---------------- 名称计算 ---------------- */
@@ -288,33 +292,33 @@ onMounted(() => initBackend('opfs'))
   <div class="rename">
     <div class="bar">
       <button class="place" :class="{ on: backend === 'opfs' }" @click="initBackend('opfs')">
-        🗄️ 本站空间
+        {{ tt('🗄️ 本站空间') }}
       </button>
       <button
         class="place"
         :class="{ on: backend === 'local' }"
         :disabled="!localSupported"
-        :title="localSupported ? '' : 'Chrome / Edge 可用'"
+        :title="localSupported ? '' : tt('Chrome / Edge 可用')"
         @click="initBackend('local')"
       >
-        💻 本地目录
+        {{ tt('💻 本地目录') }}
       </button>
       <span class="path" :title="pathLabel">{{ pathLabel }}</span>
-      <button class="mini-btn" :disabled="!stack.length" @click="goUp">↑ 上级</button>
-      <button class="mini-btn" @click="refreshAll">⟳ 刷新</button>
+      <button class="mini-btn" :disabled="!stack.length" @click="goUp">{{ tt('↑ 上级') }}</button>
+      <button class="mini-btn" @click="refreshAll">{{ tt('⟳ 刷新') }}</button>
     </div>
 
     <div class="body">
       <!-- 左：文件列表 -->
       <section class="list-panel">
         <header>
-          <span class="panel-title">文件 · {{ files.length }}</span>
-          <button class="link" @click="selectAll">全选</button>
-          <button class="link" @click="selectNone">清空</button>
+          <span class="panel-title">{{ tt('文件 ·') }} {{ files.length }}</span>
+          <button class="link" @click="selectAll">{{ tt('全选') }}</button>
+          <button class="link" @click="selectNone">{{ tt('清空') }}</button>
         </header>
 
         <div class="list">
-          <p v-if="loading" class="tip">读取中…</p>
+          <p v-if="loading" class="tip">{{ tt('读取中…') }}</p>
           <template v-else>
             <button
               v-for="dir in dirs"
@@ -340,7 +344,7 @@ onMounted(() => initBackend('opfs'))
               <span class="fsize">{{ formatSize(file.size) }}</span>
             </button>
 
-            <p v-if="!files.length && !dirs.length" class="tip">这个目录是空的</p>
+            <p v-if="!files.length && !dirs.length" class="tip">{{ tt('这个目录是空的') }}</p>
           </template>
         </div>
       </section>
@@ -348,65 +352,65 @@ onMounted(() => initBackend('opfs'))
       <!-- 右：规则 + 预览 -->
       <section class="rule-panel">
         <div class="rule-scroll">
-          <p class="section">查找替换</p>
+          <p class="section">{{ tt('查找替换') }}</p>
           <div class="row-line">
-            <input v-model="rule.find" class="input" placeholder="查找内容" spellcheck="false" />
+            <input v-model="rule.find" class="input" :placeholder="tt('查找内容')" spellcheck="false" />
             <span class="arrow">→</span>
-            <input v-model="rule.replace" class="input" placeholder="替换为（可空）" spellcheck="false" />
-            <label class="chk"><input v-model="rule.useRegex" type="checkbox" />正则</label>
+            <input v-model="rule.replace" class="input" :placeholder="tt('替换为（可空）')" spellcheck="false" />
+            <label class="chk"><input v-model="rule.useRegex" type="checkbox" />{{ tt('正则') }}</label>
           </div>
 
-          <p class="section">前后缀</p>
+          <p class="section">{{ tt('前后缀') }}</p>
           <div class="row-line">
-            <input v-model="rule.prefix" class="input" placeholder="前缀" spellcheck="false" />
-            <input v-model="rule.suffix" class="input" placeholder="后缀" spellcheck="false" />
+            <input v-model="rule.prefix" class="input" :placeholder="tt('前缀')" spellcheck="false" />
+            <input v-model="rule.suffix" class="input" :placeholder="tt('后缀')" spellcheck="false" />
           </div>
 
-          <p class="section">序号</p>
+          <p class="section">{{ tt('序号') }}</p>
           <div class="row-line">
-            <label class="chk"><input v-model="rule.withIndex" type="checkbox" />启用</label>
-            <span class="lbl">起始</span>
+            <label class="chk"><input v-model="rule.withIndex" type="checkbox" />{{ tt('启用') }}</label>
+            <span class="lbl">{{ tt('起始') }}</span>
             <input v-model.number="rule.startIndex" class="num" type="number" min="0" />
-            <span class="lbl">位数</span>
+            <span class="lbl">{{ tt('位数') }}</span>
             <input v-model.number="rule.padLength" class="num" type="number" min="1" max="10" />
             <select v-model="rule.indexPosition" class="select">
-              <option value="prefix">放在前面</option>
-              <option value="suffix">放在后面</option>
+              <option value="prefix">{{ tt('放在前面') }}</option>
+              <option value="suffix">{{ tt('放在后面') }}</option>
             </select>
-            <input v-model="rule.separator" class="num sep" maxlength="3" title="分隔符" />
+            <input v-model="rule.separator" class="num sep" maxlength="3" :title="tt('分隔符')" />
           </div>
 
-          <p class="section">大小写与扩展名</p>
+          <p class="section">{{ tt('大小写与扩展名') }}</p>
           <div class="row-line">
             <select v-model="rule.caseMode" class="select">
-              <option value="keep">大小写保持</option>
-              <option value="lower">全部小写</option>
-              <option value="upper">全部大写</option>
-              <option value="title">首字母大写</option>
+              <option value="keep">{{ tt('大小写保持') }}</option>
+              <option value="lower">{{ tt('全部小写') }}</option>
+              <option value="upper">{{ tt('全部大写') }}</option>
+              <option value="title">{{ tt('首字母大写') }}</option>
             </select>
             <select v-model="rule.extMode" class="select">
-              <option value="keep">扩展名保持</option>
-              <option value="lower">扩展名小写</option>
-              <option value="upper">扩展名大写</option>
-              <option value="remove">去掉扩展名</option>
-              <option value="custom">改成指定</option>
+              <option value="keep">{{ tt('扩展名保持') }}</option>
+              <option value="lower">{{ tt('扩展名小写') }}</option>
+              <option value="upper">{{ tt('扩展名大写') }}</option>
+              <option value="remove">{{ tt('去掉扩展名') }}</option>
+              <option value="custom">{{ tt('改成指定') }}</option>
             </select>
             <input v-if="rule.extMode === 'custom'" v-model="rule.customExt" class="num" placeholder="txt" />
-            <button class="link" @click="resetRule">重置规则</button>
+            <button class="link" @click="resetRule">{{ tt('重置规则') }}</button>
           </div>
 
           <p class="section">
-            预览
-            <span class="count">已选 {{ targets.length }} · 将改名 {{ changedCount }}</span>
-            <span v-if="blockedCount" class="warn">{{ blockedCount }} 个有问题</span>
+            {{ tt('预览') }}
+            <span class="count">{{ tt('已选') }} {{ targets.length }} {{ tt('· 将改名') }} {{ changedCount }}</span>
+            <span v-if="blockedCount" class="warn">{{ blockedCount }} {{ tt('个有问题') }}</span>
           </p>
 
           <div class="preview">
-            <p v-if="!plan.length" class="tip">勾选左侧文件后显示预览</p>
-            <div v-for="item in plan" :key="item.from" class="pv-row" :class="{ bad: item.problems.length && !item.problems.includes('未变化') }">
+            <p v-if="!plan.length" class="tip">{{ tt('勾选左侧文件后显示预览') }}</p>
+            <div v-for="item in plan" :key="item.from" class="pv-row" :class="{ bad: item.problems.length && !item.problems.includes(tt('未变化')) }">
               <span class="pv-from" :title="item.from">{{ item.from }}</span>
               <span class="pv-arrow">→</span>
-              <span class="pv-to" :title="item.to">{{ item.to || '（空）' }}</span>
+              <span class="pv-to" :title="item.to">{{ item.to || tt('（空）') }}</span>
               <span v-if="item.problems.length" class="pv-issue">{{ item.problems[0] }}</span>
             </div>
           </div>
@@ -415,9 +419,9 @@ onMounted(() => initBackend('opfs'))
         <div class="foot">
           <span v-if="message" class="ok">{{ message }}</span>
           <span v-if="error" class="err">{{ error }}</span>
-          <button class="btn" :disabled="!lastBatch || executing" @click="undo">撤销上次</button>
+          <button class="btn" :disabled="!lastBatch || executing" @click="undo">{{ tt('撤销上次') }}</button>
           <button class="btn primary" :disabled="!changedCount || executing" @click="execute">
-            {{ executing ? '执行中…' : `执行重命名 (${changedCount})` }}
+            {{ executing ? tt('执行中…') : `${tt('执行重命名')} (${changedCount})` }}
           </button>
         </div>
       </section>

@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('svg')
+
 import { computed, reactive, ref } from 'vue'
 import { useCopy } from '../../lib/useCopy'
 import { formatSize } from '../../lib/format'
@@ -29,9 +33,9 @@ let seq = 0
 
 const SIZES = [16, 24, 32, 48, 64, 96, 160, 256]
 const BGS = [
-  { id: 'light', name: '浅色' },
-  { id: 'dark', name: '深色' },
-  { id: 'checker', name: '棋盘' },
+  { id: 'light', name: tt('浅色') },
+  { id: 'dark', name: tt('深色') },
+  { id: 'checker', name: tt('棋盘') },
 ]
 
 const active = computed(() => items.value.find((item) => item.id === activeId.value) || null)
@@ -157,15 +161,15 @@ async function onDrop(event) {
   >
     <div class="toolbar">
       <label class="btn primary">
-        添加 SVG
+        {{ tt('添加 SVG') }}
         <input type="file" accept=".svg,image/svg+xml" multiple hidden @change="onPick" />
       </label>
-      <button class="btn" @click="pasteOpen = !pasteOpen">粘贴代码</button>
+      <button class="btn" @click="pasteOpen = !pasteOpen">{{ tt('粘贴代码') }}</button>
 
       <span class="divider" />
 
       <label class="field">
-        尺寸
+        {{ tt('尺寸') }}
         <select v-model.number="size" class="select">
           <option v-for="s in SIZES" :key="s" :value="s">{{ s }}px</option>
         </select>
@@ -183,13 +187,13 @@ async function onDrop(event) {
       </div>
 
       <label class="field">
-        换色
+        {{ tt('换色') }}
         <input v-model="tint" type="color" class="color" :disabled="!active" />
-        <button v-if="tint" class="mini" @click="tint = ''">清除</button>
+        <button v-if="tint" class="mini" @click="tint = ''">{{ tt('清除') }}</button>
       </label>
 
       <span class="spacer" />
-      <span class="stat">{{ items.length }} 个图标</span>
+      <span class="stat">{{ items.length }} {{ tt('个图标') }}</span>
     </div>
 
     <div v-if="pasteOpen" class="paste">
@@ -197,20 +201,20 @@ async function onDrop(event) {
         v-model="pasteText"
         class="code"
         spellcheck="false"
-        placeholder='把 <svg ...>...</svg> 粘到这里，支持带 <?xml> 声明的完整文件'
+        :placeholder="tt('把 <svg ...>...</svg> 粘到这里，支持带 <?xml> 声明的完整文件')"
       />
       <div class="paste-actions">
-        <button class="btn" @click="pasteOpen = false">取消</button>
-        <button class="btn primary" :disabled="!pasteText.trim()" @click="addPaste">添加</button>
+        <button class="btn" @click="pasteOpen = false">{{ tt('取消') }}</button>
+        <button class="btn primary" :disabled="!pasteText.trim()" @click="addPaste">{{ tt('添加') }}</button>
       </div>
     </div>
 
     <p v-if="error" class="err-bar">{{ error }}</p>
 
     <div v-if="!items.length" class="empty-state">
-      <p class="big">把 .svg 文件拖进来，或点「添加 SVG」</p>
+      <p class="big">{{ tt('把 .svg 文件拖进来，或点「添加 SVG」') }}</p>
       <p class="small">
-        预览通过 &lt;img&gt; 渲染，SVG 里的脚本不会执行。可以直接看宽高、viewBox、元素数与用色。
+        {{ tt('预览通过 &lt;img&gt; 渲染，SVG 里的脚本不会执行。可以直接看宽高、viewBox、元素数与用色。') }}
       </p>
     </div>
 
@@ -228,7 +232,7 @@ async function onDrop(event) {
             <span class="thumb-name">{{ item.name }}</span>
             <span class="thumb-size">{{ formatSize(item.info.bytes) }}</span>
           </div>
-          <button class="thumb-del" title="移除" @click.stop="removeItem(item.id)">✕</button>
+          <button class="thumb-del" :title="tt('移除')" @click.stop="removeItem(item.id)">✕</button>
         </div>
       </aside>
 
@@ -251,76 +255,76 @@ async function onDrop(event) {
 
         <div class="info">
           <div class="row">
-            <span class="k">文件</span>
+            <span class="k">{{ tt('文件') }}</span>
             <span class="v mono">{{ active.name }}</span>
           </div>
           <div class="row">
-            <span class="k">大小</span>
+            <span class="k">{{ tt('大小') }}</span>
             <span class="v">
               {{ formatSize(active.info.bytes) }}
-              <em v-if="savedBytes > 0">→ 优化后 {{ formatSize(active.info.bytes - savedBytes) }}（省 {{ formatSize(savedBytes) }}）</em>
+              <em v-if="savedBytes > 0">{{ tt('→ 优化后') }} {{ formatSize(active.info.bytes - savedBytes) }}{{ tt('（省') }} {{ formatSize(savedBytes) }}）</em>
             </span>
           </div>
           <div class="row">
             <span class="k">viewBox</span>
-            <span class="v mono">{{ active.info.viewBox || '（缺失）' }}</span>
+            <span class="v mono">{{ active.info.viewBox || tt('（缺失）') }}</span>
           </div>
           <div class="row">
-            <span class="k">宽高</span>
+            <span class="k">{{ tt('宽高') }}</span>
             <span class="v mono">
-              {{ active.info.width || '未声明' }} × {{ active.info.height || '未声明' }}
+              {{ active.info.width || tt('未声明') }} × {{ active.info.height || tt('未声明') }}
             </span>
           </div>
           <div class="row">
-            <span class="k">结构</span>
-            <span class="v">{{ active.info.elements }} 个元素 · {{ active.info.paths }} 条路径</span>
+            <span class="k">{{ tt('结构') }}</span>
+            <span class="v">{{ active.info.elements }} {{ tt('个元素 ·') }} {{ active.info.paths }} {{ tt('条路径') }}</span>
           </div>
           <div class="row">
-            <span class="k">用色</span>
+            <span class="k">{{ tt('用色') }}</span>
             <span class="v colors">
               <template v-if="active.info.colors.length">
                 <span v-for="c in active.info.colors" :key="c" class="swatch" :title="c">
                   <i :style="{ background: c }" />{{ c }}
                 </span>
               </template>
-              <span v-else class="dim">未指定（继承 currentColor）</span>
+              <span v-else class="dim">{{ tt('未指定（继承 currentColor）') }}</span>
             </span>
           </div>
         </div>
 
         <p v-if="!active.info.scalable" class="warn-bar">
-          没有 viewBox，缩放到其他尺寸会变形，建议补上 viewBox="0 0 {{ active.info.width || 24 }} {{ active.info.height || 24 }}"
+          {{ tt('没有 viewBox，缩放到其他尺寸会变形，建议补上 viewBox=&quot;0 0') }} {{ active.info.width || 24 }} {{ active.info.height || 24 }}"
         </p>
         <p v-if="active.info.hasScript" class="warn-bar">
-          检测到 &lt;script&gt; 或事件属性，预览不会执行它们，但导出的文件仍带脚本，建议先清理
+          {{ tt('检测到 &lt;script&gt; 或事件属性，预览不会执行它们，但导出的文件仍带脚本，建议先清理') }}
         </p>
         <p v-if="active.info.hasExternal" class="warn-bar">
-          引用了外部图片或外链资源，离线使用时会缺失
+          {{ tt('引用了外部图片或外链资源，离线使用时会缺失') }}
         </p>
         <p v-if="active.info.hasForeign" class="warn-bar">
-          含 &lt;foreignObject&gt;，部分浏览器与图标系统不支持
+          {{ tt('含 &lt;foreignObject&gt;，部分浏览器与图标系统不支持') }}
         </p>
         <p v-if="hasEditorJunk(active.source) && savedBytes > 0" class="tip-bar">
-          检测到编辑器冗余（注释 / metadata / data-name），「复制优化版」可减掉 {{ savedBytes }} 字节
+          {{ tt('检测到编辑器冗余（注释 / metadata / data-name），「复制优化版」可减掉') }} {{ savedBytes }} {{ tt('字节') }}
         </p>
 
         <div class="actions">
           <button class="btn" @click="copy(active.source, 'raw')">
-            {{ copied === 'raw' ? '已复制' : '复制 SVG' }}
+            {{ copied === 'raw' ? tt('已复制') : tt('复制 SVG') }}
           </button>
           <button class="btn" @click="copy(optimized, 'opt')">
-            {{ copied === 'opt' ? '已复制' : '复制优化版' }}
+            {{ copied === 'opt' ? tt('已复制') : tt('复制优化版') }}
           </button>
           <button class="btn" @click="copy(toDataUrl(active.source), 'data')">
-            {{ copied === 'data' ? '已复制' : '复制 DataURL' }}
+            {{ copied === 'data' ? tt('已复制') : tt('复制 DataURL') }}
           </button>
           <button class="btn" @click="copy(toCssBackground(optimized), 'css')">
-            {{ copied === 'css' ? '已复制' : '复制 CSS' }}
+            {{ copied === 'css' ? tt('已复制') : tt('复制 CSS') }}
           </button>
           <button class="btn" @click="copy(toVueComponent(active.name, active.source), 'vue')">
-            {{ copied === 'vue' ? '已复制' : '复制 Vue 组件' }}
+            {{ copied === 'vue' ? tt('已复制') : tt('复制 Vue 组件') }}
           </button>
-          <button class="btn primary" @click="download(optimized, active.name)">下载优化版</button>
+          <button class="btn primary" @click="download(optimized, active.name)">{{ tt('下载优化版') }}</button>
         </div>
       </section>
     </div>
@@ -328,8 +332,8 @@ async function onDrop(event) {
     <div v-if="dragging" class="drop-mask">
       <div class="drop-card">
         <span class="drop-icon">◇</span>
-        <p class="drop-title">松开导入 SVG</p>
-        <p class="drop-sub">支持一次拖入多个 .svg 文件</p>
+        <p class="drop-title">{{ tt('松开导入 SVG') }}</p>
+        <p class="drop-sub">{{ tt('支持一次拖入多个 .svg 文件') }}</p>
       </div>
     </div>
   </div>

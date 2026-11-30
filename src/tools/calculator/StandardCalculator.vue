@@ -1,10 +1,14 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('calculator')
+
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 
 const STORAGE_KEY = 'toolbox:calculator'
 const DIGITS = 15
-const ERROR_TEXT = '不能除以零'
+const ERROR_TEXT = tt('不能除以零')
 
 const saved = readJSON(STORAGE_KEY)
 
@@ -273,9 +277,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   <div class="calc-wrap">
     <div class="calc">
       <div class="topbar">
-        <span class="mode">标准</span>
+        <span class="mode">{{ tt('标准') }}</span>
         <button class="hist-btn" :class="{ on: showHistory }" @click="showHistory = !showHistory">
-          历史
+          {{ tt('历史') }}
         </button>
       </div>
 
@@ -326,15 +330,15 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
     </div>
 
     <aside v-if="showHistory" class="history">
-      <div class="history-head">历史记录</div>
+      <div class="history-head">{{ tt('历史记录') }}</div>
       <div class="history-list">
-        <p v-if="!history.length" class="empty">还没有计算记录</p>
+        <p v-if="!history.length" class="empty">{{ tt('还没有计算记录') }}</p>
         <button v-for="(h, i) in history" :key="i" class="history-item" @click="pickHistory(h)">
           <span class="h-expr">{{ h.expr }}</span>
           <span class="h-result">{{ h.result }}</span>
         </button>
       </div>
-      <button v-if="history.length" class="clear-history" @click="history = []">清空历史</button>
+      <button v-if="history.length" class="clear-history" @click="history = []">{{ tt('清空历史') }}</button>
     </aside>
   </div>
 </template>

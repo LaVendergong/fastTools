@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('image-stitch')
+
 import { onBeforeUnmount, ref, watch } from 'vue'
 
 const VERTICAL = 'vertical'
@@ -207,44 +211,43 @@ onBeforeUnmount(() => {
     @drop.prevent="onDrop"
   >
     <div class="toolbar">
-      <button class="btn primary" @click="fileInputEl?.click()">选择图片</button>
-      <span class="hint-inline">按列表顺序拼接，可上下调序</span>
+      <button class="btn primary" @click="fileInputEl?.click()">{{ tt('选择图片') }}</button>
+      <span class="hint-inline">{{ tt('按列表顺序拼接，可上下调序') }}</span>
 
       <span class="divider" />
 
       <div class="seg">
-        <button :class="{ on: dir === VERTICAL }" @click="dir = VERTICAL">纵向</button>
-        <button :class="{ on: dir === HORIZONTAL }" @click="dir = HORIZONTAL">横向</button>
+        <button :class="{ on: dir === VERTICAL }" @click="dir = VERTICAL">{{ tt('纵向') }}</button>
+        <button :class="{ on: dir === HORIZONTAL }" @click="dir = HORIZONTAL">{{ tt('横向') }}</button>
       </div>
 
       <label class="opt">
-        间距
+        {{ tt('间距') }}
         <input v-model.number="gap" class="num" type="number" min="0" max="200" />
       </label>
       <label class="opt">
-        圆角
+        {{ tt('圆角') }}
         <input v-model.number="radius" class="num" type="number" min="0" max="100" />
       </label>
       <label class="opt">
-        {{ dir === VERTICAL ? '宽度' : '高度' }}
-        <input v-model.number="maxWidth" class="num wide" type="number" min="0" placeholder="自动" />
+        {{ dir === VERTICAL ? tt('宽度') : tt('高度') }}
+        <input v-model.number="maxWidth" class="num wide" type="number" min="0" :placeholder="tt('自动')" />
       </label>
       <label class="opt">
-        背景
+        {{ tt('背景') }}
         <input v-model="bg" type="color" class="color" />
       </label>
 
       <span class="spacer" />
       <span v-if="totalSize.w" class="stat">{{ totalSize.w }} × {{ totalSize.h }} px</span>
-      <button class="btn" :disabled="!items.length" @click="clearAll">清空</button>
-      <button class="btn primary" :disabled="!items.length" @click="download">导出 PNG</button>
+      <button class="btn" :disabled="!items.length" @click="clearAll">{{ tt('清空') }}</button>
+      <button class="btn primary" :disabled="!items.length" @click="download">{{ tt('导出 PNG') }}</button>
     </div>
 
     <div v-if="!items.length" class="empty">
-      <p class="big">拖入多张图片，拼成一张长图</p>
+      <p class="big">{{ tt('拖入多张图片，拼成一张长图') }}</p>
       <p class="small">
-        适合把聊天记录、教程步骤、设计稿片段合成一张；支持纵向/横向、间距、圆角与背景色。
-        图片只在本机处理。
+        {{ tt('适合把聊天记录、教程步骤、设计稿片段合成一张；支持纵向/横向、间距、圆角与背景色。 图片只在本机处理。') }}
       </p>
     </div>
 
@@ -272,7 +275,7 @@ onBeforeUnmount(() => {
       </section>
     </div>
 
-    <p v-if="busy" class="msg">读取图片中…</p>
+    <p v-if="busy" class="msg">{{ tt('读取图片中…') }}</p>
     <p v-if="message" class="msg">{{ message }}</p>
 
     <input ref="fileInputEl" type="file" accept="image/*" multiple hidden @change="onPick" />

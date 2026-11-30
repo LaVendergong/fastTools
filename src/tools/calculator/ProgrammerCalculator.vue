@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('calculator')
+
 import { computed, ref } from 'vue'
 
 const WIDTHS = [
@@ -196,7 +200,7 @@ const KEYS = [
   { label: '9', kind: 'num', act: ['hex', '9'] },
   { label: '⌫', kind: 'fn', act: ['back'] },
 
-  { label: 'C', kind: 'fn', act: ['hex', 'C'], title: '十六进制 C（12）' },
+  { label: 'C', kind: 'fn', act: ['hex', 'C'], title: tt('十六进制 C（12）') },
   { label: '4', kind: 'num', act: ['hex', '4'] },
   { label: '5', kind: 'num', act: ['hex', '5'] },
   { label: '6', kind: 'num', act: ['hex', '6'] },

@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('calculator')
+
 import { computed, ref } from 'vue'
 import StandardCalculator from './StandardCalculator.vue'
 import ScientificCalculator from './ScientificCalculator.vue'
@@ -9,24 +13,24 @@ import { readJSON } from '../../lib/storage'
 
 const GROUPS = [
   {
-    name: '计算器',
+    name: tt('计算器'),
     items: [
-      { id: 'standard', name: '标准', icon: '▦' },
-      { id: 'scientific', name: '科学', icon: '🧪' },
-      { id: 'programmer', name: '程序员', icon: '</>' },
-      { id: 'date', name: '日期计算', icon: '📅' },
+      { id: 'standard', name: tt('标准'), icon: '▦' },
+      { id: 'scientific', name: tt('科学'), icon: '🧪' },
+      { id: 'programmer', name: tt('程序员'), icon: '</>' },
+      { id: 'date', name: tt('日期计算'), icon: '📅' },
     ],
   },
   {
-    name: '转换器',
+    name: tt('转换器'),
     items: [
-      { id: 'length', name: '长度', icon: '📏' },
-      { id: 'weight', name: '重量', icon: '⚖️' },
-      { id: 'area', name: '面积', icon: '🟦' },
-      { id: 'volume', name: '体积', icon: '🧊' },
-      { id: 'temperature', name: '温度', icon: '🌡️' },
-      { id: 'speed', name: '速度', icon: '🚀' },
-      { id: 'data', name: '存储', icon: '💾' },
+      { id: 'length', name: tt('长度'), icon: '📏' },
+      { id: 'weight', name: tt('重量'), icon: '⚖️' },
+      { id: 'area', name: tt('面积'), icon: '🟦' },
+      { id: 'volume', name: tt('体积'), icon: '🧊' },
+      { id: 'temperature', name: tt('温度'), icon: '🌡️' },
+      { id: 'speed', name: tt('速度'), icon: '🚀' },
+      { id: 'data', name: tt('存储'), icon: '💾' },
     ],
   },
 ]
@@ -41,7 +45,7 @@ const currentName = computed(() => {
     const hit = group.items.find((i) => i.id === mode.value)
     if (hit) return hit.name
   }
-  return '标准'
+  return tt('标准')
 })
 
 function select(id) {

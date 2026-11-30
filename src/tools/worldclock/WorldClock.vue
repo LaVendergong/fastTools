@@ -1,31 +1,36 @@
 <script setup>
+import { useI18n, useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('worldclock')
+const { locale } = useI18n()
+
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 
 const STORAGE_KEY = 'toolbox:worldclock'
 
 const CITIES = [
-  { id: 'beijing', name: '北京', tz: 'Asia/Shanghai' },
-  { id: 'shanghai', name: '上海', tz: 'Asia/Shanghai' },
-  { id: 'hongkong', name: '香港', tz: 'Asia/Hong_Kong' },
-  { id: 'taipei', name: '台北', tz: 'Asia/Taipei' },
-  { id: 'tokyo', name: '东京', tz: 'Asia/Tokyo' },
-  { id: 'seoul', name: '首尔', tz: 'Asia/Seoul' },
-  { id: 'singapore', name: '新加坡', tz: 'Asia/Singapore' },
-  { id: 'bangkok', name: '曼谷', tz: 'Asia/Bangkok' },
-  { id: 'mumbai', name: '孟买', tz: 'Asia/Kolkata' },
-  { id: 'dubai', name: '迪拜', tz: 'Asia/Dubai' },
-  { id: 'moscow', name: '莫斯科', tz: 'Europe/Moscow' },
-  { id: 'berlin', name: '柏林', tz: 'Europe/Berlin' },
-  { id: 'paris', name: '巴黎', tz: 'Europe/Paris' },
-  { id: 'london', name: '伦敦', tz: 'Europe/London' },
-  { id: 'newyork', name: '纽约', tz: 'America/New_York' },
-  { id: 'chicago', name: '芝加哥', tz: 'America/Chicago' },
-  { id: 'losangeles', name: '洛杉矶', tz: 'America/Los_Angeles' },
-  { id: 'toronto', name: '多伦多', tz: 'America/Toronto' },
-  { id: 'saopaulo', name: '圣保罗', tz: 'America/Sao_Paulo' },
-  { id: 'sydney', name: '悉尼', tz: 'Australia/Sydney' },
-  { id: 'auckland', name: '奥克兰', tz: 'Pacific/Auckland' },
+  { id: 'beijing', name: tt('北京'), tz: 'Asia/Shanghai' },
+  { id: 'shanghai', name: tt('上海'), tz: 'Asia/Shanghai' },
+  { id: 'hongkong', name: tt('香港'), tz: 'Asia/Hong_Kong' },
+  { id: 'taipei', name: tt('台北'), tz: 'Asia/Taipei' },
+  { id: 'tokyo', name: tt('东京'), tz: 'Asia/Tokyo' },
+  { id: 'seoul', name: tt('首尔'), tz: 'Asia/Seoul' },
+  { id: 'singapore', name: tt('新加坡'), tz: 'Asia/Singapore' },
+  { id: 'bangkok', name: tt('曼谷'), tz: 'Asia/Bangkok' },
+  { id: 'mumbai', name: tt('孟买'), tz: 'Asia/Kolkata' },
+  { id: 'dubai', name: tt('迪拜'), tz: 'Asia/Dubai' },
+  { id: 'moscow', name: tt('莫斯科'), tz: 'Europe/Moscow' },
+  { id: 'berlin', name: tt('柏林'), tz: 'Europe/Berlin' },
+  { id: 'paris', name: tt('巴黎'), tz: 'Europe/Paris' },
+  { id: 'london', name: tt('伦敦'), tz: 'Europe/London' },
+  { id: 'newyork', name: tt('纽约'), tz: 'America/New_York' },
+  { id: 'chicago', name: tt('芝加哥'), tz: 'America/Chicago' },
+  { id: 'losangeles', name: tt('洛杉矶'), tz: 'America/Los_Angeles' },
+  { id: 'toronto', name: tt('多伦多'), tz: 'America/Toronto' },
+  { id: 'saopaulo', name: tt('圣保罗'), tz: 'America/Sao_Paulo' },
+  { id: 'sydney', name: tt('悉尼'), tz: 'Australia/Sydney' },
+  { id: 'auckland', name: tt('奥克兰'), tz: 'Pacific/Auckland' },
 ]
 
 const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -74,7 +79,7 @@ function getOffsetMinutes(timeZone, date = new Date()) {
 }
 
 function timeIn(tz, date) {
-  return new Intl.DateTimeFormat('zh-CN', {
+  return new Intl.DateTimeFormat(locale.value, {
     timeZone: tz,
     hour: '2-digit',
     minute: '2-digit',
@@ -85,7 +90,7 @@ function timeIn(tz, date) {
 }
 
 function hhmmIn(tz, date) {
-  return new Intl.DateTimeFormat('zh-CN', {
+  return new Intl.DateTimeFormat(locale.value, {
     timeZone: tz,
     hour: '2-digit',
     minute: '2-digit',
@@ -95,7 +100,7 @@ function hhmmIn(tz, date) {
 }
 
 function dateIn(tz, date) {
-  return new Intl.DateTimeFormat('zh-CN', {
+  return new Intl.DateTimeFormat(locale.value, {
     timeZone: tz,
     month: '2-digit',
     day: '2-digit',
@@ -105,7 +110,7 @@ function dateIn(tz, date) {
 
 function offsetLabel(tz) {
   const diff = getOffsetMinutes(tz) - getOffsetMinutes(localTz)
-  if (diff === 0) return '本地'
+  if (diff === 0) return tt('本地')
   const sign = diff > 0 ? '+' : '-'
   const abs = Math.abs(diff)
   const h = Math.floor(abs / 60)
@@ -197,20 +202,20 @@ watch(
   <div class="clock">
     <div class="head">
       <div class="local">
-        <span class="local-name">{{ localCity ? localCity.name : '本地' }}现在</span>
+        <span class="local-name">{{ localCity ? localCity.name : tt('本地') }}{{ tt('现在') }}</span>
         <span class="local-time">{{ timeIn(localTz, now) }}</span>
         <span class="local-date">{{ dateIn(localTz, now) }}</span>
       </div>
       <div class="head-actions">
         <label class="chk">
           <input v-model="hour12" type="checkbox" />
-          12 小时制
+          {{ tt('12 小时制') }}
         </label>
         <select v-model="pendingAdd" class="select" @change="addCity">
-          <option value="">＋ 添加城市</option>
+          <option value="">{{ tt('＋ 添加城市') }}</option>
           <option v-for="c in availableCities" :key="c.id" :value="c.id">{{ c.name }}</option>
         </select>
-        <button class="btn" :class="{ on: useConverter }" @click="toggleConverter">时区换算</button>
+        <button class="btn" :class="{ on: useConverter }" @click="toggleConverter">{{ tt('时区换算') }}</button>
       </div>
     </div>
 
@@ -224,26 +229,26 @@ watch(
           <span class="time">{{ timeIn(c.tz, batchTime || now) }}</span>
           <span class="date">{{ dateIn(c.tz, batchTime || now) }}</span>
           <span class="diff">{{ offsetLabel(c.tz) }}</span>
-          <button class="remove" title="移除" @click="removeCity(c.id)">✕</button>
+          <button class="remove" :title="tt('移除')" @click="removeCity(c.id)">✕</button>
         </div>
-        <p v-if="!pickedCities.length" class="empty">还没有添加城市，从右上角选择</p>
+        <p v-if="!pickedCities.length" class="empty">{{ tt('还没有添加城市，从右上角选择') }}</p>
       </div>
 
       <aside v-if="useConverter" class="converter">
-        <p class="conv-title">时区换算</p>
+        <p class="conv-title">{{ tt('时区换算') }}</p>
         <div class="conv-field">
-          <label>参考城市</label>
+          <label>{{ tt('参考城市') }}</label>
           <select v-model="converterTz" class="select wide">
             <option v-for="c in CITIES" :key="c.id" :value="c.id">{{ c.name }}</option>
           </select>
         </div>
         <div class="conv-field">
-          <label>时间</label>
+          <label>{{ tt('时间') }}</label>
           <input v-model="converterInput" class="dt" type="datetime-local" />
         </div>
-        <button class="btn small" @click="fillNow">用当前时间</button>
+        <button class="btn small" @click="fillNow">{{ tt('用当前时间') }}</button>
         <p class="conv-note">
-          上面列表显示的是这个时刻在各地的时间；关闭换算后恢复实时时钟。
+          {{ tt('上面列表显示的是这个时刻在各地的时间；关闭换算后恢复实时时钟。') }}
         </p>
       </aside>
     </div>

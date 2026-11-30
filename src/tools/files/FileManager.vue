@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('files')
+
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { requestOpenFile } from '../../lib/appBus'
 import { EMPTY_DIR, EMPTY_ZIP, extractZipInto, ZIP_TOO_LARGE, zipEntryToBlob } from './zip'
@@ -53,7 +57,7 @@ const currentDir = computed(() =>
   stack.value.length ? stack.value[stack.value.length - 1].handle : rootHandle.value,
 )
 const pathLabel = computed(() =>
-  [backend.value === 'opfs' ? '本站空间' : '本地目录', ...stack.value.map((s) => s.name)].join(' / '),
+  [backend.value === 'opfs' ? '本站空间' : tt('本地目录'), ...stack.value.map((s) => s.name)].join(' / '),
 )
 
 const visibleEntries = computed(() => {
@@ -71,7 +75,7 @@ const visibleEntries = computed(() => {
 const usageText = computed(() => {
   if (backend.value !== 'opfs' || !storage.value) return ''
   const { usage, quota } = storage.value
-  return `已用 ${formatSize(usage)} / 配额 ${formatSize(quota)}`
+  return `${tt('已用')} ${formatSize(usage)} / ${tt('配额')} ${formatSize(quota)}`
 })
 const usagePercent = computed(() => {
   if (!storage.value?.quota) return 0
@@ -160,7 +164,7 @@ async function jumpTo(index) {
 
 function startCreate(kind) {
   if (!currentDir.value) return
-  creating.value = { kind, name: kind === 'dir' ? '新建文件夹' : '新建文本.txt' }
+  creating.value = { kind, name: kind === 'dir' ? '新建文件夹' : tt('新建文本.txt') }
   nextTick(() => {
     nameInputEl.value?.focus()
     nameInputEl.value?.select()
@@ -435,25 +439,25 @@ onBeforeUnmount(() => {
 <template>
   <div class="fm">
     <aside class="side">
-      <p class="side-title">位置</p>
+      <p class="side-title">{{ tt('位置') }}</p>
       <button class="place" :class="{ on: backend === 'opfs' }" @click="initBackend('opfs')">
         <span class="p-icon">🗄️</span>
         <span class="p-text">
-          <span class="p-name">本站空间</span>
-          <span class="p-sub">OPFS 私有沙盒</span>
+          <span class="p-name">{{ tt('本站空间') }}</span>
+          <span class="p-sub">{{ tt('OPFS 私有沙盒') }}</span>
         </span>
       </button>
       <button
         class="place"
         :class="{ on: backend === 'local' }"
         :disabled="!localSupported"
-        :title="localSupported ? '挂载一个真实文件夹' : '当前浏览器不支持挂载本地目录'"
+        :title="localSupported ? tt('挂载一个真实文件夹') : tt('当前浏览器不支持挂载本地目录')"
         @click="initBackend('local')"
       >
         <span class="p-icon">💻</span>
         <span class="p-text">
-          <span class="p-name">本地目录</span>
-          <span class="p-sub">{{ localSupported ? '授权后可读写' : 'Chrome / Edge 可用' }}</span>
+          <span class="p-name">{{ tt('本地目录') }}</span>
+          <span class="p-sub">{{ localSupported ? tt('授权后可读写') : tt('Chrome / Edge 可用') }}</span>
         </span>
       </button>
 
@@ -463,42 +467,42 @@ onBeforeUnmount(() => {
       </div>
 
       <p v-if="backend === 'local'" class="side-tip">
-        <button class="link" @click="forgetLocalDirectory(); initBackend('opfs')">取消挂载</button>
+        <button class="link" @click="forgetLocalDirectory(); initBackend('opfs')">{{ tt('取消挂载') }}</button>
       </p>
 
       <div class="side-bottom">
-        <p class="side-title">说明</p>
+        <p class="side-title">{{ tt('说明') }}</p>
         <p class="note">
-          本站空间属于这个站点私有，刷新或关掉浏览器都不会丢；本地目录只在你自己授权后才可读写，文件真实存在磁盘上。
+          {{ tt('本站空间属于这个站点私有，刷新或关掉浏览器都不会丢；本地目录只在你自己授权后才可读写，文件真实存在磁盘上。') }}
         </p>
       </div>
     </aside>
 
     <section class="main">
       <div class="bar">
-        <button class="icon-btn" :disabled="!stack.length" title="上一级" @click="goUp">↑</button>
-        <button class="icon-btn" title="刷新" @click="refresh">⟳</button>
+        <button class="icon-btn" :disabled="!stack.length" :title="tt('上一级')" @click="goUp">↑</button>
+        <button class="icon-btn" :title="tt('刷新')" @click="refresh">⟳</button>
         <div class="crumbs">
           <button class="crumb" @click="jumpTo(0)">
-            {{ backend === 'opfs' ? '本站空间' : '本地目录' }}
+            {{ backend === 'opfs' ? tt('本站空间') : tt('本地目录') }}
           </button>
           <template v-for="(s, i) in stack" :key="i">
             <span class="sep">/</span>
             <button class="crumb" @click="jumpTo(i + 1)">{{ s.name }}</button>
           </template>
         </div>
-        <input v-model="keyword" class="search" placeholder="搜索当前目录" />
+        <input v-model="keyword" class="search" :placeholder="tt('搜索当前目录')" />
         <select v-model="sortBy" class="sort">
-          <option value="name">按名称</option>
-          <option value="size">按大小</option>
-          <option value="time">按时间</option>
+          <option value="name">{{ tt('按名称') }}</option>
+          <option value="size">{{ tt('按大小') }}</option>
+          <option value="time">{{ tt('按时间') }}</option>
         </select>
       </div>
 
       <div class="actions">
-        <button class="btn" @click="startCreate('dir')">＋ 文件夹</button>
-        <button class="btn" @click="startCreate('file')">＋ 文本</button>
-        <button class="btn" @click="pickFiles">↑ 上传文件</button>
+        <button class="btn" @click="startCreate('dir')">{{ tt('＋ 文件夹') }}</button>
+        <button class="btn" @click="startCreate('file')">{{ tt('＋ 文本') }}</button>
+        <button class="btn" @click="pickFiles">{{ tt('↑ 上传文件') }}</button>
 
         <span v-if="zipBusy" class="zip-status">
           {{ zipBusy }} · {{ zipProgress }}%
@@ -506,7 +510,7 @@ onBeforeUnmount(() => {
         </span>
         <span v-else-if="error" class="err">{{ error }}</span>
         <span v-else-if="notice" class="notice">{{ notice }}</span>
-        <span v-else class="count">{{ visibleEntries.length }} 项</span>
+        <span v-else class="count">{{ visibleEntries.length }} {{ tt('项') }}</span>
       </div>
 
       <div
@@ -516,9 +520,9 @@ onBeforeUnmount(() => {
         @dragleave="dragOver = false"
         @drop.prevent="onDrop"
       >
-        <p v-if="loading" class="tip">读取中…</p>
+        <p v-if="loading" class="tip">{{ tt('读取中…') }}</p>
         <p v-else-if="!visibleEntries.length && !creating" class="tip">
-          {{ keyword ? '没有匹配的文件' : '这个文件夹是空的，拖文件进来或点上方按钮' }}
+          {{ keyword ? tt('没有匹配的文件') : tt('这个文件夹是空的，拖文件进来或点上方按钮') }}
         </p>
 
         <div v-else class="grid">
@@ -563,7 +567,7 @@ onBeforeUnmount(() => {
             <span v-else class="name" :title="entry.name">{{ entry.name }}</span>
 
             <span class="meta">
-              {{ entry.kind === 'dir' ? '文件夹' : formatSize(entry.size) }}
+              {{ entry.kind === 'dir' ? tt('文件夹') : formatSize(entry.size) }}
               <template v-if="entry.mtime"> · {{ formatTime(entry.mtime) }}</template>
             </span>
           </div>
@@ -592,10 +596,10 @@ onBeforeUnmount(() => {
           <video :src="preview.url" controls class="pv-video" />
         </template>
         <template v-else-if="preview.kind === 'pdf'">
-          <iframe :src="preview.url" class="pv-frame" title="PDF 预览" />
+          <iframe :src="preview.url" class="pv-frame" :title="tt('PDF 预览')" />
         </template>
         <template v-else>
-          <p class="pv-tip">该类型不支持预览，可下载后查看。</p>
+          <p class="pv-tip">{{ tt('该类型不支持预览，可下载后查看。') }}</p>
         </template>
       </div>
 
@@ -603,23 +607,23 @@ onBeforeUnmount(() => {
         <span class="pv-meta">{{ formatSize(preview.entry.size) }}</span>
         <template v-if="preview.kind === 'text'">
           <button class="btn primary" @click="savePreview">
-            {{ preview.saved ? '已保存' : '保存' }}
+            {{ preview.saved ? tt('已保存') : tt('保存') }}
           </button>
         </template>
-        <button class="btn" @click="download(preview.entry)">下载</button>
+        <button class="btn" @click="download(preview.entry)">{{ tt('下载') }}</button>
       </div>
     </aside>
 
     <!-- 右键菜单 -->
     <div v-if="menu" class="menu" :style="{ left: menu.x + 'px', top: menu.y + 'px' }">
-      <button @click="enter(menu.entry)">{{ menu.entry.kind === 'dir' ? '打开' : '预览' }}</button>
-      <button :disabled="!!zipBusy" @click="zipEntry(menu.entry)">打包为 zip</button>
+      <button @click="enter(menu.entry)">{{ menu.entry.kind === 'dir' ? tt('打开') : tt('预览') }}</button>
+      <button :disabled="!!zipBusy" @click="zipEntry(menu.entry)">{{ tt('打包为 zip') }}</button>
       <button v-if="isZip(menu.entry)" :disabled="!!zipBusy" @click="unzipEntry(menu.entry)">
-        解压到当前目录
+        {{ tt('解压到当前目录') }}
       </button>
-      <button @click="startRename(menu.entry)">重命名</button>
-      <button v-if="menu.entry.kind === 'file'" @click="download(menu.entry)">下载</button>
-      <button class="danger" @click="remove(menu.entry)">删除</button>
+      <button @click="startRename(menu.entry)">{{ tt('重命名') }}</button>
+      <button v-if="menu.entry.kind === 'file'" @click="download(menu.entry)">{{ tt('下载') }}</button>
+      <button class="danger" @click="remove(menu.entry)">{{ tt('删除') }}</button>
     </div>
 
     <input ref="fileInputEl" type="file" multiple hidden @change="onFileChange" />

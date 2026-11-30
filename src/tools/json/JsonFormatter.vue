@@ -4,7 +4,7 @@ import { useToolT } from '../../lib/useI18n.js'
 const tt = useToolT('json')
 
 // 含双引号的示例文案放在脚本里，避免模板属性里的引号转义问题
-const PLACEHOLDER_INPUT = '在这里粘贴 JSON，如 {"a": 1}'
+const PLACEHOLDER_INPUT = tt('在这里粘贴 JSON，如 {"a": 1}')
 
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
@@ -85,7 +85,7 @@ async function copyOutput() {
 
       <span class="stats">
         <template v-if="parsed.ok && parsed.obj != null">
-          {{ tt('输入 {a} 字符 · 输出 {b} 字符', { a: input.length, b: output.length }) }}
+          {{ tt(tt('输入 {a} 字符 · 输出 {b} 字符'), { a: input.length, b: output.length }) }}
         </template>
         <template v-else-if="!input.trim()">{{ tt('粘贴或输入 JSON 后自动格式化') }}</template>
       </span>

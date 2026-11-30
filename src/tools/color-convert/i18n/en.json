@@ -1,0 +1,20 @@
+{
+  "CSS 变量": "CSS Variables",
+  "从屏幕任意位置取色": "Pick a color from anywhere on the screen",
+  "取色失败：${e.message}": "Color picking failed: ${e.message}",
+  "复制": "Copy",
+  "屏幕取色": "Screen Color Picker",
+  "已保存": "Sudah disimpan",
+  "已保存 ${value}": "${value} saved",
+  "已复制": "Duplicated",
+  "常用": "Common Use(s)",
+  "当前浏览器不支持屏幕取色（需 Chrome / Edge）": "The current browser does not support screen color picking (Chrome/Edge required)",
+  "我的": "Punyaku",
+  "打开系统取色面板": "Open the system color picker",
+  "无法识别的颜色格式": "Unrecognized color format",
+  "最近": "k-Nearest",
+  "点「＋ 存色板」收藏颜色": "Tap \"＋ Save Color Palette\" to save colors",
+  "这个颜色已经在色板里了": "This color is already in the color palette.",
+  "＋ 存色板": "＋ Save Color Palette",
+  "（右键删除）": "(Right-click to delete)"
+}

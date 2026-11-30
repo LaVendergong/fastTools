@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('database')
+
 import { computed, ref, watch } from 'vue'
 
 const props = defineProps({
@@ -83,7 +87,7 @@ function addColumn() {
 
 async function submit() {
   if (!sql.value) {
-    error.value = '请填写表名和至少一个列'
+    error.value = tt('请填写表名和至少一个列')
     return
   }
   saving.value = true
@@ -104,34 +108,34 @@ async function submit() {
   <div v-if="visible" class="mask" @click.self="emit('close')">
     <div class="dialog">
       <header>
-        <span>新建表</span>
+        <span>{{ tt('新建表') }}</span>
         <button class="close" @click="emit('close')">✕</button>
       </header>
 
       <div class="content">
         <div class="field">
-          <label>表名</label>
-          <input v-model="tableName" placeholder="如 sys_notice" spellcheck="false" />
+          <label>{{ tt('表名') }}</label>
+          <input v-model="tableName" :placeholder="tt('如 sys_notice')" spellcheck="false" />
         </div>
 
         <div class="cols-head">
-          <span>列定义</span>
-          <button class="link" @click="addColumn">＋ 添加列</button>
+          <span>{{ tt('列定义') }}</span>
+          <button class="link" @click="addColumn">{{ tt('＋ 添加列') }}</button>
         </div>
 
         <div v-for="(c, i) in columns" :key="i" class="col-row">
-          <input v-model="c.name" class="c-name" placeholder="列名" spellcheck="false" />
+          <input v-model="c.name" class="c-name" :placeholder="tt('列名')" spellcheck="false" />
           <input
             v-model="c.type"
             class="c-type"
             :list="`types-${connType}`"
-            placeholder="类型"
+            :placeholder="tt('类型')"
             spellcheck="false"
           />
-          <label class="chk" title="主键"><input v-model="c.primary" type="checkbox" />PK</label>
-          <label class="chk" title="非空"><input v-model="c.notNull" type="checkbox" />非空</label>
-          <label class="chk" title="自增"><input v-model="c.autoIncrement" type="checkbox" />自增</label>
-          <input v-model="c.defaultValue" class="c-default" placeholder="默认值" spellcheck="false" />
+          <label class="chk" :title="tt('主键')"><input v-model="c.primary" type="checkbox" />PK</label>
+          <label class="chk" :title="tt('非空')"><input v-model="c.notNull" type="checkbox" />{{ tt('非空') }}</label>
+          <label class="chk" :title="tt('自增')"><input v-model="c.autoIncrement" type="checkbox" />{{ tt('自增') }}</label>
+          <input v-model="c.defaultValue" class="c-default" :placeholder="tt('默认值')" spellcheck="false" />
           <button class="del" :disabled="columns.length <= 1" @click="columns.splice(i, 1)">✕</button>
         </div>
 
@@ -142,15 +146,15 @@ async function submit() {
         <p v-if="error" class="err">{{ error }}</p>
 
         <div class="preview">
-          <div class="preview-head">将执行</div>
-          <pre>{{ sql || '-- 填写表名与列后显示 SQL' }}</pre>
+          <div class="preview-head">{{ tt('将执行') }}</div>
+          <pre>{{ sql || tt('-- 填写表名与列后显示 SQL') }}</pre>
         </div>
       </div>
 
       <footer>
-        <button class="tbtn" @click="emit('close')">取消</button>
+        <button class="tbtn" @click="emit('close')">{{ tt('取消') }}</button>
         <button class="tbtn primary" :disabled="saving || !sql" @click="submit">
-          {{ saving ? '创建中…' : '创建表' }}
+          {{ saving ? tt('创建中…') : tt('创建表') }}
         </button>
       </footer>
     </div>

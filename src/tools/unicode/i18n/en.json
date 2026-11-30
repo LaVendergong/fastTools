@@ -1,0 +1,17 @@
+{
+  "中文 → Unicode": "Chinese → Unicode",
+  "中文结果": "Chinese Results",
+  "仅转义非 ASCII": "Escape non-ASCII only",
+  "你好，世界 Hello 2026": "Hello, World Hello 2026",
+  "复制": "Copy",
+  "已复制": "Duplicated",
+  "已连续解码 ${rounds} 层": "${rounds} layers have been decoded consecutively",
+  "开启后英文、数字、标点等 ASCII 字符保持原样": "When enabled, ASCII characters such as English letters, numbers, and punctuation remain unchanged.",
+  "没有找到可识别的 Unicode 转义，内容保持不变": "No recognizable Unicode escape found; content remains unchanged",
+  "等待输入…": "Wait for input",
+  "粘贴转义序列，如：\\\\u4F60\\\\u597D": "Paste escape sequences, e.g.: \\\\u4F60\\\\u597D",
+  "输入中文或任意文本，如：你好": "Enter Chinese or any text, such as: Hello",
+  "Unicode → 中文": "Unicode → Chinese",
+  "Unicode 结果": "Unicode Result",
+  "字符": "Characters"
+}

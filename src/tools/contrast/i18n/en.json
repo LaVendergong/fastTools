@@ -1,0 +1,18 @@
+{
+  "AA 大文本": "AA Large Text",
+  "AA 普通文本": "AA Plain Text",
+  "AAA 大文本": "AAA Large Text",
+  "AAA 普通文本": "AAA Plain Text",
+  "交换": "Exchange",
+  "仅适合大号文本": "Only suitable for large text",
+  "前景色": "Foreground Color",
+  "大文本预览": "Large Text Preview",
+  "对比度充足，适合任何文本": "Sufficient contrast for any text",
+  "对比度过低，建议调整": "Contrast is too low. Adjustment recommended.",
+  "小号辅助文字 12px": "Small Supporting Text 12px",
+  "普通文本预览：这段文字用于检查正文在小字号下的可读性。": "Plain text preview: This text is used to check the readability of the body text in a small font size.",
+  "未通过": "Not Passed",
+  "满足普通文本可读性要求": "Meets the readability requirements for plain text",
+  "背景色": "Background",
+  "通过": "Setuju"
+}

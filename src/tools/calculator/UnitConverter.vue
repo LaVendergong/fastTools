@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('calculator')
+
 import { computed, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 
@@ -8,102 +12,102 @@ const props = defineProps({
 
 const CATEGORIES = {
   length: {
-    title: '长度',
-    note: '常用长度单位互换',
+    title: tt('长度'),
+    note: tt('常用长度单位互换'),
     units: [
-      { id: 'mm', name: '毫米 mm', factor: 0.001 },
-      { id: 'cm', name: '厘米 cm', factor: 0.01 },
-      { id: 'm', name: '米 m', factor: 1 },
-      { id: 'km', name: '千米 km', factor: 1000 },
-      { id: 'in', name: '英寸 in', factor: 0.0254 },
-      { id: 'ft', name: '英尺 ft', factor: 0.3048 },
-      { id: 'yd', name: '码 yd', factor: 0.9144 },
-      { id: 'mi', name: '英里 mi', factor: 1609.344 },
-      { id: 'nmi', name: '海里 nmi', factor: 1852 },
+      { id: 'mm', name: tt('毫米 mm'), factor: 0.001 },
+      { id: 'cm', name: tt('厘米 cm'), factor: 0.01 },
+      { id: 'm', name: tt('米 m'), factor: 1 },
+      { id: 'km', name: tt('千米 km'), factor: 1000 },
+      { id: 'in', name: tt('英寸 in'), factor: 0.0254 },
+      { id: 'ft', name: tt('英尺 ft'), factor: 0.3048 },
+      { id: 'yd', name: tt('码 yd'), factor: 0.9144 },
+      { id: 'mi', name: tt('英里 mi'), factor: 1609.344 },
+      { id: 'nmi', name: tt('海里 nmi'), factor: 1852 },
     ],
   },
   volume: {
-    title: '体积',
-    note: '常用体积/容积单位互换',
+    title: tt('体积'),
+    note: tt('常用体积/容积单位互换'),
     units: [
-      { id: 'ml', name: '毫升 ml', factor: 0.001 },
-      { id: 'l', name: '升 L', factor: 1 },
-      { id: 'cm3', name: '立方厘米 cm³', factor: 0.001 },
-      { id: 'm3', name: '立方米 m³', factor: 1000 },
-      { id: 'gal', name: '加仑 gal (US)', factor: 3.785411784 },
-      { id: 'qt', name: '夸脱 qt (US)', factor: 0.946352946 },
-      { id: 'pt', name: '品脱 pt (US)', factor: 0.473176473 },
-      { id: 'cup', name: '杯 cup (US)', factor: 0.2365882365 },
-      { id: 'floz', name: '液量盎司 fl oz', factor: 0.0295735296 },
-      { id: 'ft3', name: '立方英尺 ft³', factor: 28.316846592 },
+      { id: 'ml', name: tt('毫升 ml'), factor: 0.001 },
+      { id: 'l', name: tt('升 L'), factor: 1 },
+      { id: 'cm3', name: tt('立方厘米 cm³'), factor: 0.001 },
+      { id: 'm3', name: tt('立方米 m³'), factor: 1000 },
+      { id: 'gal', name: tt('加仑 gal (US)'), factor: 3.785411784 },
+      { id: 'qt', name: tt('夸脱 qt (US)'), factor: 0.946352946 },
+      { id: 'pt', name: tt('品脱 pt (US)'), factor: 0.473176473 },
+      { id: 'cup', name: tt('杯 cup (US)'), factor: 0.2365882365 },
+      { id: 'floz', name: tt('液量盎司 fl oz'), factor: 0.0295735296 },
+      { id: 'ft3', name: tt('立方英尺 ft³'), factor: 28.316846592 },
     ],
   },
   weight: {
-    title: '重量',
-    note: '常用质量单位互换（基准：千克）',
+    title: tt('重量'),
+    note: tt('常用质量单位互换（基准：千克）'),
     units: [
-      { id: 'mg', name: '毫克 mg', factor: 0.000001 },
-      { id: 'g', name: '克 g', factor: 0.001 },
-      { id: 'kg', name: '千克 kg', factor: 1, default: true },
-      { id: 't', name: '吨 t', factor: 1000 },
-      { id: 'jin', name: '斤', factor: 0.5 },
-      { id: 'liang', name: '两', factor: 0.05 },
-      { id: 'oz', name: '盎司 oz', factor: 0.028349523125 },
-      { id: 'lb', name: '磅 lb', factor: 0.45359237 },
-      { id: 'ct', name: '克拉 ct', factor: 0.0002 },
+      { id: 'mg', name: tt('毫克 mg'), factor: 0.000001 },
+      { id: 'g', name: tt('克 g'), factor: 0.001 },
+      { id: 'kg', name: tt('千克 kg'), factor: 1, default: true },
+      { id: 't', name: tt('吨 t'), factor: 1000 },
+      { id: 'jin', name: tt('斤'), factor: 0.5 },
+      { id: 'liang', name: tt('两'), factor: 0.05 },
+      { id: 'oz', name: tt('盎司 oz'), factor: 0.028349523125 },
+      { id: 'lb', name: tt('磅 lb'), factor: 0.45359237 },
+      { id: 'ct', name: tt('克拉 ct'), factor: 0.0002 },
     ],
   },
   area: {
-    title: '面积',
-    note: '常用面积单位互换（基准：平方米）',
+    title: tt('面积'),
+    note: tt('常用面积单位互换（基准：平方米）'),
     units: [
-      { id: 'mm2', name: '平方毫米 mm²', factor: 0.000001 },
-      { id: 'cm2', name: '平方厘米 cm²', factor: 0.0001 },
-      { id: 'm2', name: '平方米 m²', factor: 1, default: true },
-      { id: 'km2', name: '平方千米 km²', factor: 1000000 },
-      { id: 'ha', name: '公顷 ha', factor: 10000 },
-      { id: 'mu', name: '亩', factor: 666.6666666667 },
-      { id: 'in2', name: '平方英寸 in²', factor: 0.00064516 },
-      { id: 'ft2', name: '平方英尺 ft²', factor: 0.09290304 },
-      { id: 'acre', name: '英亩 acre', factor: 4046.8564224 },
+      { id: 'mm2', name: tt('平方毫米 mm²'), factor: 0.000001 },
+      { id: 'cm2', name: tt('平方厘米 cm²'), factor: 0.0001 },
+      { id: 'm2', name: tt('平方米 m²'), factor: 1, default: true },
+      { id: 'km2', name: tt('平方千米 km²'), factor: 1000000 },
+      { id: 'ha', name: tt('公顷 ha'), factor: 10000 },
+      { id: 'mu', name: tt('亩'), factor: 666.6666666667 },
+      { id: 'in2', name: tt('平方英寸 in²'), factor: 0.00064516 },
+      { id: 'ft2', name: tt('平方英尺 ft²'), factor: 0.09290304 },
+      { id: 'acre', name: tt('英亩 acre'), factor: 4046.8564224 },
     ],
   },
   temperature: {
-    title: '温度',
-    note: '摄氏 / 华氏 / 开尔文（非线性换算）',
+    title: tt('温度'),
+    note: tt('摄氏 / 华氏 / 开尔文（非线性换算）'),
     units: [
-      { id: 'c', name: '摄氏度 °C', default: true, toBase: (v) => v + 273.15, fromBase: (v) => v - 273.15 },
+      { id: 'c', name: tt('摄氏度 °C'), default: true, toBase: (v) => v + 273.15, fromBase: (v) => v - 273.15 },
       {
         id: 'f',
-        name: '华氏度 °F',
+        name: tt('华氏度 °F'),
         toBase: (v) => ((v - 32) * 5) / 9 + 273.15,
         fromBase: (v) => ((v - 273.15) * 9) / 5 + 32,
       },
-      { id: 'k', name: '开尔文 K', toBase: (v) => v, fromBase: (v) => v },
+      { id: 'k', name: tt('开尔文 K'), toBase: (v) => v, fromBase: (v) => v },
     ],
   },
   speed: {
-    title: '速度',
-    note: '常用速度单位互换（基准：米/秒）',
+    title: tt('速度'),
+    note: tt('常用速度单位互换（基准：米/秒）'),
     units: [
-      { id: 'ms', name: '米/秒 m/s', factor: 1, default: true },
-      { id: 'kmh', name: '千米/时 km/h', factor: 0.2777777778 },
-      { id: 'mph', name: '英里/时 mph', factor: 0.44704 },
-      { id: 'knot', name: '节 kn', factor: 0.5144444444 },
-      { id: 'fts', name: '英尺/秒 ft/s', factor: 0.3048 },
-      { id: 'mach', name: '马赫 Ma', factor: 340.29 },
+      { id: 'ms', name: tt('米/秒 m/s'), factor: 1, default: true },
+      { id: 'kmh', name: tt('千米/时 km/h'), factor: 0.2777777778 },
+      { id: 'mph', name: tt('英里/时 mph'), factor: 0.44704 },
+      { id: 'knot', name: tt('节 kn'), factor: 0.5144444444 },
+      { id: 'fts', name: tt('英尺/秒 ft/s'), factor: 0.3048 },
+      { id: 'mach', name: tt('马赫 Ma'), factor: 340.29 },
     ],
   },
   data: {
-    title: '存储',
-    note: '数据容量互换（按 1024 进制，与系统显示一致）',
+    title: tt('存储'),
+    note: tt('数据容量互换（按 1024 进制，与系统显示一致）'),
     units: [
-      { id: 'bit', name: '比特 bit', factor: 0.125 },
-      { id: 'b', name: '字节 B', factor: 1, default: true },
-      { id: 'kb', name: '千字节 KB', factor: 1024 },
-      { id: 'mb', name: '兆字节 MB', factor: 1048576 },
-      { id: 'gb', name: '吉字节 GB', factor: 1073741824 },
-      { id: 'tb', name: '太字节 TB', factor: 1099511627776 },
+      { id: 'bit', name: tt('比特 bit'), factor: 0.125 },
+      { id: 'b', name: tt('字节 B'), factor: 1, default: true },
+      { id: 'kb', name: tt('千字节 KB'), factor: 1024 },
+      { id: 'mb', name: tt('兆字节 MB'), factor: 1048576 },
+      { id: 'gb', name: tt('吉字节 GB'), factor: 1073741824 },
+      { id: 'tb', name: tt('太字节 TB'), factor: 1099511627776 },
     ],
   },
 }
@@ -187,7 +191,7 @@ function swap() {
       </select>
     </div>
 
-    <button class="swap" @click="swap">⇅ 交换</button>
+    <button class="swap" @click="swap">{{ tt('⇅ 交换') }}</button>
 
     <div class="field result-field">
       <input :value="result" class="input result" readonly />

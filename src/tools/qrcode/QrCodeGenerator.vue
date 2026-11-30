@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('qrcode')
+
 import { onMounted, ref, watch } from 'vue'
 import QRCode from 'qrcode'
 import { readJSON } from '../../lib/storage'
@@ -27,7 +31,7 @@ const error = ref('')
 async function render() {
   if (!canvasEl.value) return
   if (!text.value.trim()) {
-    error.value = '请输入要生成二维码的内容'
+    error.value = tt('请输入要生成二维码的内容')
     const ctx = canvasEl.value.getContext('2d')
     ctx.clearRect(0, 0, canvasEl.value.width, canvasEl.value.height)
     return
@@ -42,7 +46,7 @@ async function render() {
     })
     error.value = ''
   } catch {
-    error.value = '内容太长，无法在所选尺寸下生成，可降低纠错级别或缩短内容'
+    error.value = tt('内容太长，无法在所选尺寸下生成，可降低纠错级别或缩短内容')
   }
 }
 
@@ -91,38 +95,38 @@ function download() {
         </div>
         <p v-if="error" class="err">{{ error }}</p>
         <button class="tbtn primary" :disabled="!!error || !text.trim()" @click="download">
-          下载 PNG
+          {{ tt('下载 PNG') }}
         </button>
       </div>
 
       <div class="panel">
         <div class="panel-head">
-          <span class="panel-title">内容与样式</span>
+          <span class="panel-title">{{ tt('内容与样式') }}</span>
         </div>
         <div class="pane">
-          <label class="field-label">内容</label>
+          <label class="field-label">{{ tt('内容') }}</label>
           <textarea
             v-model="text"
             class="textarea"
             spellcheck="false"
-            placeholder="输入文本、链接或任意内容"
+            :placeholder="tt('输入文本、链接或任意内容')"
           />
 
           <div class="row">
-            <span class="field-label">尺寸</span>
+            <span class="field-label">{{ tt('尺寸') }}</span>
             <select v-model.number="size" class="select">
               <option v-for="s in SIZES" :key="s" :value="s">{{ s }} px</option>
             </select>
           </div>
 
           <div class="row">
-            <span class="field-label">纠错级别</span>
+            <span class="field-label">{{ tt('纠错级别') }}</span>
             <div class="segmented">
               <button
                 v-for="l in LEVELS"
                 :key="l.value"
                 :class="{ on: level === l.value }"
-                :title="`纠错级别 ${l.value}`"
+                :title="`${tt('纠错级别')} ${l.value}`"
                 @click="level = l.value"
               >
                 {{ l.label }}
@@ -131,19 +135,19 @@ function download() {
           </div>
 
           <div class="row">
-            <span class="field-label">前景色</span>
+            <span class="field-label">{{ tt('前景色') }}</span>
             <input v-model="dark" type="color" class="color" />
             <code>{{ dark.toUpperCase() }}</code>
           </div>
 
           <div class="row">
-            <span class="field-label">背景色</span>
+            <span class="field-label">{{ tt('背景色') }}</span>
             <input v-model="light" type="color" class="color" />
             <code>{{ light.toUpperCase() }}</code>
           </div>
 
           <div class="row">
-            <span class="field-label">留白</span>
+            <span class="field-label">{{ tt('留白') }}</span>
             <input v-model.number="margin" type="range" min="0" max="8" class="range" />
             <span class="val">{{ margin }}</span>
           </div>

@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('calculator')
+
 import { computed, ref } from 'vue'
 
 const tab = ref('diff') // diff | add
@@ -75,18 +79,18 @@ const added = computed(() => {
 <template>
   <div class="date-tool">
     <div class="tabs">
-      <button :class="{ on: tab === 'diff' }" @click="tab = 'diff'">日期差</button>
-      <button :class="{ on: tab === 'add' }" @click="tab = 'add'">日期加减</button>
+      <button :class="{ on: tab === 'diff' }" @click="tab = 'diff'">{{ tt('日期差') }}</button>
+      <button :class="{ on: tab === 'add' }" @click="tab = 'add'">{{ tt('日期加减') }}</button>
     </div>
 
     <div v-if="tab === 'diff'" class="pane">
       <div class="row">
-        <label>开始日期</label>
+        <label>{{ tt('开始日期') }}</label>
         <input v-model="start" type="date" />
         <span class="week">{{ diff?.fromWeek || '' }}</span>
       </div>
       <div class="row">
-        <label>结束日期</label>
+        <label>{{ tt('结束日期') }}</label>
         <input v-model="end" type="date" />
         <span class="week">{{ diff?.toWeek || '' }}</span>
       </div>
@@ -94,48 +98,48 @@ const added = computed(() => {
       <div v-if="diff" class="results">
         <div class="big">
           <span class="num">{{ diff.abs }}</span>
-          <span class="unit">天</span>
-          <span class="direction">{{ diff.days < 0 ? '（结束早于开始）' : '' }}</span>
+          <span class="unit">{{ tt('天') }}</span>
+          <span class="direction">{{ diff.days < 0 ? tt('（结束早于开始）') : '' }}</span>
         </div>
         <div class="grid">
           <div class="cell">
-            <span class="k">周</span>
-            <span class="v">{{ diff.weeks }} 周 {{ diff.restDays }} 天</span>
+            <span class="k">{{ tt('周') }}</span>
+            <span class="v">{{ diff.weeks }} {{ tt('周') }} {{ diff.restDays }} {{ tt('天') }}</span>
           </div>
           <div class="cell">
-            <span class="k">年月日</span>
-            <span class="v">{{ diff.years }} 年 {{ diff.months }} 月 {{ diff.dayPart }} 天</span>
+            <span class="k">{{ tt('年月日') }}</span>
+            <span class="v">{{ diff.years }} {{ tt('年') }} {{ diff.months }} {{ tt('月') }} {{ diff.dayPart }} {{ tt('天') }}</span>
           </div>
           <div class="cell">
-            <span class="k">总小时</span>
+            <span class="k">{{ tt('总小时') }}</span>
             <span class="v">{{ (diff.abs * 24).toLocaleString() }}</span>
           </div>
           <div class="cell">
-            <span class="k">总分钟</span>
+            <span class="k">{{ tt('总分钟') }}</span>
             <span class="v">{{ (diff.abs * 1440).toLocaleString() }}</span>
           </div>
         </div>
       </div>
-      <p v-else class="hint">选择两个日期后自动计算</p>
+      <p v-else class="hint">{{ tt('选择两个日期后自动计算') }}</p>
     </div>
 
     <div v-else class="pane">
       <div class="row">
-        <label>起始日期</label>
+        <label>{{ tt('起始日期') }}</label>
         <input v-model="base" type="date" />
       </div>
       <div class="row">
-        <label>操作</label>
+        <label>{{ tt('操作') }}</label>
         <select v-model="direction" class="select">
-          <option value="add">加</option>
-          <option value="sub">减</option>
+          <option value="add">{{ tt('加') }}</option>
+          <option value="sub">{{ tt('减') }}</option>
         </select>
         <input v-model.number="amount" class="amount" type="number" min="0" />
         <select v-model="unit" class="select">
-          <option value="day">天</option>
-          <option value="week">周</option>
-          <option value="month">月</option>
-          <option value="year">年</option>
+          <option value="day">{{ tt('天') }}</option>
+          <option value="week">{{ tt('周') }}</option>
+          <option value="month">{{ tt('月') }}</option>
+          <option value="year">{{ tt('年') }}</option>
         </select>
       </div>
 
@@ -151,7 +155,7 @@ const added = computed(() => {
           </div>
         </div>
       </div>
-      <p v-else class="hint">填写起始日期与数量后自动计算</p>
+      <p v-else class="hint">{{ tt('填写起始日期与数量后自动计算') }}</p>
     </div>
   </div>
 </template>

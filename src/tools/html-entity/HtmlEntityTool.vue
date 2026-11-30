@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('html-entity')
+
 import { computed, ref } from 'vue'
 import { useCopy } from '../../lib/useCopy'
 const { copied, copy } = useCopy()
@@ -144,43 +148,43 @@ function clearAll() {
   message.value = ''
 }
 
-const SAMPLE = 'Tom & Jerry 的 "HTML" <div> 标签 © 2026'
+const SAMPLE = tt('Tom & Jerry 的 "HTML" <div> 标签 © 2026')
 </script>
 
 <template>
   <div class="entity">
     <div class="toolbar">
       <div class="seg">
-        <button :class="{ on: mode === 'encode' }" @click="mode = 'encode'">编码</button>
-        <button :class="{ on: mode === 'decode' }" @click="mode = 'decode'">解码</button>
+        <button :class="{ on: mode === 'encode' }" @click="mode = 'encode'">{{ tt('编码') }}</button>
+        <button :class="{ on: mode === 'decode' }" @click="mode = 'decode'">{{ tt('解码') }}</button>
       </div>
 
       <template v-if="mode === 'encode'">
         <select v-model="entityStyle" class="select">
-          <option value="named">命名实体（&amp;copy;）</option>
-          <option value="dec">十进制（&amp;#169;）</option>
-          <option value="hex">十六进制（&amp;#xA9;）</option>
+          <option value="named">{{ tt('命名实体（&amp;copy;）') }}</option>
+          <option value="dec">{{ tt('十进制（&amp;#169;）') }}</option>
+          <option value="hex">{{ tt('十六进制（&amp;#xA9;）') }}</option>
         </select>
         <label class="chk">
           <input v-model="encodeNonAscii" type="checkbox" />
-          同时编码中文等非 ASCII 字符
+          {{ tt('同时编码中文等非 ASCII 字符') }}
         </label>
       </template>
 
       <span class="spacer" />
-      <button class="btn" @click="input = SAMPLE">示例</button>
-      <button class="btn" @click="swap">⇄ 结果作为输入</button>
-      <button class="btn" @click="clearAll">清空</button>
+      <button class="btn" @click="input = SAMPLE">{{ tt('示例') }}</button>
+      <button class="btn" @click="swap">{{ tt('⇄ 结果作为输入') }}</button>
+      <button class="btn" @click="clearAll">{{ tt('清空') }}</button>
       <button class="btn primary" :disabled="!output" @click="copy(output, 'out')">
-        {{ copied === 'out' ? '已复制' : '复制结果' }}
+        {{ copied === 'out' ? tt('已复制') : tt('复制结果') }}
       </button>
     </div>
 
     <div class="panes">
       <section class="pane">
         <header>
-          <span class="pane-title">{{ mode === 'encode' ? '原始文本' : '含实体的文本' }}</span>
-          <span class="pane-meta">{{ input.length }} 字符</span>
+          <span class="pane-title">{{ mode === 'encode' ? tt('原始文本') : tt('含实体的文本') }}</span>
+          <span class="pane-meta">{{ input.length }} {{ tt('字符') }}</span>
         </header>
         <textarea
           v-model="input"
@@ -192,17 +196,17 @@ const SAMPLE = 'Tom & Jerry 的 "HTML" <div> 标签 © 2026'
 
       <section class="pane">
         <header>
-          <span class="pane-title">{{ mode === 'encode' ? '编码结果' : '解码结果' }}</span>
-          <span class="pane-meta">{{ output.length }} 字符</span>
+          <span class="pane-title">{{ mode === 'encode' ? tt('编码结果') : tt('解码结果') }}</span>
+          <span class="pane-meta">{{ output.length }} {{ tt('字符') }}</span>
         </header>
-        <pre class="code output">{{ output || '（结果会显示在这里）' }}</pre>
+        <pre class="code output">{{ output || tt('（结果会显示在这里）') }}</pre>
       </section>
     </div>
 
     <div class="entities">
       <div class="ent-head">
-        <span class="ent-title">常用实体</span>
-        <span class="ent-hint">点击插入</span>
+        <span class="ent-title">{{ tt('常用实体') }}</span>
+        <span class="ent-hint">{{ tt('点击插入') }}</span>
         <span v-if="message" class="ent-msg">{{ message }}</span>
       </div>
       <div class="ent-list">

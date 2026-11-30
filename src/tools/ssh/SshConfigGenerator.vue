@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('ssh')
+
 import { computed, reactive, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 import { useCopy } from '../../lib/useCopy'
@@ -85,17 +89,17 @@ watch(
 <template>
   <div class="ssh">
     <div class="toolbar">
-      <label class="chk"><input v-model="global.keepAlive" type="checkbox" /> 保持连接</label>
-      <label class="chk"><input v-model="global.compression" type="checkbox" /> 压缩传输</label>
-      <label class="chk"><input v-model="global.addKeysToAgent" type="checkbox" /> 密钥入 agent</label>
-      <label class="chk"><input v-model="global.identitiesOnly" type="checkbox" /> 只用指定密钥</label>
+      <label class="chk"><input v-model="global.keepAlive" type="checkbox" /> {{ tt('保持连接') }}</label>
+      <label class="chk"><input v-model="global.compression" type="checkbox" /> {{ tt('压缩传输') }}</label>
+      <label class="chk"><input v-model="global.addKeysToAgent" type="checkbox" /> {{ tt('密钥入 agent') }}</label>
+      <label class="chk"><input v-model="global.identitiesOnly" type="checkbox" /> {{ tt('只用指定密钥') }}</label>
 
       <span class="spacer" />
-      <span class="stat">{{ hosts.length }} 台主机</span>
-      <button class="btn" @click="addHost">＋ 主机</button>
-      <button class="btn" @click="download">下载 config</button>
+      <span class="stat">{{ hosts.length }} {{ tt('台主机') }}</span>
+      <button class="btn" @click="addHost">{{ tt('＋ 主机') }}</button>
+      <button class="btn" @click="download">{{ tt('下载 config') }}</button>
       <button class="btn primary" @click="copy(result.text, 'cfg')">
-        {{ copied ? '已复制' : '复制配置' }}
+        {{ copied ? tt('已复制') : tt('复制配置') }}
       </button>
     </div>
 
@@ -103,16 +107,16 @@ watch(
       <section class="list">
         <article v-for="(host, i) in hosts" :key="i" class="card">
           <div class="card-head">
-            <input v-model="host.alias" class="alias mono" placeholder="别名，如 prod" spellcheck="false" />
+            <input v-model="host.alias" class="alias mono" :placeholder="tt('别名，如 prod')" spellcheck="false" />
             <button class="mini" :disabled="i === 0" @click="moveHost(i, -1)">↑</button>
             <button class="mini" :disabled="i === hosts.length - 1" @click="moveHost(i, 1)">↓</button>
-            <button class="mini danger" @click="removeHost(i)">删除</button>
+            <button class="mini danger" @click="removeHost(i)">{{ tt('删除') }}</button>
           </div>
 
           <div class="grid">
             <label class="field">
               <span>HostName</span>
-              <input v-model="host.hostname" class="input mono" placeholder="IP 或域名" spellcheck="false" />
+              <input v-model="host.hostname" class="input mono" :placeholder="tt('IP 或域名')" spellcheck="false" />
             </label>
             <label class="field">
               <span>User</span>
@@ -133,7 +137,7 @@ watch(
             </label>
             <label class="field">
               <span>ProxyJump</span>
-              <input v-model="host.proxyJump" class="input mono" placeholder="跳板机别名" spellcheck="false" />
+              <input v-model="host.proxyJump" class="input mono" :placeholder="tt('跳板机别名')" spellcheck="false" />
             </label>
             <label class="field">
               <span>LocalForward</span>
@@ -147,13 +151,13 @@ watch(
           </div>
         </article>
 
-        <p v-if="!hosts.length" class="empty">还没有主机，点右上角「＋ 主机」开始配置</p>
+        <p v-if="!hosts.length" class="empty">{{ tt('还没有主机，点右上角「＋ 主机」开始配置') }}</p>
       </section>
 
       <section class="pane">
         <header>
           <span class="pane-title">~/.ssh/config</span>
-          <span class="pane-meta">保存后 chmod 600</span>
+          <span class="pane-meta">{{ tt('保存后 chmod 600') }}</span>
         </header>
         <pre class="code out">{{ result.text }}</pre>
       </section>
@@ -164,8 +168,7 @@ watch(
     </p>
 
     <p class="hint">
-      配置写进 <code>~/.ssh/config</code> 后执行 <code>chmod 600 ~/.ssh/config</code>，
-      之后直接 <code>ssh 别名</code> 即可。跳板机要先单独配一段 Host，再在目标主机里用 ProxyJump 引用它的别名。
+      {{ tt('配置写进') }} <code>~/.ssh/config</code> {{ tt('后执行') }} <code>chmod 600 ~/.ssh/config</code>{{ tt('， 之后直接') }} <code>{{ tt('ssh 别名') }}</code> {{ tt('即可。跳板机要先单独配一段 Host，再在目标主机里用 ProxyJump 引用它的别名。') }}
     </p>
   </div>
 </template>

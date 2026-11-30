@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('image-batch')
+
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 
@@ -144,7 +148,7 @@ async function processAll() {
 async function addFiles(fileList) {
   const files = [...fileList].filter((f) => f.type.startsWith('image/'))
   if (!files.length) {
-    error.value = '请选择图片文件（PNG / JPEG / WebP / GIF）'
+    error.value = tt('请选择图片文件（PNG / JPEG / WebP / GIF）')
     return
   }
   error.value = ''
@@ -258,23 +262,23 @@ onBeforeUnmount(() => {
     @drop.prevent="onDrop"
   >
     <div class="toolbar">
-      <button class="btn primary" @click="fileInputEl?.click()">选择图片</button>
-      <span class="hint">也可以直接把图片拖进来，支持多张</span>
+      <button class="btn primary" @click="fileInputEl?.click()">{{ tt('选择图片') }}</button>
+      <span class="hint">{{ tt('也可以直接把图片拖进来，支持多张') }}</span>
 
       <span class="spacer" />
 
       <label class="opt">
-        输出格式
+        {{ tt('输出格式') }}
         <select v-model="opts.format" class="select">
-          <option value="keep">保持原格式</option>
-          <option value="webp">WebP（最小）</option>
+          <option value="keep">{{ tt('保持原格式') }}</option>
+          <option value="webp">{{ tt('WebP（最小）') }}</option>
           <option value="jpeg">JPEG</option>
-          <option value="png">PNG（无损）</option>
+          <option value="png">{{ tt('PNG（无损）') }}</option>
         </select>
       </label>
 
       <label class="opt" :class="{ muted: opts.format === 'png' }">
-        质量
+        {{ tt('质量') }}
         <input
           v-model.number="opts.quality"
           class="range"
@@ -288,9 +292,9 @@ onBeforeUnmount(() => {
       </label>
 
       <label class="opt">
-        最长边
+        {{ tt('最长边') }}
         <select v-model.number="opts.maxSide" class="select">
-          <option :value="0">不缩放</option>
+          <option :value="0">{{ tt('不缩放') }}</option>
           <option :value="1920">1920px</option>
           <option :value="1280">1280px</option>
           <option :value="800">800px</option>
@@ -301,31 +305,31 @@ onBeforeUnmount(() => {
 
     <div v-if="items.length" class="summary">
       <span class="stat">
-        {{ items.length }} 张 · 原始 {{ formatBytes(total.before) }} → 压缩后
+        {{ items.length }} {{ tt('张 · 原始') }} {{ formatBytes(total.before) }} {{ tt('→ 压缩后') }}
         {{ formatBytes(total.after) }}
       </span>
       <span class="saved" :class="{ weak: savedPercent <= 0 }">
-        {{ savedPercent > 0 ? `节省 ${savedPercent}%` : '已是最小体积' }}
+        {{ savedPercent > 0 ? `${tt('节省')} ${savedPercent}%` : tt('已是最小体积') }}
       </span>
       <span class="spacer" />
-      <span v-if="busy" class="processing">处理中…</span>
-      <button class="btn" @click="clearAll">清空</button>
+      <span v-if="busy" class="processing">{{ tt('处理中…') }}</span>
+      <button class="btn" @click="clearAll">{{ tt('清空') }}</button>
       <button class="btn primary" :disabled="busy || !items.length" @click="downloadAll">
-        全部下载
+        {{ tt('全部下载') }}
       </button>
     </div>
 
     <div class="scroll">
       <div v-if="!items.length" class="empty">
-        <p class="big">拖入图片开始压缩</p>
-        <p class="small">支持 PNG / JPEG / WebP / GIF，可批量；全部在本地处理，不上传</p>
+        <p class="big">{{ tt('拖入图片开始压缩') }}</p>
+        <p class="small">{{ tt('支持 PNG / JPEG / WebP / GIF，可批量；全部在本地处理，不上传') }}</p>
       </div>
 
       <div v-else class="grid">
         <article v-for="item in items" :key="item.id" class="card">
           <div class="thumb">
             <img :src="item.outUrl || item.srcUrl" :alt="item.name" />
-            <button class="del" title="移除" @click="removeItem(item.id)">✕</button>
+            <button class="del" :title="tt('移除')" @click="removeItem(item.id)">✕</button>
             <span v-if="item.done" class="badge">{{ item.width }}×{{ item.height }}</span>
           </div>
 
@@ -346,7 +350,7 @@ onBeforeUnmount(() => {
             <p v-if="item.err" class="err">{{ item.err }}</p>
           </div>
 
-          <button class="mini" :disabled="!item.outUrl" @click="download(item)">下载</button>
+          <button class="mini" :disabled="!item.outUrl" @click="download(item)">{{ tt('下载') }}</button>
         </article>
       </div>
     </div>

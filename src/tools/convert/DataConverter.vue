@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('convert')
+
 import { computed, onMounted, ref, watch } from 'vue'
 import { load as yamlLoad, dump as yamlDump } from 'js-yaml'
 
@@ -20,11 +24,11 @@ const copied = ref(false)
 
 const SAMPLE = JSON.stringify(
   {
-    name: '工具箱',
+    name: tt('工具箱'),
     version: '1.0.0',
     tools: [
-      { id: 'json', name: 'JSON 格式化', offline: true },
-      { id: 'jwt', name: 'JWT 解析', offline: true },
+      { id: 'json', name: tt('JSON 格式化'), offline: true },
+      { id: 'jwt', name: tt('JWT 解析'), offline: true },
     ],
     stats: { total: 23, categories: 7 },
   },
@@ -324,66 +328,66 @@ onMounted(() => {
         </select>
       </div>
 
-      <button class="btn" @click="swap">⇄ 交换</button>
-      <button class="btn" @click="loadSample">示例</button>
-      <button class="btn" @click="clearAll">清空</button>
+      <button class="btn" @click="swap">{{ tt('⇄ 交换') }}</button>
+      <button class="btn" @click="loadSample">{{ tt('示例') }}</button>
+      <button class="btn" @click="clearAll">{{ tt('清空') }}</button>
       <button class="btn primary" :disabled="!output" @click="copyOutput">
-        {{ copied ? '已复制' : '复制结果' }}
+        {{ copied ? tt('已复制') : tt('复制结果') }}
       </button>
-      <button class="btn" :disabled="!output" @click="downloadOutput">下载</button>
+      <button class="btn" :disabled="!output" @click="downloadOutput">{{ tt('下载') }}</button>
     </div>
 
     <div class="options">
       <label class="opt">
-        缩进
+        {{ tt('缩进') }}
         <select v-model.number="indent" class="mini-select">
-          <option :value="2">2 空格</option>
-          <option :value="4">4 空格</option>
-          <option :value="8">8 空格</option>
+          <option :value="2">{{ tt('2 空格') }}</option>
+          <option :value="4">{{ tt('4 空格') }}</option>
+          <option :value="8">{{ tt('8 空格') }}</option>
         </select>
       </label>
       <label class="opt">
-        CSV 分隔符
+        {{ tt('CSV 分隔符') }}
         <select v-model="csvDelimiter" class="mini-select">
-          <option value=",">逗号 ,</option>
-          <option value=";">分号 ;</option>
-          <option :value="'\t'">制表符</option>
+          <option value=",">{{ tt('逗号 ,') }}</option>
+          <option value=";">{{ tt('分号 ;') }}</option>
+          <option :value="'\t'">{{ tt('制表符') }}</option>
         </select>
       </label>
       <label class="opt checkbox">
         <input v-model="csvHeader" type="checkbox" />
-        CSV 首行作表头
+        {{ tt('CSV 首行作表头') }}
       </label>
       <label class="opt">
-        XML 根节点
+        {{ tt('XML 根节点') }}
         <input v-model="xmlRoot" class="mini-input" spellcheck="false" />
       </label>
       <span class="stats">
-        {{ stats.inChars }} → {{ stats.outChars }} 字符 · {{ stats.outLines }} 行
+        {{ stats.inChars }} → {{ stats.outChars }} {{ tt('字符 ·') }} {{ stats.outLines }} {{ tt('行') }}
       </span>
     </div>
 
     <div class="panes">
       <section class="pane">
         <header>
-          <span class="pane-title">输入 · {{ FORMATS.find((f) => f.id === inputFormat)?.name }}</span>
-          <span v-if="!parsed.ok" class="pane-err">解析错误</span>
+          <span class="pane-title">{{ tt('输入') }} · {{ FORMATS.find((f) => f.id === inputFormat)?.name }}</span>
+          <span v-if="!parsed.ok" class="pane-err">{{ tt('解析错误') }}</span>
         </header>
-        <textarea v-model="input" class="code-input" spellcheck="false" placeholder="在这里粘贴内容，或点上方「示例」" />
+        <textarea v-model="input" class="code-input" spellcheck="false" :placeholder="tt('在这里粘贴内容，或点上方「示例」')" />
         <p v-if="!parsed.ok" class="err-line">{{ parsed.error }}</p>
       </section>
 
       <section class="pane">
         <header>
-          <span class="pane-title">输出 · {{ FORMATS.find((f) => f.id === outputFormat)?.name }}</span>
-          <span class="pane-meta">{{ output ? `${stats.outLines} 行` : '等待输入' }}</span>
+          <span class="pane-title">{{ tt('输出') }} · {{ FORMATS.find((f) => f.id === outputFormat)?.name }}</span>
+          <span class="pane-meta">{{ output ? `${stats.outLines} ${tt('行')}` : tt('等待输入') }}</span>
         </header>
-        <pre class="code-output" :class="{ error: outputError }">{{ output || '（转换结果会显示在这里）' }}</pre>
+        <pre class="code-output" :class="{ error: outputError }">{{ output || tt('（转换结果会显示在这里）') }}</pre>
       </section>
     </div>
 
     <p class="hint">
-      支持任意两种格式互转：JSON ⇄ YAML ⇄ XML ⇄ CSV。XML 用 <code>@_属性</code> 表示属性、<code>#text</code> 表示文本节点；CSV 仅适合表格型数据（对象数组）。
+      {{ tt('支持任意两种格式互转：JSON ⇄ YAML ⇄ XML ⇄ CSV。XML 用') }} <code>{{ tt('@_属性') }}</code> {{ tt('表示属性、') }}<code>#text</code> {{ tt('表示文本节点；CSV 仅适合表格型数据（对象数组）。') }}
     </p>
   </div>
 </template>

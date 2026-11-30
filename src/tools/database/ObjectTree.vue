@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('database')
+
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 const props = defineProps({
@@ -74,7 +78,7 @@ onBeforeUnmount(() => document.removeEventListener('click', closeMenu))
 <template>
   <div class="tree" @contextmenu.prevent.self="openMenu($event, null)">
     <p v-if="!tables.length" class="tip">
-      {{ loading ? '加载中…' : '连接后显示表结构，右键可新建表' }}
+      {{ loading ? tt('加载中…') : tt('连接后显示表结构，右键可新建表') }}
     </p>
 
     <div v-for="t in tables" :key="keyOf(t)" class="group">
@@ -92,7 +96,7 @@ onBeforeUnmount(() => document.removeEventListener('click', closeMenu))
       </div>
 
       <div v-if="expanded[keyOf(t)]" class="cols">
-        <p v-if="loadingKey === keyOf(t)" class="tip small">读取列…</p>
+        <p v-if="loadingKey === keyOf(t)" class="tip small">{{ tt('读取列…') }}</p>
         <p
           v-for="c in columnCache[keyOf(t)] || []"
           :key="c.name"
@@ -114,14 +118,14 @@ onBeforeUnmount(() => document.removeEventListener('click', closeMenu))
     >
       <template v-if="menu.table">
         <li class="menu-title">{{ menu.table.name }}</li>
-        <li @click="trigger('open')">打开表</li>
-        <li @click="trigger('add-column')">新增列…</li>
-        <li @click="trigger('add-index')">新增索引…</li>
+        <li @click="trigger('open')">{{ tt('打开表') }}</li>
+        <li @click="trigger('add-column')">{{ tt('新增列…') }}</li>
+        <li @click="trigger('add-index')">{{ tt('新增索引…') }}</li>
         <li class="divider" />
-        <li class="danger" @click="trigger('drop-table')">删除表…</li>
+        <li class="danger" @click="trigger('drop-table')">{{ tt('删除表…') }}</li>
       </template>
       <template v-else>
-        <li @click="trigger('create-table')">新建表…</li>
+        <li @click="trigger('create-table')">{{ tt('新建表…') }}</li>
       </template>
     </ul>
   </div>

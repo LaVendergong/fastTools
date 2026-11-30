@@ -1,0 +1,20 @@
+{
+  "// 生成失败：${e.message}": "// Generation failed: ${e.message}",
+  "cURL 命令": "cURL command",
+  "· 含请求体": "· Includes request body",
+  "、单/双引号包裹的参数；生成的代码里": ", parameters enclosed in single/double quotes; in the generated code",
+  "从浏览器 F12 → 网络 → 右键 Copy as cURL": "From the browser F12 → Network → Right-click Copy as cURL",
+  "复制代码": "Copy code",
+  "已复制": "Duplicated",
+  "支持解析换行续行符": "Supports parsing newline continuation characters",
+  "没有解析到 URL，请确认粘贴的是完整的 cURL 命令": "The URL was not parsed. Please make sure that you have pasted the complete cURL command.",
+  "清空": "Clear",
+  "生成的代码": "Generated code",
+  "目标语言": "Target language",
+  "示例": "EXAMPLE",
+  "等敏感头会原样保留，分享前记得替换掉。": "Sensitive headers such as these will be retained as is. Remember to replace them before sharing.",
+  "粘贴 cURL 命令，支持 -H / -d / -X / -u / -b / -F 等常用参数": "Paste cURL command, supports common parameters such as -H / -d / -X / -u / -b / -F",
+  "个请求头": "Request headers",
+  "含请求体": "with body",
+  " · 含请求体": " · with body"
+}

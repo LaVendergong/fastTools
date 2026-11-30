@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('totp')
+
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 
@@ -131,7 +135,7 @@ function parseUri() {
     if (issuer && account.startsWith(`${issuer}:`)) account = account.slice(issuer.length + 1)
     label.value = issuer ? `${issuer}${account ? ` · ${account}` : ''}` : account
   } catch {
-    error.value = 'otpauth 链接解析失败'
+    error.value = tt('otpauth 链接解析失败')
   }
 }
 
@@ -190,28 +194,28 @@ watch([secret, digits, period, algo, label], () => {
 <template>
   <div class="totp">
     <div class="toolbar">
-      <span class="label">算法</span>
+      <span class="label">{{ tt('算法') }}</span>
       <select v-model="algo" class="select">
         <option value="SHA-1">SHA-1</option>
         <option value="SHA-256">SHA-256</option>
         <option value="SHA-512">SHA-512</option>
       </select>
       <select v-model.number="digits" class="select">
-        <option :value="6">6 位</option>
-        <option :value="8">8 位</option>
+        <option :value="6">{{ tt('6 位') }}</option>
+        <option :value="8">{{ tt('8 位') }}</option>
       </select>
       <select v-model.number="period" class="select">
-        <option :value="30">30 秒</option>
-        <option :value="60">60 秒</option>
+        <option :value="30">{{ tt('30 秒') }}</option>
+        <option :value="60">{{ tt('60 秒') }}</option>
       </select>
       <label class="chk">
         <input v-model="showSecret" type="checkbox" />
-        显示密钥
+        {{ tt('显示密钥') }}
       </label>
       <span class="spacer" />
-      <button class="btn" @click="clearAll">清空</button>
+      <button class="btn" @click="clearAll">{{ tt('清空') }}</button>
       <button class="btn primary" :disabled="!code" @click="copyCode">
-        {{ copied ? '已复制' : '复制验证码' }}
+        {{ copied ? tt('已复制') : tt('复制验证码') }}
       </button>
     </div>
 
@@ -227,34 +231,33 @@ watch([secret, digits, period, algo, label], () => {
           <div class="bar">
             <i :style="{ width: progress + '%' }" :class="{ warn: remaining <= 5 }" />
           </div>
-          <p class="count">{{ remaining }} 秒后刷新</p>
-          <p class="next">下一个：{{ nextCode || '—' }}</p>
+          <p class="count">{{ remaining }} {{ tt('秒后刷新') }}</p>
+          <p class="next">{{ tt('下一个：') }}{{ nextCode || '—' }}</p>
         </template>
       </section>
 
       <aside class="side">
         <div class="field">
-          <label>密钥（Base32）</label>
+          <label>{{ tt('密钥（Base32）') }}</label>
           <input
             v-model="secret"
             class="input mono"
             :type="showSecret ? 'text' : 'password'"
             :spellcheck="false"
-            placeholder="如 JBSWY3DPEHPK3PXP，也可粘贴 otpauth:// 链接"
+            :placeholder="tt('如 JBSWY3DPEHPK3PXP，也可粘贴 otpauth:// 链接')"
           />
           <p class="tip">
-            {{ showSecret ? '密钥明文显示中' : '密钥已隐藏，勾选上方「显示密钥」查看' }}
+            {{ showSecret ? tt('密钥明文显示中') : tt('密钥已隐藏，勾选上方「显示密钥」查看') }}
           </p>
         </div>
 
         <div class="field">
-          <label>备注（可选）</label>
-          <input v-model="label" class="input" placeholder="如 GitHub: gongzhenxu" spellcheck="false" />
+          <label>{{ tt('备注（可选）') }}</label>
+          <input v-model="label" class="input" :placeholder="tt('如 GitHub: gongzhenxu')" spellcheck="false" />
         </div>
 
         <p class="note">
-          与服务端 / Authenticator App 走同一套标准（RFC 6238），
-          截图或复制密钥后本地计算，不会上传。密钥保存在本机 localStorage。
+          {{ tt('与服务端 / Authenticator App 走同一套标准（RFC 6238）， 截图或复制密钥后本地计算，不会上传。密钥保存在本机 localStorage。') }}
         </p>
       </aside>
     </div>

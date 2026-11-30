@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('database')
+
 import { computed, ref, watch } from 'vue'
 
 const props = defineProps({
@@ -19,6 +23,7 @@ const TYPE_HINTS = {
 const name = ref('')
 const type = ref('VARCHAR(255)')
 const notNull = ref(false)
+const PLACEHOLDER_DEFAULT = tt('如 0 或 \'空字符串\'')
 const defaultValue = ref('')
 const saving = ref(false)
 const error = ref('')
@@ -53,7 +58,7 @@ watch(
 
 async function submit() {
   if (!sql.value) {
-    error.value = '请填写列名'
+    error.value = tt('请填写列名')
     return
   }
   saving.value = true
@@ -74,30 +79,30 @@ async function submit() {
   <div v-if="visible" class="mask" @click.self="emit('close')">
     <div class="dialog">
       <header>
-        <span>新增列 · {{ table }}</span>
+        <span>{{ tt('新增列 ·') }} {{ table }}</span>
         <button class="close" @click="emit('close')">✕</button>
       </header>
 
       <div class="content">
         <div class="field">
-          <label>列名</label>
-          <input v-model="name" spellcheck="false" placeholder="如 remark" />
+          <label>{{ tt('列名') }}</label>
+          <input v-model="name" spellcheck="false" :placeholder="tt('如 remark')" />
         </div>
         <div class="field">
-          <label>类型</label>
+          <label>{{ tt('类型') }}</label>
           <input v-model="type" :list="`add-types-${connType}`" spellcheck="false" />
         </div>
         <div class="field">
-          <label>默认值</label>
-          <input v-model="defaultValue" spellcheck="false" placeholder="如 0 或 '空字符串'" />
+          <label>{{ tt('默认值') }}</label>
+          <input v-model="defaultValue" spellcheck="false" :placeholder="tt(PLACEHOLDER_DEFAULT)" />
         </div>
         <div class="field">
-          <label>约束</label>
-          <label class="chk"><input v-model="notNull" type="checkbox" />非空（NOT NULL）</label>
+          <label>{{ tt('约束') }}</label>
+          <label class="chk"><input v-model="notNull" type="checkbox" />{{ tt('非空（NOT NULL）') }}</label>
         </div>
 
         <p class="tip">
-          SQLite 的 ADD COLUMN 不支持给已有数据添加「非空且无默认值」的列，若报错请填默认值。
+          {{ tt('SQLite 的 ADD COLUMN 不支持给已有数据添加「非空且无默认值」的列，若报错请填默认值。') }}
         </p>
 
         <datalist :id="`add-types-${connType}`">
@@ -107,15 +112,15 @@ async function submit() {
         <p v-if="error" class="err">{{ error }}</p>
 
         <div class="preview">
-          <div class="preview-head">将执行</div>
-          <pre>{{ sql || '-- 填写列名后显示 SQL' }}</pre>
+          <div class="preview-head">{{ tt('将执行') }}</div>
+          <pre>{{ sql || tt('-- 填写列名后显示 SQL') }}</pre>
         </div>
       </div>
 
       <footer>
-        <button class="tbtn" @click="emit('close')">取消</button>
+        <button class="tbtn" @click="emit('close')">{{ tt('取消') }}</button>
         <button class="tbtn primary" :disabled="saving || !sql" @click="submit">
-          {{ saving ? '提交中…' : '新增列' }}
+          {{ saving ? tt('提交中…') : tt('新增列') }}
         </button>
       </footer>
     </div>

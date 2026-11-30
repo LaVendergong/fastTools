@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('subnet')
+
 import { computed, ref } from 'vue'
 
 const input = ref('192.168.1.10/24')
@@ -100,7 +104,7 @@ const parsed = computed(() => {
     if (firstOctet < 128) ipClass = 'A'
     else if (firstOctet < 192) ipClass = 'B'
     else if (firstOctet < 224) ipClass = 'C'
-    else if (firstOctet < 240) ipClass = 'D（组播）'
+    else if (firstOctet < 240) ipClass = tt('D（组播）')
 
     const ranges = []
     if ((network >>> 24) === 10) ranges.push('私有地址 10.0.0.0/8')
@@ -229,16 +233,16 @@ const rows = computed(() => {
   const r = parsed.value
   if (!r.ok) return []
   return [
-    { label: '网络地址', value: r.network, tag: 'network' },
-    { label: '广播地址', value: r.broadcast, tag: 'broadcast' },
-    { label: '可用地址范围', value: `${r.first} – ${r.last}`, tag: 'range' },
-    { label: '可用主机数', value: r.usableCount.toLocaleString('zh-CN') },
-    { label: '地址总数', value: r.totalHosts.toLocaleString('zh-CN') },
-    { label: '子网掩码', value: r.mask, tag: 'mask' },
-    { label: '通配符掩码', value: r.wildcard, tag: 'wildcard' },
+    { label: tt('网络地址'), value: r.network, tag: 'network' },
+    { label: tt('广播地址'), value: r.broadcast, tag: 'broadcast' },
+    { label: tt('可用地址范围'), value: `${r.first} – ${r.last}`, tag: 'range' },
+    { label: tt('可用主机数'), value: r.usableCount.toLocaleString('zh-CN') },
+    { label: tt('地址总数'), value: r.totalHosts.toLocaleString('zh-CN') },
+    { label: tt('子网掩码'), value: r.mask, tag: 'mask' },
+    { label: tt('通配符掩码'), value: r.wildcard, tag: 'wildcard' },
     { label: 'CIDR', value: r.cidr, tag: 'cidr' },
-    { label: 'IP 类别', value: r.ipClass },
-    { label: '地址性质', value: r.ranges.length ? r.ranges.join('、') : '公网地址' },
+    { label: tt('IP 类别'), value: r.ipClass },
+    { label: tt('地址性质'), value: r.ranges.length ? r.ranges.join('、') : tt('公网地址') },
   ]
 })
 </script>
@@ -250,37 +254,37 @@ const rows = computed(() => {
         v-model="input"
         class="input mono"
         spellcheck="false"
-        placeholder="192.168.1.10/24 或 192.168.1.10"
+        :placeholder="tt('192.168.1.10/24 或 192.168.1.10')"
       />
-      <span class="hint-inline">支持 /24 或 255.255.255.0 两种写法</span>
+      <span class="hint-inline">{{ tt('支持 /24 或 255.255.255.0 两种写法') }}</span>
       <span class="spacer" />
-      <button class="btn" @click="input = '192.168.1.10/24'">内网示例</button>
-      <button class="btn" @click="input = '203.0.113.45/28'">公网示例</button>
+      <button class="btn" @click="input = '192.168.1.10/24'">{{ tt('内网示例') }}</button>
+      <button class="btn" @click="input = '203.0.113.45/28'">{{ tt('公网示例') }}</button>
       <button class="btn primary" :disabled="!parsed.ok" @click="copy(parsed.ok ? `${parsed.network}/${parsed.prefix}` : '', 'net')">
-        {{ copied === 'net' ? '已复制' : '复制网段' }}
+        {{ copied === 'net' ? tt('已复制') : tt('复制网段') }}
       </button>
     </div>
 
     <p v-if="parsed.error" class="err">{{ parsed.error }}</p>
     <p v-else-if="parsed.maskOnly !== undefined" class="tip">
-      你输入的是子网掩码，对应前缀长度 <b>/{{ parsed.maskOnly }}</b>，可以改成
-      <code>ip/{{ parsed.maskOnly }}</code> 再算
+      {{ tt('你输入的是子网掩码，对应前缀长度') }} <b>/{{ parsed.maskOnly }}</b>{{ tt('，可以改成') }}
+      <code>ip/{{ parsed.maskOnly }}</code> {{ tt('再算') }}
     </p>
 
     <template v-if="parsed.ok">
       <div class="cards">
         <div class="card accent">
-          <span class="card-label">网段</span>
+          <span class="card-label">{{ tt('网段') }}</span>
           <span class="card-value mono">{{ parsed.cidr }}</span>
-          <span class="card-sub">掩码 {{ parsed.mask }}</span>
+          <span class="card-sub">{{ tt('掩码') }} {{ parsed.mask }}</span>
         </div>
         <div class="card">
-          <span class="card-label">可用主机</span>
+          <span class="card-label">{{ tt('可用主机') }}</span>
           <span class="card-value">{{ parsed.usableCount.toLocaleString('zh-CN') }}</span>
-          <span class="card-sub">共 {{ parsed.totalHosts.toLocaleString('zh-CN') }} 个地址</span>
+          <span class="card-sub">{{ tt('共') }} {{ parsed.totalHosts.toLocaleString('zh-CN') }} {{ tt('个地址') }}</span>
         </div>
         <div class="card">
-          <span class="card-label">可用范围</span>
+          <span class="card-label">{{ tt('可用范围') }}</span>
           <span class="card-value small mono">{{ parsed.first }}</span>
           <span class="card-sub mono">→ {{ parsed.last }}</span>
         </div>
@@ -289,15 +293,15 @@ const rows = computed(() => {
       <div class="body">
         <section class="info">
           <div class="info-head">
-            <span class="info-title">详细信息</span>
-            <span class="info-meta">{{ parsed.ranges.length ? parsed.ranges.join('、') : '公网' }}</span>
+            <span class="info-title">{{ tt('详细信息') }}</span>
+            <span class="info-meta">{{ parsed.ranges.length ? parsed.ranges.join('、') : tt('公网') }}</span>
           </div>
           <div class="rows">
             <div v-for="row in rows" :key="row.label" class="row">
               <span class="k">{{ row.label }}</span>
               <span class="v mono">{{ row.value }}</span>
               <button v-if="row.tag && row.value" class="mini" @click="copy(String(row.value), row.tag)">
-                {{ copied === row.tag ? '已复制' : '复制' }}
+                {{ copied === row.tag ? tt('已复制') : tt('复制') }}
               </button>
             </div>
           </div>
@@ -308,7 +312,7 @@ const rows = computed(() => {
               <code class="mono">{{ parsed.ipBinary }}</code>
             </div>
             <div class="bin-row">
-              <span class="k">掩码</span>
+              <span class="k">{{ tt('掩码') }}</span>
               <code class="mono">{{ parsed.maskBinary }}</code>
             </div>
           </div>
@@ -317,39 +321,39 @@ const rows = computed(() => {
         <section class="split">
           <div class="split-head">
             <div class="panel-tabs">
-              <button :class="{ on: panelTab === 'split' }" @click="panelTab = 'split'">拆分子网</button>
-              <button :class="{ on: panelTab === 'ips' }" @click="panelTab = 'ips'">展开 IP</button>
+              <button :class="{ on: panelTab === 'split' }" @click="panelTab = 'split'">{{ tt('拆分子网') }}</button>
+              <button :class="{ on: panelTab === 'ips' }" @click="panelTab = 'ips'">{{ tt('展开 IP') }}</button>
             </div>
 
             <template v-if="panelTab === 'split'">
-              <span class="k">新前缀 /</span>
+              <span class="k">{{ tt('新前缀 /') }}</span>
               <input v-model.number="splitPrefix" class="num" type="number" :min="parsed.prefix + 1" max="32" />
-              <span v-if="subnetTotal" class="split-meta">共 {{ subnetTotal }} 个子网</span>
+              <span v-if="subnetTotal" class="split-meta">{{ tt('共') }} {{ subnetTotal }} {{ tt('个子网') }}</span>
             </template>
 
             <template v-else>
               <select v-model="ipMode" class="ip-select">
-                <option value="hosts">仅可用地址</option>
-                <option value="all">含网络/广播</option>
+                <option value="hosts">{{ tt('仅可用地址') }}</option>
+                <option value="all">{{ tt('含网络/广播') }}</option>
               </select>
-              <span class="split-meta">共 {{ ipList.total.toLocaleString('zh-CN') }} 个</span>
+              <span class="split-meta">{{ tt('共') }} {{ ipList.total.toLocaleString('zh-CN') }} {{ tt('个') }}</span>
               <button class="mini" @click="copyIpList">
-                {{ ipCopied === 'ips' ? '已复制' : '复制全部' }}
+                {{ ipCopied === 'ips' ? tt('已复制') : tt('复制全部') }}
               </button>
             </template>
           </div>
 
           <template v-if="panelTab === 'split'">
             <div v-if="!subnets.length" class="split-tip">
-              把前缀设成大于 /{{ parsed.prefix }} 的值（如 /{{ Math.min(32, parsed.prefix + 2) }}）来拆分
+              {{ tt('把前缀设成大于 /') }}{{ parsed.prefix }} {{ tt('的值（如 /') }}{{ Math.min(32, parsed.prefix + 2) }}{{ tt('）来拆分') }}
             </div>
 
             <div v-else class="split-table">
               <div class="st-head">
                 <span>#</span>
-                <span>子网</span>
-                <span>可用范围</span>
-                <span>可用数</span>
+                <span>{{ tt('子网') }}</span>
+                <span>{{ tt('可用范围') }}</span>
+                <span>{{ tt('可用数') }}</span>
               </div>
               <div class="st-body">
                 <div v-for="s in subnets" :key="s.index" class="st-row">
@@ -360,7 +364,7 @@ const rows = computed(() => {
                 </div>
               </div>
               <p v-if="subnetTotal > subnets.length" class="st-more">
-                仅显示前 {{ subnets.length }} 个，共 {{ subnetTotal }} 个
+                {{ tt('仅显示前') }} {{ subnets.length }} {{ tt('个，共') }} {{ subnetTotal }} {{ tt('个') }}
               </p>
             </div>
           </template>
@@ -373,7 +377,7 @@ const rows = computed(() => {
               </div>
             </div>
             <p v-if="ipList.truncated" class="st-more">
-              仅显示前 {{ MAX_IP }} 个，共 {{ ipList.total.toLocaleString('zh-CN') }} 个
+              {{ tt('仅显示前') }} {{ MAX_IP }} {{ tt('个，共') }} {{ ipList.total.toLocaleString('zh-CN') }} {{ tt('个') }}
             </p>
           </div>
         </section>
@@ -381,7 +385,7 @@ const rows = computed(() => {
     </template>
 
     <p class="note">
-      纯前端计算（位运算），支持 /0–/32；/31 按点对点链路处理（2 个可用地址），/32 为单个主机地址。
+      {{ tt('纯前端计算（位运算），支持 /0–/32；/31 按点对点链路处理（2 个可用地址），/32 为单个主机地址。') }}
     </p>
   </div>
 </template>

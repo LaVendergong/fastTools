@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('regex')
+
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 import { pendingRegex } from '../../lib/appBus'
@@ -17,15 +21,15 @@ const FLAG_TITLES = {
 
 const templateGroups = [
   {
-    name: '网络与联系',
+    name: tt('网络与联系'),
     items: [
-      { name: '电子邮箱', source: '[\\w.%+-]+@[\\w.-]+\\.[A-Za-z]{2,}' },
-      { name: '手机号', source: '1[3-9]\\d{9}' },
-      { name: '座机号码', source: '0\\d{2,3}-\\d{7,8}' },
-      { name: 'QQ 号', source: '[1-9]\\d{4,10}' },
-      { name: '邮编', source: '[1-9]\\d{5}(?!\\d)' },
+      { name: tt('电子邮箱'), source: '[\\w.%+-]+@[\\w.-]+\\.[A-Za-z]{2,}' },
+      { name: tt('手机号'), source: '1[3-9]\\d{9}' },
+      { name: tt('座机号码'), source: '0\\d{2,3}-\\d{7,8}' },
+      { name: tt('QQ 号'), source: '[1-9]\\d{4,10}' },
+      { name: tt('邮编'), source: '[1-9]\\d{5}(?!\\d)' },
       { name: 'URL', source: 'https?://[\\w.-]+(?:/[\\w./?%&=+#-]*)?' },
-      { name: '域名', source: '(?:[\\w-]+\\.)+[a-zA-Z]{2,}' },
+      { name: tt('域名'), source: '(?:[\\w-]+\\.)+[a-zA-Z]{2,}' },
       {
         name: 'IPv4',
         source: '(?:(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)',
@@ -33,32 +37,32 @@ const templateGroups = [
     ],
   },
   {
-    name: '数字与文本',
+    name: tt('数字与文本'),
     items: [
-      { name: '整数', source: '-?\\d+' },
-      { name: '小数', source: '-?\\d+(?:\\.\\d+)?' },
-      { name: '千分位金额', source: '\\d{1,3}(?:,\\d{3})*(?:\\.\\d+)?' },
-      { name: '空白行', source: '^\\s*$', flags: 'gm' },
-      { name: '双引号字符串', source: '"(?:[^"\\\\]|\\\\.)*"' },
-      { name: '中文字符', source: '[\\u4e00-\\u9fa5]+' },
+      { name: tt('整数'), source: '-?\\d+' },
+      { name: tt('小数'), source: '-?\\d+(?:\\.\\d+)?' },
+      { name: tt('千分位金额'), source: '\\d{1,3}(?:,\\d{3})*(?:\\.\\d+)?' },
+      { name: tt('空白行'), source: '^\\s*$', flags: 'gm' },
+      { name: tt('双引号字符串'), source: '"(?:[^"\\\\]|\\\\.)*"' },
+      { name: tt('中文字符'), source: '[\\u4e00-\\u9fa5]+' },
     ],
   },
   {
-    name: '日期与时间',
+    name: tt('日期与时间'),
     items: [
-      { name: '日期 YYYY-MM-DD', source: '\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])' },
-      { name: '时间 HH:mm:ss', source: '(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d)?' },
-      { name: '身份证号', source: '[1-9]\\d{5}(?:18|19|20)\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])\\d{3}[\\dXx]' },
+      { name: tt('日期 YYYY-MM-DD'), source: '\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])' },
+      { name: tt('时间 HH:mm:ss'), source: '(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d)?' },
+      { name: tt('身份证号'), source: '[1-9]\\d{5}(?:18|19|20)\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])\\d{3}[\\dXx]' },
     ],
   },
   {
-    name: '开发常用',
+    name: tt('开发常用'),
     items: [
-      { name: 'HTML 标签', source: '</?([a-z][a-z0-9]*)\\b[^>]*>', flags: 'gi' },
-      { name: '十六进制颜色', source: '#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})\\b' },
-      { name: '图片后缀', source: '\\.(?:png|jpe?g|gif|webp|svg)\\b', flags: 'i' },
-      { name: '版本号', source: '\\d+\\.\\d+\\.\\d+' },
-      { name: '密码强度', source: '^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$' },
+      { name: tt('HTML 标签'), source: '</?([a-z][a-z0-9]*)\\b[^>]*>', flags: 'gi' },
+      { name: tt('十六进制颜色'), source: '#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})\\b' },
+      { name: tt('图片后缀'), source: '\\.(?:png|jpe?g|gif|webp|svg)\\b', flags: 'i' },
+      { name: tt('版本号'), source: '\\d+\\.\\d+\\.\\d+' },
+      { name: tt('密码强度'), source: '^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$' },
     ],
   },
 ]
@@ -265,25 +269,25 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
         <input
           v-model="form.source"
           class="src"
-          placeholder="输入正则表达式，如 \d+"
+          :placeholder="tt('输入正则表达式，如 \\d+')"
           spellcheck="false"
         />
         <span class="slash">/</span>
         <span class="badge" :class="badgeClass" :title="result.error">
-          <template v-if="result.error">{{ result.timeout ? '执行超时' : '正则无效' }}</template>
+          <template v-if="result.error">{{ result.timeout ? tt('执行超时') : tt('正则无效') }}</template>
           <template v-else-if="result.matches.length">
-            匹配 {{ result.matches.length }} 处{{ result.truncated ? `（前 ${LIMIT} 处）` : '' }}
+            {{ tt('匹配') }} {{ result.matches.length }} {{ tt('处') }}{{ result.truncated ? `（前 ${LIMIT} 处）` : '' }}
           </template>
-          <template v-else>暂无匹配</template>
+          <template v-else>{{ tt('暂无匹配') }}</template>
         </span>
       </div>
 
       <div class="row">
-        <span class="label">替换为</span>
+        <span class="label">{{ tt('替换为') }}</span>
         <input
           v-model="form.replacement"
           class="replacement"
-          placeholder="支持 $1、$&amp;、$&lt;name&gt;，留空只看匹配"
+          :placeholder="tt('支持 $1、$&amp;、$&lt;name&gt;，留空只看匹配')"
           spellcheck="false"
         />
         <i class="vline" />
@@ -299,7 +303,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
           </button>
         </div>
         <div ref="templatesEl" class="templates">
-          <button class="tpl-btn" @click="templatesOpen = !templatesOpen">模板 ▾</button>
+          <button class="tpl-btn" @click="templatesOpen = !templatesOpen">{{ tt('模板 ▾') }}</button>
           <div v-if="templatesOpen" class="tpl-menu">
             <template v-for="g in templateGroups" :key="g.name">
               <p class="tpl-group">{{ g.name }}</p>
@@ -312,7 +316,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
               >
                 <span class="tpl-name">{{ t.name }}</span>
                 <code>{{ t.source }}</code>
-                <span v-if="copiedTpl === t.name" class="copy-ok">已复制</span>
+                <span v-if="copiedTpl === t.name" class="copy-ok">{{ tt('已复制') }}</span>
               </button>
             </template>
           </div>
@@ -325,24 +329,24 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
         v-model="form.text"
         class="text"
         spellcheck="false"
-        placeholder="在这里粘贴要测试的文本"
+        :placeholder="tt('在这里粘贴要测试的文本')"
       />
 
       <div class="side">
         <div class="panel">
           <div class="panel-head">
             <div class="tabs">
-              <button :class="{ on: mode === 'highlight' }" @click="mode = 'highlight'">高亮</button>
+              <button :class="{ on: mode === 'highlight' }" @click="mode = 'highlight'">{{ tt('高亮') }}</button>
               <button
                 :class="{ on: mode === 'replace' }"
                 :disabled="!form.replacement"
                 @click="mode = 'replace'"
               >
-                替换结果
+                {{ tt('替换结果') }}
               </button>
             </div>
             <button v-if="mode === 'replace'" class="copy" @click="copyReplaced">
-              {{ copied ? '已复制' : '复制' }}
+              {{ copied ? tt('已复制') : tt('复制') }}
             </button>
           </div>
           <div ref="previewEl" class="preview">
@@ -361,11 +365,11 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
 
         <div class="panel">
           <div class="panel-head">
-            <span class="panel-title">匹配结果</span>
-            <span v-if="result.matches.length" class="mini">{{ result.matches.length }} 项</span>
+            <span class="panel-title">{{ tt('匹配结果') }}</span>
+            <span v-if="result.matches.length" class="mini">{{ result.matches.length }} {{ tt('项') }}</span>
           </div>
           <div class="list">
-            <p v-if="!result.matches.length" class="empty">还没有匹配结果</p>
+            <p v-if="!result.matches.length" class="empty">{{ tt('还没有匹配结果') }}</p>
             <div
               v-for="(m, i) in result.matches"
               :key="i"
@@ -380,10 +384,10 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
               </div>
               <div v-if="m.groups.length || m.named" class="groups">
                 <p v-for="(g, gi) in m.groups" :key="gi">
-                  ${{ gi + 1 }} = {{ g === undefined ? '未参与匹配' : g || '（空）' }}
+                  ${{ gi + 1 }} = {{ g === undefined ? tt('未参与匹配') : g || tt('（空）') }}
                 </p>
                 <p v-for="(g, name) in m.named || {}" :key="'n' + name">
-                  $&lt;{{ name }}&gt; = {{ g === undefined ? '未参与匹配' : g || '（空）' }}
+                  $&lt;{{ name }}&gt; = {{ g === undefined ? tt('未参与匹配') : g || tt('（空）') }}
                 </p>
               </div>
             </div>

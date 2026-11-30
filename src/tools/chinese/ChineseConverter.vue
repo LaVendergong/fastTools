@@ -1,13 +1,17 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('chinese')
+
 import { computed, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 
 const CONFIGS = [
-  { id: 'tw', name: '简体 → 繁体（台湾正体）', from: 'cn', to: 'tw' },
-  { id: 'hk', name: '简体 → 繁体（香港繁体）', from: 'cn', to: 'hk' },
-  { id: 't', name: '简体 → 繁体（通用）', from: 'cn', to: 't' },
-  { id: 'cn', name: '繁体 → 简体', from: 't', to: 'cn' },
-  { id: 'tw2t', name: '台湾正体 → 通用繁体', from: 'tw', to: 't' },
+  { id: 'tw', name: tt('简体 → 繁体（台湾正体）'), from: 'cn', to: 'tw' },
+  { id: 'hk', name: tt('简体 → 繁体（香港繁体）'), from: 'cn', to: 'hk' },
+  { id: 't', name: tt('简体 → 繁体（通用）'), from: 'cn', to: 't' },
+  { id: 'cn', name: tt('繁体 → 简体'), from: 't', to: 'cn' },
+  { id: 'tw2t', name: tt('台湾正体 → 通用繁体'), from: 'tw', to: 't' },
 ]
 
 const STORAGE_KEY = 'toolbox:chinese'
@@ -126,42 +130,41 @@ watch(
         <option v-for="c in CONFIGS" :key="c.id" :value="c.id">{{ c.name }}</option>
       </select>
       <span class="spacer" />
-      <button class="btn" @click="loadSample">示例</button>
-      <button class="btn" @click="swap">⇄ 反向转换</button>
-      <button class="btn" @click="clearAll">清空</button>
+      <button class="btn" @click="loadSample">{{ tt('示例') }}</button>
+      <button class="btn" @click="swap">{{ tt('⇄ 反向转换') }}</button>
+      <button class="btn" @click="clearAll">{{ tt('清空') }}</button>
       <button class="btn primary" :disabled="!output" @click="copyOutput">
-        {{ copied ? '已复制' : '复制结果' }}
+        {{ copied ? tt('已复制') : tt('复制结果') }}
       </button>
     </div>
 
     <div class="panes">
       <section class="pane">
         <header>
-          <span class="pane-title">原文</span>
-          <span class="pane-meta">{{ input.length }} 字</span>
+          <span class="pane-title">{{ tt('原文') }}</span>
+          <span class="pane-meta">{{ input.length }} {{ tt('字') }}</span>
         </header>
         <textarea
           v-model="input"
           class="code"
           spellcheck="false"
-          placeholder="粘贴要转换的文本，或点上方「示例」"
+          :placeholder="tt('粘贴要转换的文本，或点上方「示例」')"
         />
       </section>
 
       <section class="pane">
         <header>
-          <span class="pane-title">转换结果</span>
+          <span class="pane-title">{{ tt('转换结果') }}</span>
           <span class="pane-meta">
-            {{ output.length }} 字<template v-if="output"> · {{ stats.changed }} 处不同</template>
+            {{ output.length }} {{ tt('字') }}<template v-if="output"> · {{ stats.changed }} {{ tt('处不同') }}</template>
           </span>
         </header>
-        <pre class="code output">{{ output || '（转换结果会显示在这里）' }}</pre>
+        <pre class="code output">{{ output || tt('（转换结果会显示在这里）') }}</pre>
       </section>
     </div>
 
     <p class="hint">
-      基于 OpenCC 词库，按词组转换而不是逐字替换，能正确处理「软件 → 軟體」「内存 → 記憶體」这类地域用词差异。
-      全部在本地完成，不上传任何内容。
+      {{ tt('基于 OpenCC 词库，按词组转换而不是逐字替换，能正确处理「软件 → 軟體」「内存 → 記憶體」这类地域用词差异。 全部在本地完成，不上传任何内容。') }}
     </p>
   </div>
 </template>

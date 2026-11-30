@@ -288,7 +288,7 @@ computeAll(new TextEncoder().encode(text.value))
       <span v-if="expect" class="verify-result" :class="{ ok: matchedAlgos.length }">
         {{
           matchedAlgos.length
-            ? tt('命中 {names}', {
+            ? tt(tt('命中 {names}'), {
                 names: matchedAlgos.map((id) => ALGOS.find((a) => a.id === id).name).join(' / '),
               })
             : tt('未匹配')

@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('regex-ref')
+
 import { computed, ref } from 'vue'
 import { requestTestRegex } from '../../lib/appBus'
 import { useCopy } from '../../lib/useCopy'
@@ -42,54 +46,53 @@ function catName(id) {
 <template>
   <div class="ref">
     <div class="toolbar">
-      <input v-model="keyword" class="search" placeholder="搜名称、正则或示例，如 手机 / 邮箱" spellcheck="false" />
+      <input v-model="keyword" class="search" :placeholder="tt('搜名称、正则或示例，如 手机 / 邮箱')" spellcheck="false" />
       <div class="tabs">
-        <button :class="{ on: activeCat === 'all' }" @click="activeCat = 'all'">全部 {{ total }}</button>
+        <button :class="{ on: activeCat === 'all' }" @click="activeCat = 'all'">{{ tt('全部') }} {{ total }}</button>
         <button
           v-for="cat in CATEGORIES"
           :key="cat.id"
           :class="{ on: activeCat === cat.id }"
           @click="activeCat = cat.id"
         >
-          {{ cat.name }}
+          {{ tt(cat.name) }}
         </button>
       </div>
       <span class="spacer" />
-      <span class="stat">{{ list.length }} 条</span>
+      <span class="stat">{{ list.length }} {{ tt('条') }}</span>
     </div>
 
-    <p v-if="broken.length" class="warn-bar">以下规则自检未通过：{{ broken.join('、') }}</p>
+    <p v-if="broken.length" class="warn-bar">{{ tt('以下规则自检未通过：') }}{{ broken.join('、') }}</p>
 
     <div class="list">
       <article v-for="item in list" :key="item.id" class="card">
         <div class="head">
-          <span class="name">{{ item.name }}</span>
-          <span class="tag">{{ catName(item.cat) }}</span>
+          <span class="name">{{ tt(item.name) }}</span>
+          <span class="tag">{{ tt(catName(item.cat)) }}</span>
           <span class="spacer" />
           <button class="mini" @click="copyPattern(item)">
-            {{ copied === item.id ? '已复制' : '复制正则' }}
+            {{ copied === item.id ? tt('已复制') : tt('复制正则') }}
           </button>
-          <button class="mini accent" @click="testIt(item)">去测试 →</button>
+          <button class="mini accent" @click="testIt(item)">{{ tt('去测试 →') }}</button>
         </div>
 
         <code class="pattern">{{ item.pattern }}<i v-if="item.flags">/{{ item.flags }}</i></code>
 
         <div class="meta">
-          <span class="desc">{{ item.desc }}</span>
+          <span class="desc">{{ tt(item.desc) }}</span>
         </div>
 
         <div class="samples">
-          <span class="ok">✓ {{ item.example || '(空行)' }}</span>
+          <span class="ok">✓ {{ item.example || tt('(空行)') }}</span>
           <span v-if="item.bad" class="no">✗ {{ item.bad }}</span>
         </div>
       </article>
 
-      <p v-if="!list.length" class="empty">没有匹配的规则，换个关键词试试</p>
+      <p v-if="!list.length" class="empty">{{ tt('没有匹配的规则，换个关键词试试') }}</p>
     </div>
 
     <p class="hint">
-      点「去测试 →」会把正则与示例一起带进「正则测试」工具。示例与反例由 <code>selfCheck()</code> 在单测里逐条验证，
-      改了规则跑一次 <code>npm test</code> 就能发现写错的。
+      {{ tt('点「去测试 →」会把正则与示例一起带进「正则测试」工具。示例与反例由') }} <code>selfCheck()</code> {{ tt('在单测里逐条验证， 改了规则跑一次') }} <code>npm test</code> {{ tt('就能发现写错的。') }}
     </p>
   </div>
 </template>

@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('cert')
+
 import { computed, ref, watch } from 'vue'
 import { useCopy } from '../../lib/useCopy'
 const { copied, copy } = useCopy()
@@ -43,7 +47,7 @@ function statusOf(notBefore, notAfter) {
   const now = Date.now()
   const start = new Date(notBefore).getTime()
   const end = new Date(notAfter).getTime()
-  if (now < start) return { key: 'pending', label: '尚未生效', days: 0 }
+  if (now < start) return { key: 'pending', label: tt('尚未生效'), days: 0 }
   if (now > end) {
     return { key: 'expired', label: `已过期 ${Math.ceil((now - end) / 86400000)} 天`, days: 0 }
   }
@@ -57,7 +61,7 @@ async function parse() {
   certs.value = []
   const pems = splitPems(input.value)
   if (!pems.length) {
-    if (input.value.trim()) error.value = '没有找到 PEM 证书块（-----BEGIN CERTIFICATE-----）'
+    if (input.value.trim()) error.value = tt('没有找到 PEM 证书块（-----BEGIN CERTIFICATE-----）')
     return
   }
 
@@ -214,19 +218,19 @@ function clearAll() {
     @drop.prevent="onDrop"
   >
     <div class="toolbar">
-      <button class="btn primary" @click="fileInputEl?.click()">选择证书文件</button>
-      <span class="hint-inline">.pem / .crt / .cer 均可，支持粘贴整条证书链</span>
+      <button class="btn primary" @click="fileInputEl?.click()">{{ tt('选择证书文件') }}</button>
+      <span class="hint-inline">{{ tt('.pem / .crt / .cer 均可，支持粘贴整条证书链') }}</span>
 
       <span class="spacer" />
       <span v-if="overall" class="stat">
-        {{ overall.total }} 张证书
-        <b v-if="overall.expired" class="danger">· {{ overall.expired }} 张已过期</b>
-        <b v-else-if="overall.warn" class="warn">· {{ overall.warn }} 张即将过期</b>
+        {{ overall.total }} {{ tt('张证书') }}
+        <b v-if="overall.expired" class="danger">· {{ overall.expired }} {{ tt('张已过期') }}</b>
+        <b v-else-if="overall.warn" class="warn">· {{ overall.warn }} {{ tt('张即将过期') }}</b>
       </span>
       <button class="btn" :disabled="!certs.length" @click="copy(summaryText, 'all')">
-        {{ copied === 'all' ? '已复制' : '复制报告' }}
+        {{ copied === 'all' ? tt('已复制') : tt('复制报告') }}
       </button>
-      <button class="btn" :disabled="!input" @click="clearAll">清空</button>
+      <button class="btn" :disabled="!input" @click="clearAll">{{ tt('清空') }}</button>
     </div>
 
     <p v-if="error" class="err-bar">{{ error }}</p>
@@ -234,8 +238,8 @@ function clearAll() {
     <div class="body">
       <section class="pane">
         <header>
-          <span class="pane-title">PEM 内容</span>
-          <span class="pane-meta">也可以直接拖文件进来</span>
+          <span class="pane-title">{{ tt('PEM 内容') }}</span>
+          <span class="pane-meta">{{ tt('也可以直接拖文件进来') }}</span>
         </header>
         <textarea
           v-model="input"
@@ -246,61 +250,60 @@ function clearAll() {
       </section>
 
       <section class="result">
-        <div v-if="loading" class="empty">解析中…</div>
+        <div v-if="loading" class="empty">{{ tt('解析中…') }}</div>
 
         <div v-else-if="!certs.length" class="empty">
-          <p class="big">粘贴证书或拖文件进来</p>
+          <p class="big">{{ tt('粘贴证书或拖文件进来') }}</p>
           <p class="small">
-            支持 PEM 格式（<code>-----BEGIN CERTIFICATE-----</code>）；
-            多张证书按顺序解析成证书链。全部本地解析，证书不会上传。
+            {{ tt('支持 PEM 格式（') }}<code>-----BEGIN CERTIFICATE-----</code>{{ tt('）； 多张证书按顺序解析成证书链。全部本地解析，证书不会上传。') }}
           </p>
         </div>
 
         <div v-else class="cards">
           <article v-for="cert in certs" :key="cert.index" class="card">
             <div v-if="cert.error" class="card-error">
-              <span class="badge err">#{{ cert.index }} 解析失败</span>
+              <span class="badge err">#{{ cert.index }} {{ tt('解析失败') }}</span>
               <p>{{ cert.error }}</p>
             </div>
 
             <template v-else>
               <div class="card-head">
                 <span class="badge" :class="cert.status.key">{{ cert.status.label }}</span>
-                <span v-if="cert.isCa" class="tag">CA 证书</span>
-                <span v-if="cert.selfSigned" class="tag">自签名</span>
+                <span v-if="cert.isCa" class="tag">{{ tt('CA 证书') }}</span>
+                <span v-if="cert.selfSigned" class="tag">{{ tt('自签名') }}</span>
                 <span class="spacer" />
                 <button class="mini" @click="copy(cert.pem, `pem-${cert.index}`)">
-                  {{ copied === `pem-${cert.index}` ? '已复制' : '复制 PEM' }}
+                  {{ copied === `pem-${cert.index}` ? tt('已复制') : tt('复制 PEM') }}
                 </button>
               </div>
 
               <div class="rows">
                 <div class="row">
-                  <span class="k">主题</span>
+                  <span class="k">{{ tt('主题') }}</span>
                   <span class="v">{{ cert.subject }}</span>
                 </div>
                 <div class="row">
-                  <span class="k">颁发者</span>
+                  <span class="k">{{ tt('颁发者') }}</span>
                   <span class="v">{{ cert.issuer }}</span>
                 </div>
                 <div class="row">
-                  <span class="k">有效期</span>
+                  <span class="k">{{ tt('有效期') }}</span>
                   <span class="v mono">{{ cert.notBefore }} → {{ cert.notAfter }}</span>
                 </div>
                 <div class="row">
-                  <span class="k">序列号</span>
+                  <span class="k">{{ tt('序列号') }}</span>
                   <span class="v mono">{{ cert.serial }}</span>
                 </div>
                 <div class="row">
-                  <span class="k">签名算法</span>
+                  <span class="k">{{ tt('签名算法') }}</span>
                   <span class="v mono">{{ cert.signature }}</span>
                 </div>
                 <div class="row">
-                  <span class="k">公钥</span>
+                  <span class="k">{{ tt('公钥') }}</span>
                   <span class="v mono">{{ cert.keyDesc }}</span>
                 </div>
                 <div v-if="cert.keyUsage.length" class="row">
-                  <span class="k">密钥用途</span>
+                  <span class="k">{{ tt('密钥用途') }}</span>
                   <span class="v mono">{{ cert.keyUsage.join(', ') }}</span>
                 </div>
                 <div v-if="cert.san.length" class="row">
@@ -317,8 +320,7 @@ function clearAll() {
     </div>
 
     <p class="hint">
-      常用于排查 HTTPS 问题：域名不在 SAN 里、证书过期、链不完整（缺中间证书）、自签名不受信任。
-      浏览器里也可以直接从站点导出证书再粘进来。
+      {{ tt('常用于排查 HTTPS 问题：域名不在 SAN 里、证书过期、链不完整（缺中间证书）、自签名不受信任。 浏览器里也可以直接从站点导出证书再粘进来。') }}
     </p>
 
     <input ref="fileInputEl" type="file" accept=".pem,.crt,.cer,.txt" hidden @change="onPick" />

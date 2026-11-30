@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('palette')
+
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useCopy } from '../../lib/useCopy'
 const { copied, copy } = useCopy()
@@ -115,7 +119,7 @@ async function loadFile(file) {
       img.onerror = reject
     })
   } catch {
-    error.value = '图片读取失败，请换一张试试'
+    error.value = tt('图片读取失败，请换一张试试')
     loading.value = false
     return
   }
@@ -169,32 +173,32 @@ onBeforeUnmount(reset)
     @drop.prevent="onDrop"
   >
     <div class="toolbar">
-      <button class="btn primary" @click="fileInputEl?.click()">选择图片</button>
-      <span class="file-name">{{ imageInfo ? imageInfo.name : '也可以把图片拖进来' }}</span>
+      <button class="btn primary" @click="fileInputEl?.click()">{{ tt('选择图片') }}</button>
+      <span class="file-name">{{ imageInfo ? imageInfo.name : tt('也可以把图片拖进来') }}</span>
       <span v-if="imageInfo" class="size">{{ imageInfo.width }} × {{ imageInfo.height }}</span>
 
       <span class="spacer" />
 
       <label class="opt">
-        取色数量
+        {{ tt('取色数量') }}
         <select v-model.number="count" class="select" @change="onCountChange">
-          <option v-for="n in [4, 6, 8, 12]" :key="n" :value="n">{{ n }} 种</option>
+          <option v-for="n in [4, 6, 8, 12]" :key="n" :value="n">{{ n }} {{ tt('种') }}</option>
         </select>
       </label>
       <button class="btn" :disabled="!colors.length" @click="copy(cssVariables, 'css')">
-        {{ copied === 'css' ? '已复制' : '复制 CSS 变量' }}
+        {{ copied === 'css' ? tt('已复制') : tt('复制 CSS 变量') }}
       </button>
-      <button class="btn" :disabled="!colors.length" @click="reset">清空</button>
+      <button class="btn" :disabled="!colors.length" @click="reset">{{ tt('清空') }}</button>
     </div>
 
     <div class="body">
       <section class="preview">
-        <img v-if="imageInfo" :src="imageInfo.url" class="image" alt="预览" />
+        <img v-if="imageInfo" :src="imageInfo.url" class="image" :alt="tt('预览')" />
         <div v-else class="placeholder">
-          <p class="big">拖入一张图片</p>
-          <p class="small">自动提取画面里的主要颜色，用于配色参考</p>
+          <p class="big">{{ tt('拖入一张图片') }}</p>
+          <p class="small">{{ tt('自动提取画面里的主要颜色，用于配色参考') }}</p>
         </div>
-        <p v-if="loading" class="loading">分析中…</p>
+        <p v-if="loading" class="loading">{{ tt('分析中…') }}</p>
       </section>
 
       <aside class="panel">
@@ -203,11 +207,11 @@ onBeforeUnmount(reset)
             v-if="dominant"
             class="dominant"
             :style="{ background: dominant.hex }"
-            :title="`主色 ${dominant.hex}，点击复制`"
+            :title="`${tt('主色')} ${dominant.hex}${tt('，点击复制')}`"
             @click="copy(dominant.hex, 'dom')"
           >
             <span class="dom-hex">{{ dominant.hex }}</span>
-            <span class="dom-pct">主色 · {{ dominant.percent }}%</span>
+            <span class="dom-pct">{{ tt('主色 ·') }} {{ dominant.percent }}%</span>
           </div>
 
           <div class="list">
@@ -215,7 +219,7 @@ onBeforeUnmount(reset)
               v-for="c in colors"
               :key="c.hex"
               class="row"
-              :title="`点击复制 ${c.hex}`"
+              :title="`${tt('点击复制')} ${c.hex}`"
               @click="copy(c.hex, c.hex)"
             >
               <span class="swatch" :style="{ background: c.hex }" />
@@ -226,7 +230,7 @@ onBeforeUnmount(reset)
                 </span>
               </span>
               <span class="pct">{{ c.percent }}%</span>
-              <span v-if="copied === c.hex" class="copied">已复制</span>
+              <span v-if="copied === c.hex" class="copied">{{ tt('已复制') }}</span>
             </button>
           </div>
 
@@ -234,7 +238,7 @@ onBeforeUnmount(reset)
         </template>
 
         <div v-else class="empty">
-          <p>{{ error || '还没有提取结果' }}</p>
+          <p>{{ error || tt('还没有提取结果') }}</p>
         </div>
       </aside>
     </div>

@@ -1,4 +1,8 @@
 ﻿<script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('markdown')
+
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { marked } from 'marked'
 import hljsCore from 'highlight.js/lib/core'
@@ -156,7 +160,7 @@ function convertHtml() {
   if (!content.value.trim()) return
 
   if (!hasHtml.value) {
-    message.value = '当前内容里没有 HTML 标签，不需要转换'
+    message.value = tt('当前内容里没有 HTML 标签，不需要转换')
     setTimeout(() => (message.value = ''), 2000)
     return
   }
@@ -165,7 +169,7 @@ function convertHtml() {
   const after = htmlToMarkdown(before)
 
   if (!after.trim()) {
-    message.value = '转换后内容为空，已取消'
+    message.value = tt('转换后内容为空，已取消')
     setTimeout(() => (message.value = ''), 2000)
     return
   }
@@ -180,7 +184,7 @@ function undoConvert() {
   if (!undoHtml.value) return
   content.value = undoHtml.value
   undoHtml.value = ''
-  message.value = '已撤销转换'
+  message.value = tt('已撤销转换')
   scheduleHighlight()
 }
 
@@ -206,7 +210,7 @@ function onEditorScroll() {
 
 async function init() {
   if (!supportsOpfs()) {
-    error.value = '当前浏览器不支持本站文件空间，无法保存笔记'
+    error.value = tt('当前浏览器不支持本站文件空间，无法保存笔记')
     return
   }
   loading.value = true
@@ -313,7 +317,7 @@ async function importFiles(fileList) {
   const files = Array.from(fileList || [])
   if (!files.length) return
   if (!dir.value) {
-    error.value = '笔记目录还没准备好，稍后再试'
+    error.value = tt('笔记目录还没准备好，稍后再试')
     return
   }
 
@@ -346,7 +350,7 @@ async function importFiles(fileList) {
   for (const file of accepted) {
     try {
       const text = await file.text()
-      const base = safeFileName(file.name.replace(/\.(md|markdown|txt)$/i, ''), '导入的笔记')
+      const base = safeFileName(file.name.replace(/\.(md|markdown|txt)$/i, ''), tt('导入的笔记'))
       let name = `${base}.md`
       let i = 1
       while (notes.value.some((n) => n.name === name)) name = `${base}-${i++}.md`
@@ -397,7 +401,7 @@ async function createNote() {
   await writeFile(dir.value, name, `# ${name.replace(/\.md$/, '')}\n\n`)
   await refresh()
   await select(name)
-  message.value = '已新建笔记'
+  message.value = tt('已新建笔记')
   setTimeout(() => (message.value = ''), 1500)
 }
 
@@ -427,7 +431,7 @@ async function commitRename() {
     return
   }
   if (notes.value.some((n) => n.name === nextName)) {
-    error.value = '已存在同名笔记'
+    error.value = tt('已存在同名笔记')
     titleInput.value = oldName.replace(/\.md$/, '')
     return
   }
@@ -489,7 +493,7 @@ async function copyMarkdown() {
   if (!content.value) return
   try {
     await navigator.clipboard.writeText(content.value)
-    message.value = '已复制 Markdown'
+    message.value = tt('已复制 Markdown')
     setTimeout(() => (message.value = ''), 1500)
   } catch {
     /* 忽略 */
@@ -508,14 +512,14 @@ function download(filename, text, type = 'text/plain') {
 
 function exportMarkdown() {
   if (!content.value) return
-  download(`${titleInput.value || '未命名'}.md`, content.value, 'text/markdown')
+  download(`${titleInput.value || tt('未命名')}.md`, content.value, 'text/markdown')
 }
 
 function exportHtml() {
   if (!content.value) return
   const html = `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
-<title>${escapeHtml(titleInput.value || '未命名')}</title>
+<title>${escapeHtml(titleInput.value || tt('未命名'))}</title>
 <style>
 body{max-width:760px;margin:40px auto;padding:0 20px;font:16px/1.8 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#1d1d1f}
 pre{background:#f5f5f7;padding:14px 16px;border-radius:8px;overflow:auto}
@@ -525,7 +529,7 @@ blockquote{margin:16px 0;padding:4px 16px;border-left:4px solid #d0d0d5;color:#6
 table{border-collapse:collapse}th,td{border:1px solid #ddd;padding:6px 12px}
 img{max-width:100%}a{color:#007aff}
 </style></head><body>${previewHtml.value}</body></html>`
-  download(`${titleInput.value || '未命名'}.html`, html, 'text/html')
+  download(`${titleInput.value || tt('未命名')}.html`, html, 'text/html')
 }
 
 onMounted(init)
@@ -546,41 +550,41 @@ onBeforeUnmount(() => {
     @drop="onDrop"
   >
     <div class="toolbar">
-      <button class="btn primary" :disabled="!dir" @click="createNote">＋ 新建</button>
+      <button class="btn primary" :disabled="!dir" @click="createNote">{{ tt('＋ 新建') }}</button>
       <input
         v-model="titleInput"
         class="title-input"
-        placeholder="笔记标题（回车重命名）"
+        :placeholder="tt('笔记标题（回车重命名）')"
         spellcheck="false"
         :disabled="!activeName"
         @keydown.enter="commitRename"
         @blur="commitRename"
       />
-      <button class="btn" :disabled="!activeName" @click="removeNote">删除</button>
+      <button class="btn" :disabled="!activeName" @click="removeNote">{{ tt('删除') }}</button>
 
       <span class="spacer" />
 
       <div class="seg">
-        <button :class="{ on: viewMode === 'edit' }" @click="viewMode = 'edit'">编辑</button>
-        <button :class="{ on: viewMode === 'split' }" @click="viewMode = 'split'">分栏</button>
-        <button :class="{ on: viewMode === 'preview' }" @click="viewMode = 'preview'">预览</button>
+        <button :class="{ on: viewMode === 'edit' }" @click="viewMode = 'edit'">{{ tt('编辑') }}</button>
+        <button :class="{ on: viewMode === 'split' }" @click="viewMode = 'split'">{{ tt('分栏') }}</button>
+        <button :class="{ on: viewMode === 'preview' }" @click="viewMode = 'preview'">{{ tt('预览') }}</button>
       </div>
 
       <button class="btn" :disabled="!activeName" @click="save">
-        {{ dirty ? '保存' : '已保存' }}
+        {{ dirty ? tt('保存') : tt('已保存') }}
       </button>
-      <button class="btn" :disabled="!content" @click="copyMarkdown">复制</button>
-      <button class="btn" :disabled="!content" @click="exportMarkdown">导出 .md</button>
-      <button class="btn" :disabled="!content" @click="exportHtml">导出 HTML</button>
+      <button class="btn" :disabled="!content" @click="copyMarkdown">{{ tt('复制') }}</button>
+      <button class="btn" :disabled="!content" @click="exportMarkdown">{{ tt('导出 .md') }}</button>
+      <button class="btn" :disabled="!content" @click="exportHtml">{{ tt('导出 HTML') }}</button>
     </div>
 
     <div class="body">
       <aside class="side">
-        <input v-model="keyword" class="search" placeholder="搜索笔记" />
+        <input v-model="keyword" class="search" :placeholder="tt('搜索笔记')" />
         <div class="list">
-          <p v-if="loading" class="tip">读取中…</p>
+          <p v-if="loading" class="tip">{{ tt('读取中…') }}</p>
           <p v-else-if="!visibleNotes.length" class="tip">
-            {{ keyword ? '没有匹配的笔记' : '还没有笔记，点「新建」开始' }}
+            {{ keyword ? tt('没有匹配的笔记') : tt('还没有笔记，点「新建」开始') }}
           </p>
           <button
             v-for="n in visibleNotes"
@@ -593,32 +597,32 @@ onBeforeUnmount(() => {
             <span class="note-meta">{{ formatTime(n.mtime) }}</span>
           </button>
         </div>
-        <p class="side-foot">{{ notes.length }} 篇 · 存于本站空间 notes/</p>
+        <p class="side-foot">{{ notes.length }} {{ tt('篇 · 存于本站空间 notes/') }}</p>
       </aside>
 
       <section v-if="activeName" class="main">
         <div v-if="viewMode !== 'preview'" class="md-bar">
-          <button class="mini bold" title="加粗 (Ctrl+B)" @click="insert('**$1**')">B</button>
-          <button class="mini italic" title="斜体 (Ctrl+I)" @click="insert('*$1*')">I</button>
-          <button class="mini" title="标题" @click="insert('## $1')">H</button>
-          <button class="mini" title="无序列表" @click="insert('- $1')">≡</button>
-          <button class="mini" title="有序列表" @click="insert('1. $1')">1.</button>
-          <button class="mini" title="引用" @click="insert('> $1')">❝</button>
-          <button class="mini" title="行内代码" @click="insert('`$1`')">&lt;&gt;</button>
-          <button class="mini" title="代码块" @click="insert('```\n$1\n```')">{{ '{ }' }}</button>
-          <button class="mini" title="链接" @click="insert('[$1](https://)')">🔗</button>
-          <button class="mini" title="表格" @click="insert('| 列1 | 列2 |\n| --- | --- |\n| $1 |  |')">▦</button>
-          <button class="mini" title="分割线" @click="insert('\n---\n', false)">—</button>
-          <button class="mini convert" title="把 HTML 内容清洗成 Markdown" @click="convertHtml">H→M</button>
+          <button class="mini bold" :title="tt('加粗 (Ctrl+B)')" @click="insert('**$1**')">B</button>
+          <button class="mini italic" :title="tt('斜体 (Ctrl+I)')" @click="insert('*$1*')">I</button>
+          <button class="mini" :title="tt('标题')" @click="insert('## $1')">H</button>
+          <button class="mini" :title="tt('无序列表')" @click="insert('- $1')">≡</button>
+          <button class="mini" :title="tt('有序列表')" @click="insert('1. $1')">1.</button>
+          <button class="mini" :title="tt('引用')" @click="insert('> $1')">❝</button>
+          <button class="mini" :title="tt('行内代码')" @click="insert('`$1`')">&lt;&gt;</button>
+          <button class="mini" :title="tt('代码块')" @click="insert('```\n$1\n```')">{{ '{ }' }}</button>
+          <button class="mini" :title="tt('链接')" @click="insert('[$1](https://)')">🔗</button>
+          <button class="mini" :title="tt('表格')" @click="insert('| 列1 | 列2 |\n| --- | --- |\n| $1 |  |')">▦</button>
+          <button class="mini" :title="tt('分割线')" @click="insert('\n---\n', false)">—</button>
+          <button class="mini convert" :title="tt('把 HTML 内容清洗成 Markdown')" @click="convertHtml">H→M</button>
           <span class="md-meta">
-            {{ stats.words }} 词 · {{ stats.chars }} 字符 · {{ stats.lines }} 行
-            <template v-if="tooLarge"> · 已关闭高亮</template>
+            {{ stats.words }} {{ tt('词 ·') }} {{ stats.chars }} {{ tt('字符 ·') }} {{ stats.lines }} {{ tt('行') }}
+            <template v-if="tooLarge"> {{ tt('· 已关闭高亮') }}</template>
           </span>
         </div>
 
         <p v-if="hasHtml && viewMode !== 'preview'" class="html-hint">
-          <span>检测到 HTML 标签（常见于从 Word 或网页复制）</span>
-          <button class="hint-btn" @click="convertHtml">转为 Markdown</button>
+          <span>{{ tt('检测到 HTML 标签（常见于从 Word 或网页复制）') }}</span>
+          <button class="hint-btn" @click="convertHtml">{{ tt('转为 Markdown') }}</button>
         </p>
 
         <div class="panes" :class="viewMode">
@@ -629,7 +633,7 @@ onBeforeUnmount(() => {
               v-model="content"
               class="editor"
               spellcheck="false"
-              placeholder="开始写 Markdown…"
+              :placeholder="tt('开始写 Markdown…')"
               @scroll="onEditorScroll"
               @keydown="onEditorKeydown"
             />
@@ -640,25 +644,25 @@ onBeforeUnmount(() => {
       </section>
 
       <section v-else class="empty-state">
-        <p class="big">选择左侧笔记，或新建一篇</p>
+        <p class="big">{{ tt('选择左侧笔记，或新建一篇') }}</p>
         <p class="small">
-          笔记以 .md 存于「本站空间 / notes」，可以用文件管理器查看、导出，也能用文本编辑器直接编辑
+          {{ tt('笔记以 .md 存于「本站空间 / notes」，可以用文件管理器查看、导出，也能用文本编辑器直接编辑') }}
         </p>
-        <p class="small">也可以把 .md 文件直接拖进这个窗口导入</p>
+        <p class="small">{{ tt('也可以把 .md 文件直接拖进这个窗口导入') }}</p>
       </section>
     </div>
 
     <p v-if="message" class="msg">
       {{ message }}
-      <button v-if="undoHtml" class="undo" @click="undoConvert">撤销</button>
+      <button v-if="undoHtml" class="undo" @click="undoConvert">{{ tt('撤销') }}</button>
     </p>
     <p v-if="error" class="err">{{ error }}</p>
 
     <div v-if="dragging" class="drop-mask">
       <div class="drop-card">
         <span class="drop-icon">⤓</span>
-        <p class="drop-title">松开即可导入</p>
-        <p class="drop-sub">支持 .md / .markdown / .txt，可一次拖入多个</p>
+        <p class="drop-title">{{ tt('松开即可导入') }}</p>
+        <p class="drop-sub">{{ tt('支持 .md / .markdown / .txt，可一次拖入多个') }}</p>
       </div>
     </div>
   </div>

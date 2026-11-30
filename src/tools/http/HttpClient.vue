@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('http')
+
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 import { formatSize } from '../../lib/format'
@@ -16,7 +20,7 @@ const STORAGE_KEY = 'toolbox:http'
 const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']
 
 const BODY_TYPES = [
-  { value: 'none', label: '无' },
+  { value: 'none', label: tt('无') },
   { value: 'json', label: 'JSON' },
   { value: 'text', label: 'Text' },
   { value: 'xml', label: 'XML' },
@@ -243,34 +247,34 @@ async function copyResponse() {
         :disabled="!canProxy"
         :title="
           canProxy
-            ? '开启后由开发服务器转发，可直连本地后端（无跨域限制）'
-            : '生产构建下没有开发服务器，代理不可用'
+            ? tt('开启后由开发服务器转发，可直连本地后端（无跨域限制）')
+            : tt('生产构建下没有开发服务器，代理不可用')
         "
         @click="useProxy = !useProxy"
       >
-        代理
+        {{ tt('代理') }}
       </button>
       <div class="hist">
         <button class="toggle" :class="{ on: historyOpen }" @click="historyOpen = !historyOpen">
-          历史 {{ history.length || '' }}
+          {{ tt('历史') }} {{ history.length || '' }}
         </button>
         <div v-if="historyOpen" class="hist-menu">
-          <p v-if="!history.length" class="hist-empty">还没有请求记录</p>
+          <p v-if="!history.length" class="hist-empty">{{ tt('还没有请求记录') }}</p>
           <button v-for="(h, i) in history" :key="i" class="hist-item" @click="useHistory(h)">
             <span
               class="hm"
               :class="h.status === 0 ? 'bad' : h.status >= 400 ? 'warn' : 'ok'"
             >{{ h.method }}</span>
             <span class="hu">{{ h.url }}</span>
-            <span class="hs">{{ h.status || '失败' }}</span>
+            <span class="hs">{{ h.status || tt('失败') }}</span>
           </button>
           <button v-if="history.length" class="hist-clear" @click="history = []; historyOpen = false">
-            清空历史
+            {{ tt('清空历史') }}
           </button>
         </div>
       </div>
       <button class="send" :disabled="loading || !effectiveUrl" @click="send">
-        {{ loading ? '发送中…' : '发送' }}
+        {{ loading ? tt('发送中…') : tt('发送') }}
       </button>
     </div>
 
@@ -284,31 +288,31 @@ async function copyResponse() {
             Authorization
           </button>
           <button :class="{ on: reqTab === 'headers' }" @click="reqTab = 'headers'">
-            请求头 {{ activeHeaders || '' }}
+            {{ tt('请求头') }} {{ activeHeaders || '' }}
           </button>
-          <button :class="{ on: reqTab === 'body' }" @click="reqTab = 'body'">请求体</button>
+          <button :class="{ on: reqTab === 'body' }" @click="reqTab = 'body'">{{ tt('请求体') }}</button>
         </div>
 
         <button v-if="reqTab === 'headers'" class="link head-action" @click="addHeader">
-          ＋ 添加
+          {{ tt('＋ 添加') }}
         </button>
       </div>
 
       <!-- URL 查询参数 -->
       <div v-if="reqTab === 'params'" class="kv-list">
         <div v-for="(p, i) in params" :key="i" class="kv">
-          <input v-model="p.key" placeholder="参数名" spellcheck="false" />
-          <input v-model="p.value" placeholder="值" spellcheck="false" />
-          <button class="del" title="删除" @click="params.splice(i, 1)">✕</button>
+          <input v-model="p.key" :placeholder="tt('参数名')" spellcheck="false" />
+          <input v-model="p.value" :placeholder="tt('值')" spellcheck="false" />
+          <button class="del" :title="tt('删除')" @click="params.splice(i, 1)">✕</button>
         </div>
-        <button class="link add-row" @click="params.push({ key: '', value: '' })">＋ 添加参数</button>
+        <button class="link add-row" @click="params.push({ key: '', value: '' })">{{ tt('＋ 添加参数') }}</button>
         <p v-if="paramCount" class="url-preview">{{ effectiveUrl }}</p>
       </div>
 
       <!-- Authorization -->
       <div v-if="reqTab === 'auth'" class="auth">
         <div class="auth-row">
-          <span class="label">类型</span>
+          <span class="label">{{ tt('类型') }}</span>
           <select v-model="authType" class="select">
             <option value="none">No Auth</option>
             <option value="bearer">Bearer Token</option>
@@ -319,45 +323,45 @@ async function copyResponse() {
 
         <template v-if="authType === 'bearer'">
           <input v-model="authToken" class="wide" placeholder="Token" spellcheck="false" />
-          <p class="tip">发送时自动添加 Authorization: Bearer &lt;token&gt;</p>
+          <p class="tip">{{ tt('发送时自动添加 Authorization: Bearer &lt;token&gt;') }}</p>
         </template>
 
         <template v-else-if="authType === 'basic'">
           <div class="auth-row">
-            <input v-model="authUser" placeholder="用户名" spellcheck="false" />
-            <input v-model="authPass" placeholder="密码" type="password" spellcheck="false" />
+            <input v-model="authUser" :placeholder="tt('用户名')" spellcheck="false" />
+            <input v-model="authPass" :placeholder="tt('密码')" type="password" spellcheck="false" />
           </div>
-          <p class="tip">发送时自动 base64 编码为 Authorization: Basic …</p>
+          <p class="tip">{{ tt('发送时自动 base64 编码为 Authorization: Basic …') }}</p>
         </template>
 
         <template v-else-if="authType === 'apikey'">
           <div class="auth-row">
-            <input v-model="apiKeyName" placeholder="Key 名称，如 X-API-Key" spellcheck="false" />
-            <input v-model="apiKeyValue" placeholder="值" spellcheck="false" />
+            <input v-model="apiKeyName" :placeholder="tt('Key 名称，如 X-API-Key')" spellcheck="false" />
+            <input v-model="apiKeyValue" :placeholder="tt('值')" spellcheck="false" />
             <select v-model="apiKeyIn" class="select">
-              <option value="header">加到 Header</option>
-              <option value="query">加到 Query</option>
+              <option value="header">{{ tt('加到 Header') }}</option>
+              <option value="query">{{ tt('加到 Query') }}</option>
             </select>
           </div>
         </template>
 
-        <p v-else class="tip">该请求不携带认证信息</p>
+        <p v-else class="tip">{{ tt('该请求不携带认证信息') }}</p>
       </div>
 
       <!-- Headers -->
       <div v-else-if="reqTab === 'headers'" class="kv-list">
         <div class="chips">
-          <span class="chips-label">常用</span>
+          <span class="chips-label">{{ tt('常用') }}</span>
           <button v-for="h in COMMON_HEADERS" :key="h.key" class="chip" @click="addCommonHeader(h)">
             {{ h.key }}
           </button>
         </div>
         <div v-for="(h, i) in headers" :key="i" class="kv">
-          <input v-model="h.key" placeholder="Header 名" spellcheck="false" />
-          <input v-model="h.value" placeholder="值" spellcheck="false" />
-          <button class="del" title="删除" @click="headers.splice(i, 1)">✕</button>
+          <input v-model="h.key" :placeholder="tt('Header 名')" spellcheck="false" />
+          <input v-model="h.value" :placeholder="tt('值')" spellcheck="false" />
+          <button class="del" :title="tt('删除')" @click="headers.splice(i, 1)">✕</button>
         </div>
-        <p v-if="!headers.length" class="tip">还没有请求头，点上方常用头或右上角「添加」</p>
+        <p v-if="!headers.length" class="tip">{{ tt('还没有请求头，点上方常用头或右上角「添加」') }}</p>
       </div>
 
       <!-- Body -->
@@ -366,11 +370,11 @@ async function copyResponse() {
           <select v-model="bodyType" class="select">
             <option v-for="t in BODY_TYPES" :key="t.value" :value="t.value">{{ t.label }}</option>
           </select>
-          <span v-if="isRaw" class="tip">自动带 Content-Type: {{ CONTENT_TYPES[bodyType] }}</span>
+          <span v-if="isRaw" class="tip">{{ tt('自动带 Content-Type:') }} {{ CONTENT_TYPES[bodyType] }}</span>
         </div>
 
         <p v-if="!hasBody && bodyType !== 'none'" class="tip body-warn">
-          {{ method }} 请求不会发送请求体，改用 POST / PUT 等方法才生效
+          {{ method }} {{ tt('请求不会发送请求体，改用 POST / PUT 等方法才生效') }}
         </p>
 
         <textarea
@@ -391,32 +395,32 @@ async function copyResponse() {
               :disabled="!!r.file"
             />
             <label v-if="bodyType === 'formdata'" class="file-btn">
-              {{ r.file ? r.file.name.slice(0, 10) : '文件' }}
+              {{ r.file ? r.file.name.slice(0, 10) : tt('文件') }}
               <input
                 type="file"
                 class="hidden"
                 @change="(e) => (r.file = e.target.files?.[0] || null)"
               />
             </label>
-            <button class="del" :title="r.file ? '移除文件' : '删除'" @click="r.file ? (r.file = null) : formRows.splice(i, 1)">
+            <button class="del" :title="r.file ? '移除文件' : tt('删除')" @click="r.file ? (r.file = null) : formRows.splice(i, 1)">
               ✕
             </button>
           </div>
           <button class="link add-row" @click="formRows.push({ key: '', value: '', file: null })">
-            ＋ 添加字段
+            {{ tt('＋ 添加字段') }}
           </button>
         </div>
 
-        <p v-else class="tip">该请求没有请求体</p>
+        <p v-else class="tip">{{ tt('该请求没有请求体') }}</p>
       </div>
     </div>
 
     <div class="panel grow">
       <div class="panel-head">
         <div class="tabs">
-          <button :class="{ on: resTab === 'body' }" @click="resTab = 'body'">响应体</button>
+          <button :class="{ on: resTab === 'body' }" @click="resTab = 'body'">{{ tt('响应体') }}</button>
           <button :class="{ on: resTab === 'headers' }" @click="resTab = 'headers'">
-            响应头 {{ response ? response.headers.length : '' }}
+            {{ tt('响应头') }} {{ response ? response.headers.length : '' }}
           </button>
         </div>
         <span v-if="response" class="meta">
@@ -424,35 +428,35 @@ async function copyResponse() {
           · {{ response.ms }} ms · {{ formatSize(response.size) }}
         </span>
         <button v-if="response && resTab === 'body'" class="copy" @click="copyResponse">
-          {{ copied ? '已复制' : '复制' }}
+          {{ copied ? tt('已复制') : tt('复制') }}
         </button>
       </div>
 
       <div v-if="error" class="out error">
-        <p class="err-title">请求失败</p>
+        <p class="err-title">{{ tt('请求失败') }}</p>
         <p>{{ error }}</p>
         <p class="err-hint">
           <template v-if="canProxy && useProxy">
-            已开启代理仍失败，通常是后端没启动、地址或端口写错。
+            {{ tt('已开启代理仍失败，通常是后端没启动、地址或端口写错。') }}
           </template>
           <template v-else-if="canProxy">
-            浏览器直连受同源策略限制（CORS）。调用本地后端请打开上方的「代理」开关。
+            {{ tt('浏览器直连受同源策略限制（CORS）。调用本地后端请打开上方的「代理」开关。') }}
           </template>
           <template v-else>
-            浏览器直连受同源策略限制（CORS），目标接口需返回
+            {{ tt('浏览器直连受同源策略限制（CORS），目标接口需返回') }}
             <code>Access-Control-Allow-Origin</code>。
           </template>
         </p>
       </div>
       <div v-else-if="!response" class="out placeholder">
-        {{ loading ? '请求发送中…' : '填写地址后点击「发送」' }}
+        {{ loading ? tt('请求发送中…') : tt('填写地址后点击「发送」') }}
       </div>
       <div v-else-if="resTab === 'headers'" class="out headers">
         <p v-for="h in response.headers" :key="h.key">
           <span class="hk">{{ h.key }}</span>: {{ h.value }}
         </p>
       </div>
-      <div v-else class="out">{{ response.body || '（空响应体）' }}</div>
+      <div v-else class="out">{{ response.body || tt('（空响应体）') }}</div>
     </div>
   </div>
 </template>

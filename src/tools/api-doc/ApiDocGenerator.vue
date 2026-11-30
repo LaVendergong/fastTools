@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('api-doc')
+
 import { computed, reactive, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 import { useCopy } from '../../lib/useCopy'
@@ -36,10 +40,10 @@ const SAMPLE = JSON.stringify(
 )
 
 const form = reactive({
-  name: saved.name ?? '用户列表',
+  name: saved.name ?? tt('用户列表'),
   method: saved.method ?? 'GET',
   url: saved.url ?? '/system/user/list',
-  description: saved.description ?? '分页查询用户列表，支持按用户名与状态筛选。',
+  description: saved.description ?? tt('分页查询用户列表，支持按用户名与状态筛选。'),
   params: saved.params ?? '{\n  "pageNum": 1,\n  "pageSize": 10,\n  "userName": "zhang"\n}',
   response: saved.response ?? SAMPLE,
   withSample: saved.withSample ?? true,
@@ -97,51 +101,51 @@ watch(
 <template>
   <div class="apidoc">
     <div class="toolbar">
-      <input v-model="form.name" class="name-input" placeholder="接口名称" spellcheck="false" />
+      <input v-model="form.name" class="name-input" :placeholder="tt('接口名称')" spellcheck="false" />
       <select v-model="form.method" class="select">
         <option v-for="m in METHODS" :key="m" :value="m">{{ m }}</option>
       </select>
-      <input v-model="form.url" class="url-input mono" placeholder="/api/路径" spellcheck="false" />
+      <input v-model="form.url" class="url-input mono" :placeholder="tt('/api/路径')" spellcheck="false" />
 
       <span class="spacer" />
       <label class="chk">
         <input v-model="form.withSample" type="checkbox" />
-        含示例列
+        {{ tt('含示例列') }}
       </label>
-      <span class="stat">{{ stats.fields }} 个字段 · {{ stats.lines }} 行</span>
-      <button class="btn" @click="download">下载 .md</button>
+      <span class="stat">{{ stats.fields }} {{ tt('个字段 ·') }} {{ stats.lines }} {{ tt('行') }}</span>
+      <button class="btn" @click="download">{{ tt('下载 .md') }}</button>
       <button class="btn primary" @click="copy(markdown, 'out')">
-        {{ copied ? '已复制' : '复制文档' }}
+        {{ copied ? tt('已复制') : tt('复制文档') }}
       </button>
     </div>
 
     <div class="body">
       <section class="col">
         <label class="field">
-          接口说明
+          {{ tt('接口说明') }}
           <input v-model="form.description" class="input" spellcheck="false" />
         </label>
 
         <div class="pane">
           <header>
-            <span class="pane-title">请求参数 JSON</span>
-            <span class="pane-meta">可留空</span>
+            <span class="pane-title">{{ tt('请求参数 JSON') }}</span>
+            <span class="pane-meta">{{ tt('可留空') }}</span>
           </header>
           <textarea v-model="form.params" class="code" spellcheck="false" placeholder='{"pageNum": 1}' />
         </div>
 
         <div class="pane">
           <header>
-            <span class="pane-title">响应 JSON</span>
-            <button class="mini" @click="fillSample">填入示例</button>
+            <span class="pane-title">{{ tt('响应 JSON') }}</span>
+            <button class="mini" @click="fillSample">{{ tt('填入示例') }}</button>
           </header>
-          <textarea v-model="form.response" class="code" spellcheck="false" placeholder="粘贴接口返回的 JSON" />
+          <textarea v-model="form.response" class="code" spellcheck="false" :placeholder="tt('粘贴接口返回的 JSON')" />
         </div>
       </section>
 
       <section class="pane result">
         <header>
-          <span class="pane-title">Markdown 预览</span>
+          <span class="pane-title">{{ tt('Markdown 预览') }}</span>
           <span class="pane-meta">api.md</span>
         </header>
         <pre class="code out">{{ markdown }}</pre>
@@ -149,8 +153,7 @@ watch(
     </div>
 
     <p class="hint">
-      嵌套字段用 <code>.</code> 连接，数组用 <code>[]</code> 表示（如 <code>data.list[].userName</code>）；
-      数组元素的字段取并集，任一条里出现过就会列出。字段过多时只展开前 6 层。
+      {{ tt('嵌套字段用') }} <code>.</code> {{ tt('连接，数组用') }} <code>[]</code> {{ tt('表示（如') }} <code>data.list[].userName</code>{{ tt('）； 数组元素的字段取并集，任一条里出现过就会列出。字段过多时只展开前 6 层。') }}
     </p>
   </div>
 </template>

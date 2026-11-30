@@ -1,25 +1,29 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('watermark')
+
 import { computed, onBeforeUnmount, reactive, ref, watch, nextTick } from 'vue'
 import { readJSON } from '../../lib/storage'
 
 const STORAGE_KEY = 'toolbox:watermark'
 
 const POSITIONS = [
-  { id: 'top-left', name: '左上' },
-  { id: 'top-center', name: '上中' },
-  { id: 'top-right', name: '右上' },
-  { id: 'middle-left', name: '左中' },
-  { id: 'center', name: '正中' },
-  { id: 'middle-right', name: '右中' },
-  { id: 'bottom-left', name: '左下' },
-  { id: 'bottom-center', name: '下中' },
-  { id: 'bottom-right', name: '右下' },
+  { id: 'top-left', name: tt('左上') },
+  { id: 'top-center', name: tt('上中') },
+  { id: 'top-right', name: tt('右上') },
+  { id: 'middle-left', name: tt('左中') },
+  { id: 'center', name: tt('正中') },
+  { id: 'middle-right', name: tt('右中') },
+  { id: 'bottom-left', name: tt('左下') },
+  { id: 'bottom-center', name: tt('下中') },
+  { id: 'bottom-right', name: tt('右下') },
 ]
 
 const saved = readJSON(STORAGE_KEY)
 
 const config = reactive({
-  text: saved.text ?? '© 我的水印',
+  text: saved.text ?? tt('© 我的水印'),
   fontScale: saved.fontScale ?? 0.045, // 相对图片宽度
   color: saved.color ?? '#FFFFFF',
   opacity: saved.opacity ?? 70,
@@ -210,7 +214,7 @@ async function exportCurrent() {
   exporting.value = true
   await exportOne(current.value)
   exporting.value = false
-  message.value = '已导出当前图片'
+  message.value = tt('已导出当前图片')
   setTimeout(() => (message.value = ''), 1800)
 }
 
@@ -260,52 +264,52 @@ onBeforeUnmount(() => {
     @drop.prevent="onDrop"
   >
     <div class="toolbar">
-      <button class="btn primary" @click="pickFiles">选择图片</button>
-      <span class="file-name">{{ current ? current.name : '把图片拖进来也可以' }}</span>
+      <button class="btn primary" @click="pickFiles">{{ tt('选择图片') }}</button>
+      <span class="file-name">{{ current ? current.name : tt('把图片拖进来也可以') }}</span>
       <span v-if="current" class="size">{{ current.width }} × {{ current.height }}</span>
       <span class="spacer" />
       <span v-if="message" class="msg">{{ message }}</span>
-      <button class="btn" :disabled="!hasImages || exporting" @click="exportCurrent">导出当前</button>
+      <button class="btn" :disabled="!hasImages || exporting" @click="exportCurrent">{{ tt('导出当前') }}</button>
       <button class="btn" :disabled="images.length < 2 || exporting" @click="exportAll">
-        {{ exporting ? '导出中…' : `导出全部 (${images.length})` }}
+        {{ exporting ? tt('导出中…') : `${tt('导出全部')} (${images.length})` }}
       </button>
-      <button class="btn" :disabled="!hasImages" @click="clearAll">清空</button>
+      <button class="btn" :disabled="!hasImages" @click="clearAll">{{ tt('清空') }}</button>
     </div>
 
     <div class="body">
       <section class="preview">
         <canvas v-if="hasImages" ref="canvasEl" class="canvas" />
         <div v-else class="drop-hint">
-          <p class="big">拖入图片开始</p>
-          <p class="small">支持 PNG / JPEG / WebP，全部本地处理不上传</p>
+          <p class="big">{{ tt('拖入图片开始') }}</p>
+          <p class="small">{{ tt('支持 PNG / JPEG / WebP，全部本地处理不上传') }}</p>
         </div>
       </section>
 
       <aside class="panel">
         <div class="field">
-          <label>水印文字</label>
-          <input v-model="config.text" class="input" spellcheck="false" placeholder="输入水印文字" />
+          <label>{{ tt('水印文字') }}</label>
+          <input v-model="config.text" class="input" spellcheck="false" :placeholder="tt('输入水印文字')" />
         </div>
 
         <div class="field">
-          <label>大小 {{ Math.round(config.fontScale * 1000) / 10 }}%</label>
+          <label>{{ tt('大小') }} {{ Math.round(config.fontScale * 1000) / 10 }}%</label>
           <input v-model.number="config.fontScale" class="slider" type="range" min="0.01" max="0.15" step="0.005" />
         </div>
 
         <div class="field row">
-          <label>颜色</label>
+          <label>{{ tt('颜色') }}</label>
           <input v-model="config.color" type="color" class="color" />
-          <label class="inline">不透明度 {{ config.opacity }}%</label>
+          <label class="inline">{{ tt('不透明度') }} {{ config.opacity }}%</label>
           <input v-model.number="config.opacity" class="slider flex" type="range" min="5" max="100" />
         </div>
 
         <div class="field">
-          <label>旋转 {{ config.angle }}°</label>
+          <label>{{ tt('旋转') }} {{ config.angle }}°</label>
           <input v-model.number="config.angle" class="slider" type="range" min="-90" max="90" />
         </div>
 
         <div class="field">
-          <label>位置</label>
+          <label>{{ tt('位置') }}</label>
           <div class="pos-grid">
             <button
               v-for="p in POSITIONS"
@@ -319,12 +323,12 @@ onBeforeUnmount(() => {
         </div>
 
         <div class="field row">
-          <label class="chk"><input v-model="config.tile" type="checkbox" />平铺整张图</label>
-          <label class="chk"><input v-model="config.shadow" type="checkbox" />文字阴影</label>
+          <label class="chk"><input v-model="config.tile" type="checkbox" />{{ tt('平铺整张图') }}</label>
+          <label class="chk"><input v-model="config.shadow" type="checkbox" />{{ tt('文字阴影') }}</label>
         </div>
 
         <div v-if="!config.tile" class="field">
-          <label>边距 {{ Math.round(config.margin * 100) }}%</label>
+          <label>{{ tt('边距') }} {{ Math.round(config.margin * 100) }}%</label>
           <input v-model.number="config.margin" class="slider" type="range" min="0" max="0.15" step="0.005" />
         </div>
       </aside>

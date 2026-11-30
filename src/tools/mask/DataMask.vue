@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('mask')
+
 import { computed, reactive, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 import { useCopy } from '../../lib/useCopy'
@@ -23,9 +27,9 @@ const indentJson = ref(saved.indentJson ?? false)
 const { copied, copy } = useCopy()
 
 const CHARS = [
-  { id: '*', name: '星号 *' },
-  { id: '●', name: '圆点 ●' },
-  { id: '×', name: '叉号 ×' },
+  { id: '*', name: tt('星号 *') },
+  { id: '●', name: tt('圆点 ●') },
+  { id: '×', name: tt('叉号 ×') },
 ]
 
 const result = computed(() => {
@@ -106,23 +110,23 @@ watch(
     <div class="toolbar">
       <label class="chk">
         <input v-model="indentJson" type="checkbox" />
-        按 JSON 格式化
+        {{ tt('按 JSON 格式化') }}
       </label>
       <label class="opt">
-        掩码字符
+        {{ tt('掩码字符') }}
         <select v-model="maskChar" class="select">
-          <option v-for="c in CHARS" :key="c.id" :value="c.id">{{ c.name }}</option>
+          <option v-for="c in CHARS" :key="c.id" :value="c.id">{{ tt(c.name) }}</option>
         </select>
       </label>
 
       <span class="spacer" />
       <span class="stat">
-        共打码 <b>{{ total }}</b> 处
-        <template v-if="hitSummary.length">（{{ hitSummary.join('、') }}）</template>
+        {{ tt('共打码') }} <b>{{ total }}</b> {{ tt('处') }}
+        <template v-if="hitSummary.length">（{{ tt(hitSummary.join('、')) }}）</template>
       </span>
-      <button class="btn" :disabled="!output" @click="download">下载 .txt</button>
+      <button class="btn" :disabled="!output" @click="download">{{ tt('下载 .txt') }}</button>
       <button class="btn primary" :disabled="!output" @click="copy(output, 'out')">
-        {{ copied ? '已复制' : '复制结果' }}
+        {{ copied ? tt('已复制') : tt('复制结果') }}
       </button>
     </div>
 
@@ -135,49 +139,48 @@ watch(
         :title="rule.sample"
         @click="toggleRule(rule.id)"
       >
-        {{ rule.name }}
+        {{ tt(rule.name) }}
         <b v-if="result.counts[rule.id]">{{ result.counts[rule.id] }}</b>
       </button>
 
       <span class="divider" />
 
       <div v-for="(item, i) in custom" :key="i" class="custom-row">
-        <input v-model="item.pattern" class="tiny mono" placeholder="自定义正则，如 ORD-\d{8}" spellcheck="false" />
-        <span class="k">留前</span>
+        <input v-model="item.pattern" class="tiny mono" :placeholder="tt('自定义正则，如 ORD-\\d{8}')" spellcheck="false" />
+        <span class="k">{{ tt('留前') }}</span>
         <input v-model.number="item.keepStart" class="num" type="number" min="0" />
-        <span class="k">后</span>
+        <span class="k">{{ tt('后') }}</span>
         <input v-model.number="item.keepEnd" class="num" type="number" min="0" />
         <button class="mini" @click="removeCustom(i)">✕</button>
       </div>
-      <button class="mini add" @click="addCustom">＋ 自定义规则</button>
+      <button class="mini add" @click="addCustom">{{ tt('＋ 自定义规则') }}</button>
     </div>
 
     <div class="body">
       <section class="pane">
         <header>
-          <span class="pane-title">原始内容</span>
-          <span class="pane-meta">粘贴日志 / JSON / CSV 均可</span>
-          <button class="mini" @click="clearAll">清空</button>
+          <span class="pane-title">{{ tt('原始内容') }}</span>
+          <span class="pane-meta">{{ tt('粘贴日志 / JSON / CSV 均可') }}</span>
+          <button class="mini" @click="clearAll">{{ tt('清空') }}</button>
         </header>
-        <textarea v-model="input" class="code" spellcheck="false" placeholder="把需要脱敏的文本粘进来" />
+        <textarea v-model="input" class="code" spellcheck="false" :placeholder="tt('把需要脱敏的文本粘进来')" />
       </section>
 
       <section class="pane">
         <header>
-          <span class="pane-title">脱敏结果</span>
-          <span class="pane-meta">{{ output.length }} 字符</span>
+          <span class="pane-title">{{ tt('脱敏结果') }}</span>
+          <span class="pane-meta">{{ output.length }} {{ tt('字符') }}</span>
         </header>
-        <pre class="code out">{{ output || '（结果会显示在这里）' }}</pre>
+        <pre class="code out">{{ output || tt('（结果会显示在这里）') }}</pre>
       </section>
     </div>
 
     <p v-if="result.invalid.length" class="warn-bar">
-      以下自定义正则无效，已跳过：{{ result.invalid.join('、') }}
+      {{ tt('以下自定义正则无效，已跳过：') }}{{ result.invalid.join('、') }}
     </p>
 
     <p class="hint">
-      规则按「身份证 → 银行卡 → 手机号 → 座机 → 邮箱 → IP」顺序执行，先长后短避免误判；
-      打码后含掩码字符的内容不会再被后续规则命中。全部在本地完成，内容不会上传。
+      {{ tt('规则按「身份证 → 银行卡 → 手机号 → 座机 → 邮箱 → IP」顺序执行，先长后短避免误判； 打码后含掩码字符的内容不会再被后续规则命中。全部在本地完成，内容不会上传。') }}
     </p>
   </div>
 </template>

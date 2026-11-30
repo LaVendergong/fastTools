@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('json-ts')
+
 import { computed, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 import { useCopy } from '../../lib/useCopy'
@@ -13,18 +17,18 @@ const SAMPLE = `{
     "list": [
       {
         "id": 1,
-        "name": "张三",
+        "name": tt('张三'),
         "role": "admin",
         "active": true,
         "tags": ["backend", "vue"],
-        "profile": { "city": "杭州", "age": 28 }
+        "profile": { "city": tt('杭州'), "age": 28 }
       },
       {
         "id": 2,
-        "name": "李四",
+        "name": tt('李四'),
         "role": "user",
         "active": false,
-        "profile": { "city": "上海" },
+        "profile": { "city": tt('上海') },
         "deletedAt": null
       }
     ]
@@ -558,7 +562,7 @@ const MODE_INFO = {
 
 const currentMode = computed(() => MODE_INFO[outputMode.value] || MODE_INFO.ts)
 
-const downloadLabel = computed(() => `下载 ${currentMode.value.ext}`)
+const downloadLabel = computed(() => `${tt('下载')} ${currentMode.value.ext}`)
 
 function download() {
   if (!displayText.value) return
@@ -574,7 +578,7 @@ function download() {
 function formatInput() {
   try {
     input.value = JSON.stringify(JSON.parse(input.value), null, 2)
-    message.value = '已格式化'
+    message.value = tt('已格式化')
   } catch (e) {
     error.value = e.message
   }
@@ -616,7 +620,7 @@ watch(
   <div class="j2t">
     <div class="toolbar">
       <label class="opt">
-        输出
+        {{ tt('输出') }}
         <select v-model="outputMode" class="mode-select">
           <option value="ts">TypeScript</option>
           <option value="go">Go</option>
@@ -626,11 +630,11 @@ watch(
         </select>
       </label>
       <label class="opt">
-        根类型
+        {{ tt('根类型') }}
         <input v-model="rootName" class="name-input" spellcheck="false" placeholder="Root" />
       </label>
       <label v-if="outputMode === 'java'" class="opt">
-        包名
+        {{ tt('包名') }}
         <input v-model="packageName" class="pkg-input" spellcheck="false" />
       </label>
       <template v-if="outputMode === 'ts'">
@@ -640,19 +644,19 @@ watch(
         </label>
         <label class="chk">
           <input v-model="useInterface" type="checkbox" />
-          interface（否则 type）
+          {{ tt('interface（否则 type）') }}
         </label>
       </template>
-      <label class="chk" title="数组里某个对象缺字段时，该字段标记为可选">
+      <label class="chk" :title="tt('数组里某个对象缺字段时，该字段标记为可选')">
         <input v-model="optionalOnMissing" type="checkbox" />
-        缺字段标 ?
+        {{ tt('缺字段标 ?') }}
       </label>
 
       <span class="spacer" />
-      <span class="stat">{{ stats.lines }} 行</span>
+      <span class="stat">{{ stats.lines }} {{ tt('行') }}</span>
       <button class="btn" :disabled="!displayText" @click="download">{{ downloadLabel }}</button>
       <button class="btn primary" :disabled="!displayText" @click="copy(displayText, 'out')">
-        {{ copied ? '已复制' : '复制' }}
+        {{ copied ? tt('已复制') : tt('复制') }}
       </button>
     </div>
 
@@ -660,14 +664,14 @@ watch(
       <section class="pane">
         <header>
           <span class="pane-title">JSON</span>
-          <button class="link" @click="formatInput">格式化</button>
-          <button class="link" @click="loadSample">示例</button>
+          <button class="link" @click="formatInput">{{ tt('格式化') }}</button>
+          <button class="link" @click="loadSample">{{ tt('示例') }}</button>
         </header>
         <textarea
           v-model="input"
           class="code"
           spellcheck="false"
-          placeholder="粘贴接口返回的 JSON，右侧自动生成类型定义"
+          :placeholder="tt('粘贴接口返回的 JSON，右侧自动生成类型定义')"
         />
         <p v-if="error" class="err-bar">{{ error }}</p>
         <p v-if="message" class="msg">{{ message }}</p>
@@ -678,14 +682,12 @@ watch(
           <span class="pane-title">{{ currentMode.label }}</span>
           <span class="pane-meta">{{ currentMode.file }}</span>
         </header>
-        <pre class="code out">{{ displayText || '（结果会显示在这里）' }}</pre>
+        <pre class="code out">{{ displayText || tt('（结果会显示在这里）') }}</pre>
       </section>
     </div>
 
     <p class="hint">
-      数组会合并所有元素的字段：某字段只在部分元素里出现时标记为 <code>?</code>；
-      不同类型的同名字段合并成联合类型（<code>string | number</code>）；
-      结构相同的对象复用同一个 interface。全部本地解析，不上传。
+      {{ tt('数组会合并所有元素的字段：某字段只在部分元素里出现时标记为') }} <code>?</code>{{ tt('； 不同类型的同名字段合并成联合类型（') }}<code>string | number</code>{{ tt('）； 结构相同的对象复用同一个 interface。全部本地解析，不上传。') }}
     </p>
   </div>
 </template>

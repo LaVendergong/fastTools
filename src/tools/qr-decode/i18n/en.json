@@ -1,0 +1,22 @@
+{
+  "复制内容": "Copy content",
+  "已复制": "Duplicated",
+  "清空": "Clear",
+  "选择图片": "Select Image",
+  "无法打开摄像头：${e.message}": "Unable to open camera: ${e.message}",
+  "最近识别": "Recently recognized",
+  "也可以直接拖图片进来，或 Ctrl+V 粘贴截图": "You can also drag the image directly into the window, or press Ctrl+V to paste a screenshot.",
+  "二维码": "QR Code",
+  "停止摄像头": "Stop camera",
+  "图片读取失败": "Failed to read image",
+  "字符": "Characters",
+  "打开链接": "Open link",
+  "把二维码对准取景框，识别后自动停止": "Align the QR code with the viewfinder. It will stop automatically after recognition.",
+  "拖入二维码图片": "Drag in QR code image",
+  "支持 PNG / JPEG / WebP，也可以粘贴截图或用摄像头实时扫描": "Supports PNG / JPEG / WebP. You can also paste screenshots or scan in real time using the camera.",
+  "没有识别到二维码，试试更清晰、更完整的图片": "No QR code was detected. Try a clearer, more complete image.",
+  "用摄像头扫": "Scan with camera",
+  "识别结果": "Recognition result",
+  "还没有识别结果": "No recognition results yet",
+  "这是一个网址，可以点上方「打开链接」": "This is a URL. You can click \"Open Link\" above."
+}

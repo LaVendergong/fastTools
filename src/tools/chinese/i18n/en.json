@@ -1,0 +1,19 @@
+{
+  "⇄ 反向转换": "⇄ Reverse Conversion",
+  "原文": "Original Text",
+  "台湾正体 → 通用繁体": "Traditional Chinese (Taiwan) → Universal Traditional Chinese",
+  "复制结果": "Copy Result",
+  "已复制": "Duplicated",
+  "清空": "Clear",
+  "示例": "EXAMPLE",
+  "简体 → 繁体（台湾正体）": "Simplified Chinese → Traditional Chinese (Taiwan)",
+  "简体 → 繁体（通用）": "Simplified → Traditional (General)",
+  "简体 → 繁体（香港繁体）": "Simplified Chinese → Traditional Chinese (Hong Kong Traditional Chinese)",
+  "粘贴要转换的文本，或点上方「示例」": "Paste the text to be converted, or click \"Example\" above",
+  "繁体 → 简体": "Traditional → Simplified",
+  "转换结果": "Result(s)",
+  "基于 OpenCC 词库，按词组转换而不是逐字替换，能正确处理「软件 → 軟體」「内存 → 記憶體」这类地域用词差异。 全部在本地完成，不上传任何内容。": "Based on the OpenCC lexicon, it converts by phrases rather than word-for-word replacements, allowing it to correctly handle regional differences in terminology such as \"software → 軟體\" and \"memory → 記憶體.\" Everything is done locally, and nothing is uploaded.",
+  "处不同": "Different locations",
+  "（转换结果会显示在这里）": "(Conversion results will be displayed here)",
+  "字": "Characters"
+}

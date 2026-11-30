@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('nginx')
+
 import { computed, reactive, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 import { useCopy } from '../../lib/useCopy'
@@ -9,10 +13,10 @@ const STORAGE_KEY = 'toolbox:nginx'
 const saved = readJSON(STORAGE_KEY)
 
 const MODES = [
-  { id: 'proxy', name: '反向代理', desc: '把请求转发到后端服务' },
-  { id: 'spa', name: '前端 SPA', desc: 'Vue / React 打包产物，history 路由回退' },
-  { id: 'static', name: '静态站点', desc: '纯静态资源 + 缓存' },
-  { id: 'balance', name: '负载均衡', desc: '多个后端实例轮询' },
+  { id: 'proxy', name: tt('反向代理'), desc: tt('把请求转发到后端服务') },
+  { id: 'spa', name: tt('前端 SPA'), desc: tt('Vue / React 打包产物，history 路由回退') },
+  { id: 'static', name: tt('静态站点'), desc: tt('纯静态资源 + 缓存') },
+  { id: 'balance', name: tt('负载均衡'), desc: tt('多个后端实例轮询') },
 ]
 
 const cfg = reactive({
@@ -117,7 +121,7 @@ function serverBody(name) {
   if (cfg.gzip) {
     blocks.push(
       [
-        '# 压缩',
+        tt('# 压缩'),
         'gzip on;',
         'gzip_min_length 1k;',
         'gzip_comp_level 5;',
@@ -169,7 +173,7 @@ function serverBody(name) {
 
     blocks.push(
       [
-        '# 静态资源缓存',
+        tt('# 静态资源缓存'),
         'location ~* \\.(js|css|png|jpg|jpeg|gif|webp|svg|ico|woff2?)$ {',
         `    root ${cfg.root};`,
         '    expires 7d;',
@@ -180,7 +184,7 @@ function serverBody(name) {
 
     blocks.push(
       [
-        '# 不缓存入口文件',
+        tt('# 不缓存入口文件'),
         'location = /index.html {',
         `    root ${cfg.root};`,
         '    add_header Cache-Control "no-cache, no-store, must-revalidate";',
@@ -240,75 +244,75 @@ watch(
       </div>
       <span class="mode-desc">{{ MODES.find((m) => m.id === cfg.mode)?.desc }}</span>
       <span class="spacer" />
-      <span class="stat">{{ lineCount }} 行</span>
-      <button class="btn" @click="download">下载 .conf</button>
-      <button class="btn primary" @click="copy(config, 'cfg')">{{ copied ? '已复制' : '复制配置' }}</button>
+      <span class="stat">{{ lineCount }} {{ tt('行') }}</span>
+      <button class="btn" @click="download">{{ tt('下载 .conf') }}</button>
+      <button class="btn primary" @click="copy(config, 'cfg')">{{ copied ? tt('已复制') : tt('复制配置') }}</button>
     </div>
 
     <div class="body">
       <aside class="form">
         <label class="field">
-          <span>域名（可多个，空格分隔）</span>
+          <span>{{ tt('域名（可多个，空格分隔）') }}</span>
           <input v-model="cfg.domain" class="input mono" spellcheck="false" />
         </label>
 
         <label class="field">
-          <span>监听端口</span>
+          <span>{{ tt('监听端口') }}</span>
           <input v-model.number="cfg.port" class="input mono" type="number" />
         </label>
 
         <template v-if="cfg.mode === 'proxy' || cfg.mode === 'balance'">
           <label class="field">
-            <span>后端地址（每行一个）</span>
+            <span>{{ tt('后端地址（每行一个）') }}</span>
             <textarea v-model="cfg.upstream" class="textarea mono" spellcheck="false" />
           </label>
           <label class="field">
-            <span>代理路径</span>
+            <span>{{ tt('代理路径') }}</span>
             <input v-model="cfg.location" class="input mono" spellcheck="false" />
           </label>
         </template>
 
         <template v-else>
           <label class="field">
-            <span>站点根目录</span>
+            <span>{{ tt('站点根目录') }}</span>
             <input v-model="cfg.root" class="input mono" spellcheck="false" />
           </label>
           <label class="field">
-            <span>匹配路径</span>
+            <span>{{ tt('匹配路径') }}</span>
             <input v-model="cfg.location" class="input mono" spellcheck="false" />
           </label>
         </template>
 
         <label class="field">
-          <span>上传大小上限</span>
+          <span>{{ tt('上传大小上限') }}</span>
           <input v-model="cfg.bodySize" class="input mono" spellcheck="false" />
         </label>
 
         <template v-if="cfg.mode === 'proxy' || cfg.mode === 'balance'">
           <label class="field">
-            <span>代理超时（秒）</span>
+            <span>{{ tt('代理超时（秒）') }}</span>
             <input v-model.number="cfg.timeout" class="input mono" type="number" />
           </label>
         </template>
 
         <div class="checks">
-          <label class="chk"><input v-model="cfg.gzip" type="checkbox" /> 开启 gzip</label>
+          <label class="chk"><input v-model="cfg.gzip" type="checkbox" /> {{ tt('开启 gzip') }}</label>
           <label v-if="cfg.mode === 'proxy' || cfg.mode === 'balance'" class="chk">
-            <input v-model="cfg.websocket" type="checkbox" /> 支持 WebSocket
+            <input v-model="cfg.websocket" type="checkbox" /> {{ tt('支持 WebSocket') }}
           </label>
-          <label class="chk"><input v-model="cfg.https" type="checkbox" /> 启用 HTTPS</label>
+          <label class="chk"><input v-model="cfg.https" type="checkbox" /> {{ tt('启用 HTTPS') }}</label>
           <label v-if="cfg.https" class="chk">
-            <input v-model="cfg.redirect" type="checkbox" /> HTTP 跳转 HTTPS
+            <input v-model="cfg.redirect" type="checkbox" /> {{ tt('HTTP 跳转 HTTPS') }}
           </label>
         </div>
 
         <template v-if="cfg.https">
           <label class="field">
-            <span>证书路径</span>
+            <span>{{ tt('证书路径') }}</span>
             <input v-model="cfg.certPath" class="input mono" spellcheck="false" />
           </label>
           <label class="field">
-            <span>私钥路径</span>
+            <span>{{ tt('私钥路径') }}</span>
             <input v-model="cfg.keyPath" class="input mono" spellcheck="false" />
           </label>
         </template>
@@ -317,16 +321,15 @@ watch(
       <section class="pane">
         <header>
           <span class="pane-title">nginx.conf</span>
-          <span class="pane-meta">保存到 /etc/nginx/conf.d/ 下</span>
+          <span class="pane-meta">{{ tt('保存到 /etc/nginx/conf.d/ 下') }}</span>
         </header>
         <pre class="out">{{ config }}</pre>
       </section>
     </div>
 
     <p class="hint">
-      生成的配置可放到 <code>/etc/nginx/conf.d/site.conf</code>，改完执行
-      <code>nginx -t</code> 校验再 <code>nginx -s reload</code>。
-      证书可用 certbot 申请后把路径填到这里。
+      {{ tt('生成的配置可放到') }} <code>/etc/nginx/conf.d/site.conf</code>{{ tt('，改完执行') }}
+      <code>nginx -t</code> {{ tt('校验再') }} <code>nginx -s reload</code>{{ tt('。 证书可用 certbot 申请后把路径填到这里。') }}
     </p>
   </div>
 </template>

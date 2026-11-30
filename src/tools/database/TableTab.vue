@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('database')
+
 import { computed, onMounted, ref, watch } from 'vue'
 
 const props = defineProps({
@@ -265,7 +269,7 @@ async function saveNewRow() {
     await props.api('query', {
       sql: `INSERT INTO ${fullName.value} (${cols}) VALUES (${vals})`,
     })
-    opMessage.value = '已新增 1 行'
+    opMessage.value = tt('已新增 1 行')
     adding.value = false
     newRow.value = {}
     refresh()
@@ -288,7 +292,7 @@ async function removeRow(row) {
     await props.api('query', {
       sql: `DELETE FROM ${fullName.value} WHERE ${whereClause(row)}`,
     })
-    opMessage.value = '已删除 1 行'
+    opMessage.value = tt('已删除 1 行')
     refresh()
   } catch (e) {
     error.value = e.message
@@ -350,15 +354,15 @@ watch(
 <template>
   <div class="table-tab">
     <div class="tabs-bar">
-      <button :class="{ on: tab === 'data' }" @click="tab = 'data'">数据</button>
-      <button :class="{ on: tab === 'structure' }" @click="tab = 'structure'">结构</button>
+      <button :class="{ on: tab === 'data' }" @click="tab = 'data'">{{ tt('数据') }}</button>
+      <button :class="{ on: tab === 'structure' }" @click="tab = 'structure'">{{ tt('结构') }}</button>
       <span class="name">{{ table.schema ? `${table.schema}.` : '' }}{{ table.name }}</span>
       <span v-if="tab === 'data'" class="mini">
-        {{ total }} 行 · 第 {{ totalPages ? page + 1 : 0 }}/{{ totalPages }} 页
+        {{ total }} {{ tt('行 · 第') }} {{ totalPages ? page + 1 : 0 }}/{{ totalPages }} {{ tt('页') }}
       </span>
       <span v-if="opMessage" class="op">{{ opMessage }}</span>
       <div class="actions">
-        <button class="link" @click="refresh">刷新</button>
+        <button class="link" @click="refresh">{{ tt('刷新') }}</button>
         <template v-if="tab === 'data'">
           <button class="link" @click="exportCsv">CSV</button>
           <button class="link" @click="exportJson">JSON</button>
@@ -375,15 +379,15 @@ watch(
           spellcheck="false"
           @keyup.enter="applyFilter"
         />
-        <button class="tbtn" @click="applyFilter">应用</button>
+        <button class="tbtn" @click="applyFilter">{{ tt('应用') }}</button>
         <select v-model.number="pageSize" class="select">
-          <option v-for="n in [20, 50, 100, 200]" :key="n" :value="n">{{ n }} 行/页</option>
+          <option v-for="n in [20, 50, 100, 200]" :key="n" :value="n">{{ n }} {{ tt('行/页') }}</option>
         </select>
-        <button class="tbtn" :disabled="saving" @click="startAdd">＋ 新增行</button>
+        <button class="tbtn" :disabled="saving" @click="startAdd">{{ tt('＋ 新增行') }}</button>
         <div class="pager">
-          <button class="tbtn" :disabled="page === 0" @click="goPage(page - 1)">上一页</button>
+          <button class="tbtn" :disabled="page === 0" @click="goPage(page - 1)">{{ tt('上一页') }}</button>
           <button class="tbtn" :disabled="page >= totalPages - 1" @click="goPage(page + 1)">
-            下一页
+            {{ tt('下一页') }}
           </button>
         </div>
       </div>
@@ -428,7 +432,7 @@ watch(
                 <span v-else class="cell">{{ cell(row[c]) }}</span>
               </td>
               <td class="op-col">
-                <button class="row-del" title="删除该行" @click="removeRow(row)">✕</button>
+                <button class="row-del" :title="tt('删除该行')" @click="removeRow(row)">✕</button>
               </td>
             </tr>
           </tbody>
@@ -436,51 +440,51 @@ watch(
 
         <div v-else class="empty">
           <p v-if="error" class="err-text">{{ error }}</p>
-          <p v-else>{{ loading ? '加载中…' : '没有数据' }}</p>
+          <p v-else>{{ loading ? tt('加载中…') : tt('没有数据') }}</p>
         </div>
       </div>
 
       <div v-if="adding" class="add-row">
         <div class="add-head">
-          <span>新增行</span>
-          <span class="add-tip">留空的列使用默认值</span>
+          <span>{{ tt('新增行') }}</span>
+          <span class="add-tip">{{ tt('留空的列使用默认值') }}</span>
         </div>
         <div class="add-fields">
           <label v-for="c in columns" :key="c" class="add-field">
             <span>{{ c }}</span>
-            <input v-model="newRow[c]" spellcheck="false" placeholder="（空）" />
+            <input v-model="newRow[c]" spellcheck="false" :placeholder="tt('（空）')" />
           </label>
         </div>
         <div class="add-actions">
-          <button class="tbtn" @click="adding = false">取消</button>
-          <button class="tbtn primary" :disabled="saving" @click="saveNewRow">插入</button>
+          <button class="tbtn" @click="adding = false">{{ tt('取消') }}</button>
+          <button class="tbtn primary" :disabled="saving" @click="saveNewRow">{{ tt('插入') }}</button>
         </div>
       </div>
 
       <p v-if="error && columns.length" class="error-bar">{{ error }}</p>
       <p v-else-if="editable" class="hint-bar">
-        双击单元格可编辑（回车保存 / Esc 取消）{{ primaryKeys.length ? '' : ' · 该表无主键，修改按全列匹配' }}
+        {{ tt('双击单元格可编辑（回车保存 / Esc 取消）') }}{{ primaryKeys.length ? '' : ' · 该表无主键，修改按全列匹配' }}
       </p>
     </template>
 
     <div v-else class="structure">
       <p v-if="opMessage" class="structure-hint">
-        {{ opMessage }} · 新增列 / 索引请在左侧对象树右键表名
+        {{ opMessage }} {{ tt('· 新增列 / 索引请在左侧对象树右键表名') }}
       </p>
 
-      <p v-if="detailLoading" class="tip">读取结构…</p>
+      <p v-if="detailLoading" class="tip">{{ tt('读取结构…') }}</p>
       <template v-else>
         <section>
-          <h4>列</h4>
+          <h4>{{ tt('列') }}</h4>
           <table class="meta-grid">
             <thead>
               <tr>
-                <th>名称</th>
-                <th>类型</th>
-                <th>可空</th>
-                <th>主键</th>
-                <th>默认值</th>
-                <th class="act">操作</th>
+                <th>{{ tt('名称') }}</th>
+                <th>{{ tt('类型') }}</th>
+                <th>{{ tt('可空') }}</th>
+                <th>{{ tt('主键') }}</th>
+                <th>{{ tt('默认值') }}</th>
+                <th class="act">{{ tt('操作') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -491,7 +495,7 @@ watch(
                 <td>{{ c.primary ? 'PK' : '' }}</td>
                 <td>{{ c.defaultValue ?? '' }}</td>
                 <td class="act">
-                  <button class="mini-link danger" @click="dropColumn(c)">删除</button>
+                  <button class="mini-link danger" @click="dropColumn(c)">{{ tt('删除') }}</button>
                 </td>
               </tr>
             </tbody>
@@ -499,15 +503,15 @@ watch(
         </section>
 
         <section>
-          <h4>索引</h4>
-          <p v-if="!detail.indexes.length" class="tip">没有索引</p>
+          <h4>{{ tt('索引') }}</h4>
+          <p v-if="!detail.indexes.length" class="tip">{{ tt('没有索引') }}</p>
           <table v-else class="meta-grid">
             <thead>
               <tr>
-                <th>名称</th>
-                <th>唯一</th>
-                <th>列</th>
-                <th class="act">操作</th>
+                <th>{{ tt('名称') }}</th>
+                <th>{{ tt('唯一') }}</th>
+                <th>{{ tt('列') }}</th>
+                <th class="act">{{ tt('操作') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -516,7 +520,7 @@ watch(
                 <td>{{ i.unique ? 'UNIQUE' : '' }}</td>
                 <td>{{ Array.isArray(i.columns) ? i.columns.join(', ') : i.columns }}</td>
                 <td class="act">
-                  <button class="mini-link danger" @click="dropIndex(i)">删除</button>
+                  <button class="mini-link danger" @click="dropIndex(i)">{{ tt('删除') }}</button>
                 </td>
               </tr>
             </tbody>
@@ -525,7 +529,7 @@ watch(
 
         <section>
           <h4>DDL</h4>
-          <pre class="ddl">{{ detail.ddl || '（无）' }}</pre>
+          <pre class="ddl">{{ detail.ddl || tt('（无）') }}</pre>
         </section>
       </template>
     </div>

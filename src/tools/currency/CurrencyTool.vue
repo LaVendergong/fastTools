@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('currency')
+
 import { computed, onMounted, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 
@@ -99,7 +103,7 @@ const rows = computed(() =>
 )
 
 const updatedLabel = computed(() => {
-  if (!updatedAt.value) return '未更新（使用内置示例汇率）'
+  if (!updatedAt.value) return tt('未更新（使用内置示例汇率）')
   const d = new Date(updatedAt.value)
   const pad = (n) => String(n).padStart(2, '0')
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
@@ -133,7 +137,7 @@ async function fetchJson(url, timeoutMs = 8000) {
 async function refreshRates() {
   if (loading.value) return
   loading.value = true
-  message.value = '正在获取最新汇率…'
+  message.value = tt('正在获取最新汇率…')
   failed.value = false
 
   try {
@@ -149,14 +153,14 @@ async function refreshRates() {
     rates.value = next
     updatedAt.value = Date.now()
     source.value = 'live'
-    message.value = '汇率已更新'
+    message.value = tt('汇率已更新')
   } catch (e) {
     failed.value = true
     const reason =
       e.name === 'AbortError'
         ? '请求超时（8 秒），可能无法访问境外汇率接口'
         : e.message
-    message.value = `获取失败：${reason}。当前仍在使用${source.value === 'live' ? '上次获取' : '内置示例'}汇率`
+    message.value = `获取失败：${reason}。当前仍在使用${source.value === 'live' ? '上次获取' : tt('内置示例')}汇率`
   } finally {
     loading.value = false
   }
@@ -203,12 +207,12 @@ onMounted(() => {
   <div class="currency">
     <div class="head">
       <div class="title-row">
-        <span class="title">货币汇率</span>
+        <span class="title">{{ tt('货币汇率') }}</span>
         <span class="badge" :class="{ live: source === 'live' }">
-          {{ source === 'live' ? '在线汇率' : '内置示例汇率' }}
+          {{ source === 'live' ? tt('在线汇率') : tt('内置示例汇率') }}
         </span>
       </div>
-      <span class="updated">最后更新：{{ updatedLabel }}</span>
+      <span class="updated">{{ tt('最后更新：') }}{{ updatedLabel }}</span>
     </div>
 
     <div class="toolbar">
@@ -219,7 +223,7 @@ onMounted(() => {
         </option>
       </select>
       <button class="refresh" :disabled="loading" @click="refreshRates">
-        {{ loading ? '更新中…' : '更新汇率' }}
+        {{ loading ? tt('更新中…') : tt('更新汇率') }}
       </button>
     </div>
 
@@ -229,8 +233,8 @@ onMounted(() => {
       <table class="grid">
         <thead>
           <tr>
-            <th>货币</th>
-            <th class="num">金额</th>
+            <th>{{ tt('货币') }}</th>
+            <th class="num">{{ tt('金额') }}</th>
             <th class="rate">1 {{ base }} =</th>
           </tr>
         </thead>
@@ -248,7 +252,7 @@ onMounted(() => {
             </td>
             <td class="num" @click.stop="copyValue(row)">
               <span class="value">{{ row.text }}</span>
-              <span v-if="copied === row.code" class="copied">已复制</span>
+              <span v-if="copied === row.code" class="copied">{{ tt('已复制') }}</span>
             </td>
             <td class="rate">{{ formatNumber(row.unitRate) }}</td>
           </tr>
@@ -257,7 +261,7 @@ onMounted(() => {
     </div>
 
     <p class="tip">
-      点击任意货币行可切换为基准货币；点击金额可复制。内置汇率为固定示例值，点「更新汇率」从 open.er-api.com 获取实时数据。
+      {{ tt('点击任意货币行可切换为基准货币；点击金额可复制。内置汇率为固定示例值，点「更新汇率」从 open.er-api.com 获取实时数据。') }}
     </p>
   </div>
 </template>

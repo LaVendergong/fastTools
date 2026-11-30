@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('csv-sql')
+
 import { computed, reactive, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 import { useCopy } from '../../lib/useCopy'
@@ -196,69 +200,68 @@ watch(
   <div class="c2s">
     <div class="toolbar">
       <label class="opt">
-        表名
+        {{ tt('表名') }}
         <input v-model="cfg.table" class="tiny wide mono" spellcheck="false" />
       </label>
       <label class="opt">
-        分隔符
+        {{ tt('分隔符') }}
         <select v-model="cfg.delimiter" class="select">
-          <option value="auto">自动识别</option>
-          <option value=",">逗号</option>
-          <option value="tab">制表符</option>
-          <option value=";">分号</option>
-          <option value="|">竖线</option>
+          <option value="auto">{{ tt('自动识别') }}</option>
+          <option value=",">{{ tt('逗号') }}</option>
+          <option value="tab">{{ tt('制表符') }}</option>
+          <option value=";">{{ tt('分号') }}</option>
+          <option value="|">{{ tt('竖线') }}</option>
         </select>
       </label>
       <label class="opt">
-        每批
+        {{ tt('每批') }}
         <select v-model.number="cfg.batch" class="select">
-          <option :value="0">单条 INSERT</option>
-          <option :value="10">10 行</option>
-          <option :value="50">50 行</option>
-          <option :value="100">100 行</option>
+          <option :value="0">{{ tt('单条 INSERT') }}</option>
+          <option :value="10">{{ tt('10 行') }}</option>
+          <option :value="50">{{ tt('50 行') }}</option>
+          <option :value="100">{{ tt('100 行') }}</option>
         </select>
       </label>
-      <label class="chk"><input v-model="cfg.header" type="checkbox" /> 首行是表头</label>
-      <label class="chk"><input v-model="cfg.nullAsNull" type="checkbox" /> 空值转 NULL</label>
-      <label class="chk"><input v-model="cfg.quote" type="checkbox" /> 加反引号</label>
+      <label class="chk"><input v-model="cfg.header" type="checkbox" /> {{ tt('首行是表头') }}</label>
+      <label class="chk"><input v-model="cfg.nullAsNull" type="checkbox" /> {{ tt('空值转 NULL') }}</label>
+      <label class="chk"><input v-model="cfg.quote" type="checkbox" /> {{ tt('加反引号') }}</label>
 
       <span class="spacer" />
-      <span class="stat">{{ stats.rows }} 行 × {{ stats.cols }} 列 · {{ stats.stmts }} 条语句</span>
-      <button class="btn" @click="fileInputEl?.click()">导入 CSV</button>
-      <button class="btn" :disabled="!sql" @click="download">下载 .sql</button>
+      <span class="stat">{{ stats.rows }} {{ tt('行 ×') }} {{ stats.cols }} {{ tt('列 ·') }} {{ stats.stmts }} {{ tt('条语句') }}</span>
+      <button class="btn" @click="fileInputEl?.click()">{{ tt('导入 CSV') }}</button>
+      <button class="btn" :disabled="!sql" @click="download">{{ tt('下载 .sql') }}</button>
       <button class="btn primary" :disabled="!sql" @click="copy(sql, 'out')">
-        {{ copied ? '已复制' : '复制 SQL' }}
+        {{ copied ? tt('已复制') : tt('复制 SQL') }}
       </button>
     </div>
 
     <div class="body">
       <section class="pane">
         <header>
-          <span class="pane-title">CSV / 表格数据</span>
-          <span class="pane-meta">可直接从 Excel 复制粘贴</span>
+          <span class="pane-title">{{ tt('CSV / 表格数据') }}</span>
+          <span class="pane-meta">{{ tt('可直接从 Excel 复制粘贴') }}</span>
         </header>
         <textarea
           v-model="input"
           class="code"
           spellcheck="false"
-          placeholder="id,name,age&#10;1,张三,28"
+          :placeholder="tt('id,name,age\n1,张三,28')"
         />
       </section>
 
       <section class="pane">
         <header>
           <span class="pane-title">SQL</span>
-          <span class="pane-meta">INSERT 语句</span>
+          <span class="pane-meta">{{ tt('INSERT 语句') }}</span>
         </header>
-        <pre class="code out">{{ sql || '（粘贴数据后自动生成）' }}</pre>
+        <pre class="code out">{{ sql || tt('（粘贴数据后自动生成）') }}</pre>
       </section>
     </div>
 
     <p v-if="message" class="msg">{{ message }}</p>
 
     <p class="hint">
-      纯数字输出为不带引号的字面量，空单元格转 <code>NULL</code>（可关掉输出空字符串）；
-      单引号会自动转义为两个单引号。适合给测试库快速灌数据。
+      {{ tt('纯数字输出为不带引号的字面量，空单元格转') }} <code>NULL</code>{{ tt('（可关掉输出空字符串）； 单引号会自动转义为两个单引号。适合给测试库快速灌数据。') }}
     </p>
 
     <input ref="fileInputEl" type="file" accept=".csv,.txt,text/csv" hidden @change="onFile" />

@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('music')
+
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { BUILTIN_TRACKS } from './tracks'
 import { readJSON } from '../../lib/storage'
@@ -130,7 +134,7 @@ function cycleMode() {
 }
 
 const modeLabel = computed(
-  () => ({ order: '顺序', one: '单曲', shuffle: '随机' })[mode.value] || '顺序',
+  () => ({ order: tt('顺序'), one: tt('单曲'), shuffle: tt('随机') })[mode.value] || tt('顺序'),
 )
 
 function onTimeUpdate() {
@@ -340,12 +344,12 @@ onBeforeUnmount(() => {
     <section class="stage">
       <div class="cover-wrap" :class="{ spinning: playing }">
         <div class="vinyl" />
-        <img v-if="current?.cover" :src="current.cover" class="cover" alt="专辑封面" />
+        <img v-if="current?.cover" :src="current.cover" class="cover" :alt="tt('专辑封面')" />
         <div v-else class="cover cover-empty">♪</div>
       </div>
 
       <div class="meta">
-        <h2 class="title" :title="current?.songName">{{ current?.songName || '未选择歌曲' }}</h2>
+        <h2 class="title" :title="current?.songName">{{ current?.songName || tt('未选择歌曲') }}</h2>
         <p class="artist">{{ current?.singer || '—' }}</p>
         <p class="album">{{ current?.album || '' }}</p>
       </div>
@@ -370,18 +374,18 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="controls">
-        <button class="mode" :title="`播放模式：${modeLabel}`" @click="cycleMode">
+        <button class="mode" :title="`${tt('播放模式：')} ${modeLabel}`" @click="cycleMode">
           {{ modeLabel }}
         </button>
-        <button class="round" title="上一首" @click="prev">⏮</button>
+        <button class="round" :title="tt('上一首')" @click="prev">⏮</button>
         <button class="play" :title="playing ? '暂停' : '播放'" @click="toggle">
           {{ playing ? '❚❚' : '▶' }}
         </button>
-        <button class="round" title="下一首" @click="next()">⏭</button>
+        <button class="round" :title="tt('下一首')" @click="next()">⏭</button>
         <button
           class="like"
           :class="{ on: current && liked.has(current.id) }"
-          :title="current && liked.has(current.id) ? '取消收藏' : '收藏'"
+          :title="current && liked.has(current.id) ? '取消收藏' : tt('收藏')"
           @click="current && toggleLike(current)"
         >
           {{ current && liked.has(current.id) ? '♥' : '♡' }}
@@ -395,7 +399,7 @@ onBeforeUnmount(() => {
       </div>
 
       <p v-if="failed" class="err">{{ failed }}</p>
-      <p class="hint">拖入 mp3 文件即可加入歌单</p>
+      <p class="hint">{{ tt('拖入 mp3 文件即可加入歌单') }}</p>
     </section>
 
     <!-- 右：歌单 -->
@@ -403,20 +407,20 @@ onBeforeUnmount(() => {
       <div class="list-head">
         <div class="tabs">
           <button :class="{ on: filter === 'all' }" @click="filter = 'all'">
-            歌单 {{ tracks.length }}
+            {{ tt('歌单') }} {{ tracks.length }}
           </button>
           <button :class="{ on: filter === 'liked' }" @click="filter = 'liked'">
-            收藏 {{ likedCount }}
+            {{ tt('收藏') }} {{ likedCount }}
           </button>
         </div>
-        <button class="add-btn" title="添加本地音乐" @click="pickFiles">＋ 本地</button>
+        <button class="add-btn" :title="tt('添加本地音乐')" @click="pickFiles">{{ tt('＋ 本地') }}</button>
       </div>
 
-      <input v-model="keyword" class="search" placeholder="搜索歌名 / 歌手 / 专辑" />
+      <input v-model="keyword" class="search" :placeholder="tt('搜索歌名 / 歌手 / 专辑')" />
 
       <div class="list">
         <p v-if="!visibleTracks.length" class="empty">
-          {{ filter === 'liked' ? '还没有收藏的歌曲' : '没有匹配的歌曲' }}
+          {{ filter === 'liked' ? tt('还没有收藏的歌曲') : tt('没有匹配的歌曲') }}
         </p>
         <button
           v-for="t in visibleTracks"
@@ -441,7 +445,7 @@ onBeforeUnmount(() => {
           <span
             class="heart"
             :class="{ on: liked.has(t.id) }"
-            :title="liked.has(t.id) ? '取消收藏' : '收藏'"
+            :title="liked.has(t.id) ? '取消收藏' : tt('收藏')"
             @click.stop="toggleLike(t)"
           >
             {{ liked.has(t.id) ? '♥' : '♡' }}

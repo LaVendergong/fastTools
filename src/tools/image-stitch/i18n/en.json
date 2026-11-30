@@ -1,0 +1,19 @@
+{
+  "${file.name} 读取失败": "${file.name} failed to read",
+  "圆角": "Rounded Corners",
+  "宽度": "Width",
+  "导出 PNG": "Export PNG",
+  "已导出 ${canvas.width} × ${canvas.height} PNG": "${canvas.width} × ${canvas.height} PNG exported",
+  "拖入多张图片，拼成一张长图": "Drag in multiple images to combine them into a long image",
+  "按列表顺序拼接，可上下调序": "Stitch in the order of the list. The order can be adjusted up and down.",
+  "横向": "Horizontal",
+  "清空": "Clear",
+  "纵向": "Vertical",
+  "背景": "Background",
+  "自动": "Automatic",
+  "读取图片中…": "Reading images...",
+  "适合把聊天记录、教程步骤、设计稿片段合成一张；支持纵向/横向、间距、圆角与背景色。 图片只在本机处理。": "Suitable for combining chat logs, tutorial steps, and design draft snippets into a single image; supports portrait/landscape orientation, spacing, rounded corners, and background color. Images are processed locally only.",
+  "选择图片": "Select Image",
+  "间距": "Spacing",
+  "高度": "Height"
+}

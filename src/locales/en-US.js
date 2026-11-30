@@ -27,6 +27,7 @@ export default {
   sidebar: { all: 'All Tools', categories: 'Categories', favorites: 'Favorites' },
 
   grid: { empty: 'No matching tools' },
+  common: { loading: 'Loading…' },
 
   categories: {
     text: 'Text',

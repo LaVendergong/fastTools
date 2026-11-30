@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('favicon')
+
 import { onBeforeUnmount, ref } from 'vue'
 import JSZip from 'jszip'
 
@@ -45,7 +49,7 @@ function clearResults() {
 
 async function loadFile(file) {
   if (!file || !file.type.startsWith('image/')) {
-    error.value = '请选择图片文件'
+    error.value = tt('请选择图片文件')
     return
   }
   error.value = ''
@@ -251,35 +255,34 @@ onBeforeUnmount(() => {
     @drop.prevent="onDrop"
   >
     <div class="toolbar">
-      <button class="btn primary" @click="fileInputEl?.click()">选择图片</button>
-      <span class="hint-inline">建议正方形、512px 以上；会居中裁剪</span>
+      <button class="btn primary" @click="fileInputEl?.click()">{{ tt('选择图片') }}</button>
+      <span class="hint-inline">{{ tt('建议正方形、512px 以上；会居中裁剪') }}</span>
 
       <span class="divider" />
 
       <label class="opt">
-        背景
+        {{ tt('背景') }}
         <input v-model="bgColor" type="color" class="color" />
-        <button class="mini" @click="bgColor = ''">透明</button>
+        <button class="mini" @click="bgColor = ''">{{ tt('透明') }}</button>
       </label>
       <label class="chk">
         <input v-model="roundMask" type="checkbox" />
-        圆形裁剪
+        {{ tt('圆形裁剪') }}
       </label>
 
       <span class="spacer" />
-      <button v-if="source" class="btn" :disabled="busy" @click="reset">清空</button>
+      <button v-if="source" class="btn" :disabled="busy" @click="reset">{{ tt('清空') }}</button>
       <button v-if="source" class="btn primary" :disabled="busy" @click="downloadZip">
-        {{ busy ? '生成中…' : '下载全部（zip）' }}
+        {{ busy ? tt('生成中…') : tt('下载全部（zip）') }}
       </button>
     </div>
 
     <p v-if="error" class="err-bar">{{ error }}</p>
 
     <div v-if="!source" class="empty">
-      <p class="big">拖入一张图，生成全套图标</p>
+      <p class="big">{{ tt('拖入一张图，生成全套图标') }}</p>
       <p class="small">
-        一次产出 16 / 32 / 48 / 64 / 128 / 180 / 192 / 256 / 512 共 9 个 PNG，
-        外加一个多尺寸 <code>favicon.ico</code> 和可直接粘贴的 HTML 片段，打包成 zip 下载。
+        {{ tt('一次产出 16 / 32 / 48 / 64 / 128 / 180 / 192 / 256 / 512 共 9 个 PNG， 外加一个多尺寸') }} <code>favicon.ico</code> {{ tt('和可直接粘贴的 HTML 片段，打包成 zip 下载。') }}
       </p>
     </div>
 
@@ -292,13 +295,13 @@ onBeforeUnmount(() => {
 
         <label class="chk round">
           <input v-model="roundMask" type="checkbox" @change="render" />
-          圆形裁剪
+          {{ tt('圆形裁剪') }}
         </label>
         <label class="chk">
-          背景色
+          {{ tt('背景色') }}
           <input v-model="bgColor" type="color" class="color" @change="render" />
         </label>
-        <button class="btn wide" :disabled="busy" @click="render">重新生成</button>
+        <button class="btn wide" :disabled="busy" @click="render">{{ tt('重新生成') }}</button>
       </aside>
 
       <section class="grid-wrap">
@@ -310,16 +313,16 @@ onBeforeUnmount(() => {
             <span class="size">{{ item.size }}×{{ item.size }}</span>
           </button>
         </div>
-        <p class="tip">点任意图标可单独下载；文件名已按 <code>icon-尺寸.png</code> 命名</p>
+        <p class="tip">{{ tt('点任意图标可单独下载；文件名已按') }} <code>{{ tt('icon-尺寸.png') }}</code> {{ tt('命名') }}</p>
       </section>
     </div>
 
     <p v-if="message" class="msg">{{ message }}</p>
 
     <p class="hint">
-      ICO 内含 16 / 32 / 48 三种尺寸，浏览器按需取用；
-      <code>snippet.html</code> 是可直接粘进 <code>&lt;head&gt;</code> 的标签，
-      <code>site.webmanifest</code> 已按 PWA 规范写好，把 <code>icons/</code> 整个目录放到 public 下即可。
+      {{ tt('ICO 内含 16 / 32 / 48 三种尺寸，浏览器按需取用；') }}
+      <code>snippet.html</code> {{ tt('是可直接粘进') }} <code>&lt;head&gt;</code> {{ tt('的标签，') }}
+      <code>site.webmanifest</code> {{ tt('已按 PWA 规范写好，把') }} <code>icons/</code> {{ tt('整个目录放到 public 下即可。') }}
     </p>
 
     <input ref="fileInputEl" type="file" accept="image/*" hidden @change="onPick" />

@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('database')
+
 import { computed, onMounted, ref, watch } from 'vue'
 import ConnectionDialog from './ConnectionDialog.vue'
 import ObjectTree from './ObjectTree.vue'
@@ -41,7 +45,7 @@ const actionTable = ref(null)
 const treeRef = ref(null)
 const schemaVersion = ref(0)
 
-const tabs = ref([{ key: 'q-init', kind: 'query', title: '查询 1', sql: 'SELECT 1 AS ok;' }])
+const tabs = ref([{ key: 'q-init', kind: 'query', title: tt('查询 1'), sql: 'SELECT 1 AS ok;' }])
 const activeKey = ref('q-init')
 const keywords = ref(SQL_KEYWORDS)
 const txEnabled = ref(saved.txEnabled ?? false)
@@ -141,7 +145,7 @@ watch(txEnabled, async (on) => {
   if (!activeConn.value) return
   try {
     await txCall('close')
-    statusMessage.value = '事务模式已关闭，剩余语句已提交'
+    statusMessage.value = tt('事务模式已关闭，剩余语句已提交')
   } catch {
     /* 没有进行中的事务时忽略 */
   }
@@ -167,7 +171,7 @@ async function connect() {
   if (!activeConn.value || connecting.value) return
   connecting.value = true
   failed.value = false
-  statusMessage.value = '连接中…'
+  statusMessage.value = tt('连接中…')
   try {
     await api('test')
     const data = await api('databases')
@@ -319,7 +323,7 @@ async function onTreeAction({ type, table }) {
 function openEr() {
   const key = 'er-main'
   if (!tabs.value.some((t) => t.key === key)) {
-    tabs.value.push({ key, kind: 'er', title: 'ER 图' })
+    tabs.value.push({ key, kind: 'er', title: tt('ER 图') })
   }
   activeKey.value = key
 }
@@ -350,28 +354,28 @@ onMounted(() => {
   <div class="db-tool">
     <div class="bar">
       <select v-model="activeId" class="select conn-select">
-        <option v-if="!connections.length" value="">未保存连接</option>
+        <option v-if="!connections.length" value="">{{ tt('未保存连接') }}</option>
         <option v-for="c in connections" :key="c.id" :value="c.id">{{ c.name }}</option>
       </select>
-      <button class="tbtn" @click="openNew">＋ 连接</button>
+      <button class="tbtn" @click="openNew">{{ tt('＋ 连接') }}</button>
       <button class="tbtn" :disabled="!activeConn || connecting" @click="connect">
-        {{ connecting ? '连接中…' : '连接' }}
+        {{ connecting ? tt('连接中…') : tt('连接') }}
       </button>
 
       <select
         v-if="databases.length > 1"
         v-model="currentDb"
         class="select db-select"
-        title="切换数据库"
+        :title="tt('切换数据库')"
         @change="switchDatabase"
       >
         <option v-for="d in databases" :key="d" :value="d">{{ d }}</option>
       </select>
 
       <div class="tx" :class="{ on: txEnabled }">
-        <label class="tx-label" title="每条 SQL 计入当前组，满一组自动提交">
+        <label class="tx-label" :title="tt('每条 SQL 计入当前组，满一组自动提交')">
           <input v-model="txEnabled" type="checkbox" />
-          事务
+          {{ tt('事务') }}
         </label>
         <template v-if="txEnabled">
           <input
@@ -380,25 +384,25 @@ onMounted(() => {
             type="number"
             min="1"
             max="200"
-            title="每组语句数"
+            :title="tt('每组语句数')"
           />
-          <span class="tx-count" title="当前组已执行 / 每组条数">{{ txCount }}/{{ txGroupSize }}</span>
-          <button class="link" title="回滚本组未提交的语句" @click="rollbackTx">回滚</button>
-          <button class="link" title="立即提交本组" @click="commitTx">提交</button>
+          <span class="tx-count" :title="tt('当前组已执行 / 每组条数')">{{ txCount }}/{{ txGroupSize }}</span>
+          <button class="link" :title="tt('回滚本组未提交的语句')" @click="rollbackTx">{{ tt('回滚') }}</button>
+          <button class="link" :title="tt('立即提交本组')" @click="commitTx">{{ tt('提交') }}</button>
         </template>
       </div>
 
       <span class="status" :class="{ err: failed }">{{ statusMessage }}</span>
 
-      <button class="tbtn" @click="addQuery">＋ 查询</button>
-      <button class="tbtn" @click="openEr">ER 图</button>
+      <button class="tbtn" @click="addQuery">{{ tt('＋ 查询') }}</button>
+      <button class="tbtn" @click="openEr">{{ tt('ER 图') }}</button>
     </div>
 
     <div class="body">
       <div class="side">
         <div class="panel conns">
           <div class="panel-head">
-            <span class="panel-title">连接</span>
+            <span class="panel-title">{{ tt('连接') }}</span>
             <span class="mini">{{ connections.length }}</span>
           </div>
           <div class="conn-list">
@@ -411,19 +415,19 @@ onMounted(() => {
             >
               <span class="type">{{ c.type === 'postgres' ? 'PG' : c.type === 'sqlite' ? 'SQ' : 'MY' }}</span>
               <span class="conn-name">{{ c.name }}</span>
-              <button class="icon-btn" title="编辑" @click.stop="openEdit(c)">✎</button>
-              <button class="icon-btn" title="删除" @click.stop="removeConnection(c)">✕</button>
+              <button class="icon-btn" :title="tt('编辑')" @click.stop="openEdit(c)">✎</button>
+              <button class="icon-btn" :title="tt('删除')" @click.stop="removeConnection(c)">✕</button>
             </div>
-            <p v-if="!connections.length" class="tip">还没有连接，点上方「＋ 连接」新建</p>
+            <p v-if="!connections.length" class="tip">{{ tt('还没有连接，点上方「＋ 连接」新建') }}</p>
           </div>
         </div>
 
         <div class="panel tree-panel">
           <div class="panel-head">
-            <span class="panel-title">对象</span>
+            <span class="panel-title">{{ tt('对象') }}</span>
             <span class="mini">{{ tables.length }}</span>
             <button class="link" :disabled="!activeConn" @click="createTableVisible = true">
-              ＋ 表
+              {{ tt('＋ 表') }}
             </button>
           </div>
           <ObjectTree

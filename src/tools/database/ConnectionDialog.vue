@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('database')
+
 import { reactive, ref, watch } from 'vue'
 
 const props = defineProps({
@@ -82,7 +86,7 @@ watch(
 
 async function test() {
   testing.value = true
-  testResult.value = { ok: null, text: '连接中…' }
+  testResult.value = { ok: null, text: tt('连接中…') }
   try {
     const res = await fetch('/api/db/test', {
       method: 'POST',
@@ -91,10 +95,10 @@ async function test() {
     })
     const data = await res.json()
     testResult.value = data.ok
-      ? { ok: true, text: '连接成功' }
-      : { ok: false, text: data.error || '连接失败' }
+      ? { ok: true, text: tt('连接成功') }
+      : { ok: false, text: data.error || tt('连接失败') }
   } catch {
-    testResult.value = { ok: false, text: '网关无响应，请先在 server 目录执行 npm start' }
+    testResult.value = { ok: false, text: tt('网关无响应，请先在 server 目录执行 npm start') }
   } finally {
     testing.value = false
   }
@@ -110,18 +114,18 @@ function save() {
   <div v-if="visible" class="mask" @click.self="emit('close')">
     <div class="dialog">
       <header>
-        <span>{{ connection ? '编辑连接' : '新建连接' }}</span>
+        <span>{{ connection ? tt('编辑连接') : tt('新建连接') }}</span>
         <button class="close" @click="emit('close')">✕</button>
       </header>
 
       <div class="content">
         <div class="field">
-          <label>名称</label>
-          <input v-model="form.name" placeholder="如 本地 MySQL" spellcheck="false" />
+          <label>{{ tt('名称') }}</label>
+          <input v-model="form.name" :placeholder="tt('如 本地 MySQL')" spellcheck="false" />
         </div>
 
         <div class="field">
-          <label>类型</label>
+          <label>{{ tt('类型') }}</label>
           <select v-model="form.type">
             <option v-for="t in TYPES" :key="t.value" :value="t.value">{{ t.label }}</option>
           </select>
@@ -129,25 +133,25 @@ function save() {
 
         <template v-if="form.type !== 'sqlite'">
           <div class="field">
-            <label>主机</label>
-            <input v-model="form.host" placeholder="127.0.0.1 或数据库地址" spellcheck="false" />
+            <label>{{ tt('主机') }}</label>
+            <input v-model="form.host" :placeholder="tt('127.0.0.1 或数据库地址')" spellcheck="false" />
           </div>
           <div class="field">
-            <label>端口</label>
+            <label>{{ tt('端口') }}</label>
             <input v-model.number="form.port" type="number" />
           </div>
           <div class="field">
-            <label>用户名</label>
+            <label>{{ tt('用户名') }}</label>
             <input v-model="form.user" spellcheck="false" />
           </div>
           <div class="field">
-            <label>密码</label>
+            <label>{{ tt('密码') }}</label>
             <input v-model="form.password" type="password" />
           </div>
         </template>
 
         <div class="field">
-          <label>{{ form.type === 'sqlite' ? '文件路径' : '数据库' }}</label>
+          <label>{{ form.type === 'sqlite' ? tt('文件路径') : tt('数据库') }}</label>
           <input
             v-model="form.database"
             :placeholder="form.type === 'sqlite' ? 'D:/data/app.db' : '库名，可留空'"
@@ -158,7 +162,7 @@ function save() {
         <div v-if="form.type !== 'sqlite'" class="ssh-box">
           <label class="ssh-head">
             <input v-model="form.ssh.enabled" type="checkbox" />
-            <span>SSH 隧道</span>
+            <span>{{ tt('SSH 隧道') }}</span>
             <button type="button" class="caret" :class="{ open: sshOpen }" @click.prevent="sshOpen = !sshOpen">
               ▸
             </button>
@@ -166,31 +170,31 @@ function save() {
 
           <div v-if="sshOpen" class="ssh-body">
             <div class="field">
-              <label>跳板机</label>
-              <input v-model="form.ssh.host" placeholder="SSH 主机地址" spellcheck="false" />
+              <label>{{ tt('跳板机') }}</label>
+              <input v-model="form.ssh.host" :placeholder="tt('SSH 主机地址')" spellcheck="false" />
             </div>
             <div class="field">
-              <label>SSH 端口</label>
+              <label>{{ tt('SSH 端口') }}</label>
               <input v-model.number="form.ssh.port" type="number" placeholder="22" />
             </div>
             <div class="field">
-              <label>SSH 用户</label>
+              <label>{{ tt('SSH 用户') }}</label>
               <input v-model="form.ssh.username" spellcheck="false" />
             </div>
             <div class="field">
-              <label>SSH 密码</label>
+              <label>{{ tt('SSH 密码') }}</label>
               <input v-model="form.ssh.password" type="password" />
             </div>
             <div class="field">
-              <label>私钥</label>
+              <label>{{ tt('私钥') }}</label>
               <textarea
                 v-model="form.ssh.privateKey"
-                placeholder="粘贴私钥内容（填写后优先于密码）"
+                :placeholder="tt('粘贴私钥内容（填写后优先于密码）')"
                 spellcheck="false"
               />
             </div>
             <div v-if="form.ssh.privateKey" class="field">
-              <label>私钥口令</label>
+              <label>{{ tt('私钥口令') }}</label>
               <input v-model="form.ssh.passphrase" type="password" />
             </div>
           </div>
@@ -203,11 +207,11 @@ function save() {
 
       <footer>
         <button class="tbtn" :disabled="testing" @click="test">
-          {{ testing ? '测试中…' : '测试连接' }}
+          {{ testing ? tt('测试中…') : tt('测试连接') }}
         </button>
         <div class="right">
-          <button class="tbtn" @click="emit('close')">取消</button>
-          <button class="tbtn primary" @click="save">保存</button>
+          <button class="tbtn" @click="emit('close')">{{ tt('取消') }}</button>
+          <button class="tbtn primary" @click="save">{{ tt('保存') }}</button>
         </div>
       </footer>
     </div>

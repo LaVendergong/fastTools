@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('exif')
+
 import { computed, onBeforeUnmount, ref } from 'vue'
 
 const fileInputEl = ref(null)
@@ -165,13 +169,13 @@ function parseExif(buffer) {
   const lng = gpsDecimal(parsed.gps[0x0004], parsed.gps[0x0003])
   if (lat !== null && lng !== null) {
     list.unshift({
-      label: 'GPS 定位',
+      label: tt('GPS 定位'),
       value: `${lat.toFixed(6)}, ${lng.toFixed(6)}`,
       danger: true,
     })
   }
   if (parsed.gps[0x0005] !== undefined) {
-    list.push({ label: '海拔', value: `${Number(parsed.gps[0x0005]).toFixed(0)} m` })
+    list.push({ label: tt('海拔'), value: `${Number(parsed.gps[0x0005]).toFixed(0)} m` })
   }
 
   return { segments, tags: list }
@@ -182,7 +186,7 @@ function parseExif(buffer) {
 async function loadFile(file) {
   if (!file) return
   if (!/jpe?g$/i.test(file.name) && file.type !== 'image/jpeg') {
-    error.value = '目前只支持 JPEG（EXIF 主要存在于 JPEG 中，PNG 一般不含）'
+    error.value = tt('目前只支持 JPEG（EXIF 主要存在于 JPEG 中，PNG 一般不含）')
     return
   }
 
@@ -300,22 +304,21 @@ onBeforeUnmount(reset)
     @drop.prevent="onDrop"
   >
     <div class="toolbar">
-      <button class="btn primary" @click="fileInputEl?.click()">选择 JPEG</button>
-      <span class="hint-inline">或直接把照片拖进来</span>
+      <button class="btn primary" @click="fileInputEl?.click()">{{ tt('选择 JPEG') }}</button>
+      <span class="hint-inline">{{ tt('或直接把照片拖进来') }}</span>
       <span class="spacer" />
       <button class="btn" :disabled="!cleanUrl" @click="downloadClean">
-        {{ saved ? '已保存' : '下载无 EXIF 版本' }}
+        {{ saved ? tt('已保存') : tt('下载无 EXIF 版本') }}
       </button>
-      <button class="btn" :disabled="!info" @click="reset">清空</button>
+      <button class="btn" :disabled="!info" @click="reset">{{ tt('清空') }}</button>
     </div>
 
     <p v-if="error" class="err-bar">{{ error }}</p>
 
     <div v-if="!info" class="empty">
-      <p class="big">拖入一张照片查看 EXIF</p>
+      <p class="big">{{ tt('拖入一张照片查看 EXIF') }}</p>
       <p class="small">
-        照片里常藏着拍摄设备、时间、甚至 GPS 坐标。这里可以查看这些信息，并一键导出移除 EXIF 的版本，
-        发图前先脱敏。全部在本地处理，图片不会上传。
+        {{ tt('照片里常藏着拍摄设备、时间、甚至 GPS 坐标。这里可以查看这些信息，并一键导出移除 EXIF 的版本， 发图前先脱敏。全部在本地处理，图片不会上传。') }}
       </p>
     </div>
 
@@ -327,8 +330,8 @@ onBeforeUnmount(reset)
           <p class="file-meta">
             {{ info.width }} × {{ info.height }} · {{ formatBytes(info.size) }}
             <template v-if="cleanSize">
-              → 清除后 {{ formatBytes(cleanSize) }}
-              <span class="saved">（少 {{ formatBytes(savedBytes) }}）</span>
+              {{ tt('→ 清除后') }} {{ formatBytes(cleanSize) }}
+              <span class="saved">{{ tt('（少') }} {{ formatBytes(savedBytes) }}）</span>
             </template>
           </p>
         </div>
@@ -336,8 +339,8 @@ onBeforeUnmount(reset)
 
       <aside class="panel">
         <div class="panel-head">
-          <span class="panel-title">EXIF 信息</span>
-          <span class="count">{{ tags.length ? `${tags.length} 项` : '无' }}</span>
+          <span class="panel-title">{{ tt('EXIF 信息') }}</span>
+          <span class="count">{{ tags.length ? `${tags.length} 项` : tt('无') }}</span>
         </div>
 
         <div v-if="tags.length" class="tags">
@@ -347,17 +350,17 @@ onBeforeUnmount(reset)
           </div>
         </div>
         <div v-else class="no-tags">
-          <p>这张图片不含 EXIF 信息（或被社交软件清理过了）</p>
+          <p>{{ tt('这张图片不含 EXIF 信息（或被社交软件清理过了）') }}</p>
         </div>
 
         <p v-if="tags.some((t) => t.danger)" class="warn">
-          检测到 GPS 定位信息，公开分享前建议移除
+          {{ tt('检测到 GPS 定位信息，公开分享前建议移除') }}
         </p>
       </aside>
     </div>
 
     <p class="hint">
-      「下载无 EXIF 版本」会移除所有 APP1 段（含 Exif 与 XMP），图像像素数据原样保留，画质不受影响。
+      {{ tt('「下载无 EXIF 版本」会移除所有 APP1 段（含 Exif 与 XMP），图像像素数据原样保留，画质不受影响。') }}
     </p>
 
     <input ref="fileInputEl" type="file" accept="image/jpeg" hidden @change="onPick" />

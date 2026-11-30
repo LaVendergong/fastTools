@@ -444,7 +444,7 @@ async function copySize() {
               <p class="result-line">
                 <code>{{ formatSize(result.size) }}</code>
                 <span v-if="result.saved > 0" class="saved">{{
-        tt('比原图小 {n}%', { n: result.saved })
+        tt(tt('比原图小 {n}%'), { n: result.saved })
       }}</span>
               </p>
               <p class="result-sub">

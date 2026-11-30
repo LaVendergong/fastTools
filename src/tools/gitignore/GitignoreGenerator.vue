@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('gitignore')
+
 import { computed, ref, watch } from 'vue'
 import { GROUPS, PRESETS } from './templates'
 import { formatSize, getOpfsRoot, supportsOpfs, writeFile } from '../files/fs'
@@ -121,7 +125,7 @@ function isGroupAll(group) {
 function clearAll() {
   selected.value = new Set()
   custom.value = ''
-  message.value = '已清空'
+  message.value = tt('已清空')
   setTimeout(() => (message.value = ''), 1500)
 }
 
@@ -141,14 +145,14 @@ function download() {
 async function writeToWorkspace() {
   if (!output.value) return
   if (!supportsOpfs()) {
-    error.value = '当前浏览器不支持本站文件空间'
+    error.value = tt('当前浏览器不支持本站文件空间')
     return
   }
   error.value = ''
   try {
     const root = await getOpfsRoot()
     await writeFile(root, '.gitignore', output.value)
-    message.value = '已写入 本站空间/.gitignore'
+    message.value = tt('已写入 本站空间/.gitignore')
     setTimeout(() => {
       if (message.value.startsWith('已写入')) message.value = ''
     }, 2600)
@@ -181,16 +185,16 @@ watch(
   <div class="gi">
     <div class="toolbar">
       <select class="select" @change="applyPreset($event.target.value); $event.target.value = ''">
-        <option value="">套用预设…</option>
-        <option v-for="p in PRESETS" :key="p.id" :value="p.id">{{ p.name }}</option>
+        <option value="">{{ tt('套用预设…') }}</option>
+        <option v-for="p in PRESETS" :key="p.id" :value="p.id">{{ tt(p.name) }}</option>
       </select>
-      <input v-model="keyword" class="search" placeholder="搜索模板或规则" spellcheck="false" />
+      <input v-model="keyword" class="search" :placeholder="tt('搜索模板或规则')" spellcheck="false" />
       <span class="spacer" />
-      <span class="stat">已选 {{ selected.size }} 项 · {{ stats.rules }} 条规则 · {{ formatSize(stats.size) }}</span>
-      <button class="btn" :disabled="!output" @click="writeToWorkspace">写入本站空间</button>
-      <button class="btn" :disabled="!output" @click="download">下载</button>
+      <span class="stat">{{ tt('已选') }} {{ selected.size }} {{ tt('项 ·') }} {{ stats.rules }} {{ tt('条规则 ·') }} {{ formatSize(stats.size) }}</span>
+      <button class="btn" :disabled="!output" @click="writeToWorkspace">{{ tt('写入本站空间') }}</button>
+      <button class="btn" :disabled="!output" @click="download">{{ tt('下载') }}</button>
       <button class="btn primary" :disabled="!output" @click="copy(output, 'out')">
-        {{ copied ? '已复制' : '复制内容' }}
+        {{ copied ? tt('已复制') : tt('复制内容') }}
       </button>
     </div>
 
@@ -199,9 +203,9 @@ watch(
         <div class="picker-scroll">
           <div v-for="group in filteredGroups" :key="group.id" class="group">
             <div class="group-head">
-              <span class="group-name">{{ group.name }}</span>
+              <span class="group-name">{{ tt(group.name) }}</span>
               <button class="link" @click="selectGroup(group, !isGroupAll(group))">
-                {{ isGroupAll(group) ? '取消全选' : '全选' }}
+                {{ isGroupAll(group) ? tt('取消全选') : tt('全选') }}
               </button>
             </div>
             <div class="chips">
@@ -210,24 +214,24 @@ watch(
                 :key="item.id"
                 class="chip"
                 :class="{ on: selected.has(item.id) }"
-                :title="`${item.lines.length} 条规则`"
+                :title="`${item.lines.length} ${tt('条规则')}`"
                 @click="toggle(item.id)"
               >
                 <span class="tick">{{ selected.has(item.id) ? '✓' : '+' }}</span>
-                {{ item.name }}
+                {{ tt(item.name) }}
               </button>
             </div>
           </div>
-          <p v-if="!filteredGroups.length" class="empty">没有匹配的模板</p>
+          <p v-if="!filteredGroups.length" class="empty">{{ tt('没有匹配的模板') }}</p>
         </div>
 
         <div class="custom">
-          <label class="custom-label">额外规则（每行一条）</label>
+          <label class="custom-label">{{ tt('额外规则（每行一条）') }}</label>
           <textarea
             v-model="custom"
             class="custom-input"
             spellcheck="false"
-            placeholder="例如：&#10;*.local&#10;.history/"
+            :placeholder="tt('例如：\n*.local\n.history/')"
           />
         </div>
       </section>
@@ -237,19 +241,18 @@ watch(
           <span class="pane-title">.gitignore</span>
           <label class="chk">
             <input v-model="useComments" type="checkbox" />
-            带分组注释
+            {{ tt('带分组注释') }}
           </label>
-          <button class="link" @click="clearAll">清空</button>
+          <button class="link" @click="clearAll">{{ tt('清空') }}</button>
         </header>
-        <pre class="out">{{ output || '（左侧勾选模板后自动生成）' }}</pre>
+        <pre class="out">{{ output || tt('（左侧勾选模板后自动生成）') }}</pre>
         <p v-if="message" class="msg">{{ message }}</p>
         <p v-if="error" class="err">{{ error }}</p>
       </section>
     </div>
 
     <p class="hint">
-      模板参考 github/gitignore 官方仓库整理，相同规则会自动去重。
-      「写入本站空间」会把结果存成 OPFS 根目录的 <code>.gitignore</code>，可在文件管理器里下载。
+      {{ tt('模板参考 github/gitignore 官方仓库整理，相同规则会自动去重。 「写入本站空间」会把结果存成 OPFS 根目录的') }} <code>.gitignore</code>{{ tt('，可在文件管理器里下载。') }}
     </p>
   </div>
 </template>

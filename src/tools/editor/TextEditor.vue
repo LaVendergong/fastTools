@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('editor')
+
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import hljsCore from 'highlight.js/lib/core'
 import hljsJs from 'highlight.js/lib/languages/javascript'
@@ -26,7 +30,7 @@ import {
 } from './text.js'
 
 const LANGS = [
-  { id: 'plaintext', name: '纯文本' },
+  { id: 'plaintext', name: tt('纯文本') },
   { id: 'javascript', name: 'JavaScript' },
   { id: 'typescript', name: 'TypeScript' },
   { id: 'json', name: 'JSON' },
@@ -45,7 +49,7 @@ const LANGS = [
 /* 扩展名 → 语言、转义、查找替换等纯逻辑在 ./text.js */
 
 const MAX_HIGHLIGHT = 300 * 1024
-const CLOSE_CONFIRM = '当前内容尚未保存，确定放弃修改？'
+const CLOSE_CONFIRM = tt('当前内容尚未保存，确定放弃修改？')
 
 for (const [name, mod] of Object.entries({
   javascript: hljsJs,
@@ -204,7 +208,7 @@ async function openFile() {
         multiple: false,
         types: [
           {
-            description: '文本文件',
+            description: tt('文本文件'),
             accept: { 'text/plain': ['.txt', '.md', '.json', '.log', '.csv', '.yml', '.yaml', '.xml', '.html', '.css', '.js', '.ts', '.sql', '.ini', '.conf'] },
           },
         ],
@@ -234,7 +238,7 @@ async function save() {
       await writable.write(text.value)
       await writable.close()
       dirty.value = false
-      message.value = '已保存到原文件'
+      message.value = tt('已保存到原文件')
       return
     } catch (e) {
       message.value = e.message
@@ -270,7 +274,7 @@ function download() {
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 3000)
   dirty.value = false
-  message.value = '已下载'
+  message.value = tt('已下载')
 }
 
 function newFile() {
@@ -337,7 +341,7 @@ function replaceAll() {
         caseSensitive: caseSensitive.value,
       })
       text.value = next
-      message.value = count ? `已替换 ${count} 处` : '没有匹配项'
+      message.value = count ? `已替换 ${count} 处` : tt('没有匹配项')
     } catch (e) {
       message.value = e.message
     }
@@ -429,7 +433,7 @@ function zoom(delta) {
 
 /* ---------------- 生命周期 ---------------- */
 
-const WELCOME = '欢迎使用文本编辑器\n\n• Ctrl / ⌘ + S 保存，Ctrl + O 打开文件\n• Ctrl / ⌘ + F 查找，Ctrl + H 替换，Ctrl + G 跳转行\n• Tab 缩进（支持多行），拖拽文件到窗口即可打开\n'
+const WELCOME = tt('欢迎使用文本编辑器\n\n• Ctrl / ⌘ + S 保存，Ctrl + O 打开文件\n• Ctrl / ⌘ + F 查找，Ctrl + H 替换，Ctrl + G 跳转行\n• Tab 缩进（支持多行），拖拽文件到窗口即可打开\n')
 let loadedFromRequest = false
 let offOpenFile = null
 
@@ -480,26 +484,26 @@ onBeforeUnmount(() => {
 <template>
   <div class="editor-tool" :style="{ '--fs': fontSize + 'px' }" @drop.prevent="onDrop" @dragover.prevent>
     <div class="toolbar">
-      <button class="btn" @click="newFile">新建</button>
-      <button class="btn" @click="openFile">打开</button>
-      <button class="btn" @click="save">保存</button>
-      <button class="btn" @click="saveAs">另存为</button>
+      <button class="btn" @click="newFile">{{ tt('新建') }}</button>
+      <button class="btn" @click="openFile">{{ tt('打开') }}</button>
+      <button class="btn" @click="save">{{ tt('保存') }}</button>
+      <button class="btn" @click="saveAs">{{ tt('另存为') }}</button>
 
       <span class="file-name" :title="fileName">
         {{ fileName }}<span v-if="dirty" class="dot">•</span>
       </span>
 
-      <select v-model="lang" class="select" title="语法高亮">
+      <select v-model="lang" class="select" :title="tt('语法高亮')">
         <option v-for="l in LANGS" :key="l.id" :value="l.id">{{ l.name }}</option>
       </select>
 
-      <button class="btn" :class="{ on: findOpen }" title="查找替换 (Ctrl+F)" @click="toggleFind(false)">
-        查找
+      <button class="btn" :class="{ on: findOpen }" :title="tt('查找替换 (Ctrl+F)')" @click="toggleFind(false)">
+        {{ tt('查找') }}
       </button>
-      <button class="btn" title="跳转行 (Ctrl+G)" @click="jumpOpen = !jumpOpen">跳行</button>
-      <button class="btn" :class="{ on: autoWrap }" title="自动换行" @click="autoWrap = !autoWrap">换行</button>
-      <button class="icon-btn" title="减小字号" @click="zoom(-1)">A－</button>
-      <button class="icon-btn" title="增大字号" @click="zoom(1)">A＋</button>
+      <button class="btn" :title="tt('跳转行 (Ctrl+G)')" @click="jumpOpen = !jumpOpen">{{ tt('跳行') }}</button>
+      <button class="btn" :class="{ on: autoWrap }" :title="tt('自动换行')" @click="autoWrap = !autoWrap">{{ tt('换行') }}</button>
+      <button class="icon-btn" :title="tt('减小字号')" @click="zoom(-1)">A－</button>
+      <button class="icon-btn" :title="tt('增大字号')" @click="zoom(1)">A＋</button>
     </div>
 
     <div v-if="findOpen" class="findbar">
@@ -507,7 +511,7 @@ onBeforeUnmount(() => {
         ref="findInputEl"
         v-model="findText"
         class="find-input"
-        placeholder="查找内容"
+        :placeholder="tt('查找内容')"
         spellcheck="false"
         @keydown="onFindKeydown"
       />
@@ -515,25 +519,25 @@ onBeforeUnmount(() => {
         v-if="replaceMode"
         v-model="replaceText"
         class="find-input"
-        placeholder="替换为"
+        :placeholder="tt('替换为')"
         spellcheck="false"
         @keydown="onFindKeydown"
       />
-      <label class="opt"><input v-model="caseSensitive" type="checkbox" />区分大小写</label>
-      <label class="opt"><input v-model="useRegex" type="checkbox" />正则</label>
+      <label class="opt"><input v-model="caseSensitive" type="checkbox" />{{ tt('区分大小写') }}</label>
+      <label class="opt"><input v-model="useRegex" type="checkbox" />{{ tt('正则') }}</label>
       <span class="match-info">{{ findText ? `${matchCount} 处` : '' }}</span>
-      <button class="btn" @click="findNext(true)">上一个</button>
-      <button class="btn" @click="findNext(false)">下一个</button>
+      <button class="btn" @click="findNext(true)">{{ tt('上一个') }}</button>
+      <button class="btn" @click="findNext(false)">{{ tt('下一个') }}</button>
       <template v-if="replaceMode">
-        <button class="btn" @click="replaceOne">替换</button>
-        <button class="btn" @click="replaceAll">全部替换</button>
+        <button class="btn" @click="replaceOne">{{ tt('替换') }}</button>
+        <button class="btn" @click="replaceAll">{{ tt('全部替换') }}</button>
       </template>
-      <button v-else class="btn" @click="replaceMode = true">显示替换</button>
+      <button v-else class="btn" @click="replaceMode = true">{{ tt('显示替换') }}</button>
       <button class="icon-btn" @click="findOpen = false">✕</button>
     </div>
 
     <div v-if="jumpOpen" class="findbar">
-      <span class="jump-label">跳转到行</span>
+      <span class="jump-label">{{ tt('跳转到行') }}</span>
       <input
         ref="jumpInputEl"
         v-model="jumpLine"
@@ -543,8 +547,8 @@ onBeforeUnmount(() => {
         :max="lineCount"
         @keydown.enter="goToLine"
       />
-      <button class="btn" @click="goToLine">跳转</button>
-      <span class="match-info">共 {{ lineCount }} 行</span>
+      <button class="btn" @click="goToLine">{{ tt('跳转') }}</button>
+      <span class="match-info">{{ tt('共') }} {{ lineCount }} {{ tt('行') }}</span>
       <button class="icon-btn" @click="jumpOpen = false">✕</button>
     </div>
 
@@ -570,13 +574,13 @@ onBeforeUnmount(() => {
     </div>
 
     <div class="status">
-      <span>行 {{ cursor.line }}，列 {{ cursor.col }}</span>
-      <span>{{ lineCount }} 行</span>
-      <span>{{ charCount }} 字符</span>
-      <span>{{ wordCount }} 词</span>
+      <span>{{ tt('行') }} {{ cursor.line }}{{ tt('，列') }} {{ cursor.col }}</span>
+      <span>{{ lineCount }} {{ tt('行') }}</span>
+      <span>{{ charCount }} {{ tt('字符') }}</span>
+      <span>{{ wordCount }} {{ tt('词') }}</span>
       <span>UTF-8</span>
       <span>{{ eolLabel }}</span>
-      <span v-if="tooLarge" class="warn">文件较大，已关闭高亮</span>
+      <span v-if="tooLarge" class="warn">{{ tt('文件较大，已关闭高亮') }}</span>
       <span v-if="message" class="msg">{{ message }}</span>
     </div>
 

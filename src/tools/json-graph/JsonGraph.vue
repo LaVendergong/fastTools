@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('json-graph')
+
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 import { useCopy } from '../../lib/useCopy'
@@ -14,14 +18,14 @@ const SAMPLE = `{
     "list": [
       {
         "id": 1,
-        "name": "张三",
+        "name": tt('张三'),
         "role": "admin",
         "active": true,
         "tags": ["backend", "vue"]
       },
       {
         "id": 2,
-        "name": "李四",
+        "name": tt('李四'),
         "role": "user",
         "active": false,
         "profile": null
@@ -206,7 +210,7 @@ async function downloadPng() {
     })
   }
   img.onerror = () => {
-    message.value = 'PNG 导出失败，可改用 SVG'
+    message.value = tt('PNG 导出失败，可改用 SVG')
     URL.revokeObjectURL(url)
   }
   img.src = url
@@ -219,7 +223,7 @@ function loadSample() {
 function formatInput() {
   try {
     input.value = JSON.stringify(JSON.parse(input.value), null, 2)
-    message.value = '已格式化'
+    message.value = tt('已格式化')
   } catch (e) {
     error.value = e.message
   }
@@ -281,31 +285,31 @@ function typeClass(node) {
 <template>
   <div class="jg">
     <div class="toolbar">
-      <button class="btn primary" @click="expandAll">展开全部</button>
-      <button class="btn" @click="collapseAll">折叠全部</button>
+      <button class="btn primary" @click="expandAll">{{ tt('展开全部') }}</button>
+      <button class="btn" @click="collapseAll">{{ tt('折叠全部') }}</button>
       <span class="divider" />
       <button class="btn" @click="zoom(-0.15)">－</button>
       <span class="zoom">{{ Math.round(scale * 100) }}%</span>
       <button class="btn" @click="zoom(0.15)">＋</button>
-      <button class="btn" @click="fit">适应画布</button>
+      <button class="btn" @click="fit">{{ tt('适应画布') }}</button>
       <span class="spacer" />
-      <span class="stat">{{ layout.nodes.length }} 个节点</span>
-      <button class="btn" :disabled="!root" @click="downloadSvg">导出 SVG</button>
-      <button class="btn" :disabled="!root" @click="downloadPng">导出 PNG</button>
+      <span class="stat">{{ layout.nodes.length }} {{ tt('个节点') }}</span>
+      <button class="btn" :disabled="!root" @click="downloadSvg">{{ tt('导出 SVG') }}</button>
+      <button class="btn" :disabled="!root" @click="downloadPng">{{ tt('导出 PNG') }}</button>
     </div>
 
     <div class="body">
       <section class="pane">
         <header>
           <span class="pane-title">JSON</span>
-          <button class="link" @click="formatInput">格式化</button>
-          <button class="link" @click="loadSample">示例</button>
+          <button class="link" @click="formatInput">{{ tt('格式化') }}</button>
+          <button class="link" @click="loadSample">{{ tt('示例') }}</button>
         </header>
         <textarea
           v-model="input"
           class="code"
           spellcheck="false"
-          placeholder="粘贴 JSON，右侧自动生成结构图"
+          :placeholder="tt('粘贴 JSON，右侧自动生成结构图')"
         />
         <p v-if="error" class="err-bar">{{ error }}</p>
         <p v-if="message" class="msg">{{ message }}</p>
@@ -351,9 +355,9 @@ function typeClass(node) {
             </g>
           </svg>
 
-          <div v-if="!root && !error" class="empty">粘贴 JSON 后这里会显示结构图</div>
+          <div v-if="!root && !error" class="empty">{{ tt('粘贴 JSON 后这里会显示结构图') }}</div>
         </div>
-        <p class="tip">拖拽平移 · Ctrl/⌘ + 滚轮缩放 · 点击节点折叠</p>
+        <p class="tip">{{ tt('拖拽平移 · Ctrl/⌘ + 滚轮缩放 · 点击节点折叠') }}</p>
       </section>
     </div>
   </div>

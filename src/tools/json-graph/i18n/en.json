@@ -1,0 +1,16 @@
+{
+  "PNG 导出失败，可改用 SVG": "PNG export failed. SVG can be used instead.",
+  "导出 PNG": "Export PNG",
+  "导出 SVG": "Export SVG",
+  "展开全部": "Expand All",
+  "已格式化": "Formatted",
+  "折叠全部": "Collapse All",
+  "拖拽平移 · Ctrl/⌘ + 滚轮缩放 · 点击节点折叠": "Drag to pan · Ctrl/⌘ + scroll wheel to zoom · Click node to collapse",
+  "李四": "John Doe",
+  "格式化": "Format",
+  "示例": "EXAMPLE",
+  "粘贴 JSON 后这里会显示结构图": "The structure diagram will be displayed here after pasting the JSON.",
+  "粘贴 JSON，右侧自动生成结构图": "Paste JSON, and the structure diagram will be automatically generated on the right",
+  "适应画布": "Fit to Canvas",
+  "个节点": "Nodes"
+}

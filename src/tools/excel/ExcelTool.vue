@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('excel')
+
 import { computed, ref } from 'vue'
 
 const PREVIEW_ROWS = 120
@@ -160,7 +164,7 @@ const parsedJson = computed(() => {
     const arr = Array.isArray(data) ? data : [data]
     if (!arr.length) return { ok: false, error: '' }
     if (typeof arr[0] !== 'object' || arr[0] === null) {
-      return { ok: false, error: '需要对象数组，例如 [{ "id": 1, "name": "张三" }]' }
+      return { ok: false, error: tt('需要对象数组，例如 [{ "id": 1, "name": "张三" }]') }
     }
     // 收集所有键，保持首次出现顺序
     const keys = []
@@ -228,13 +232,13 @@ function clearAll() {
   >
     <div class="toolbar">
       <div class="seg">
-        <button :class="{ on: mode === 'read' }" @click="mode = 'read'">表格 → JSON</button>
-        <button :class="{ on: mode === 'write' }" @click="mode = 'write'">JSON → 表格</button>
+        <button :class="{ on: mode === 'read' }" @click="mode = 'read'">{{ tt('表格 → JSON') }}</button>
+        <button :class="{ on: mode === 'write' }" @click="mode = 'write'">{{ tt('JSON → 表格') }}</button>
       </div>
 
       <template v-if="mode === 'read'">
-        <button class="btn primary" @click="fileInputEl?.click()">选择文件</button>
-        <span class="hint-inline">支持 .xlsx / .xls / .csv，也可以直接拖进来</span>
+        <button class="btn primary" @click="fileInputEl?.click()">{{ tt('选择文件') }}</button>
+        <span class="hint-inline">{{ tt('支持 .xlsx / .xls / .csv，也可以直接拖进来') }}</span>
 
         <select v-if="sheetNames.length > 1" v-model="sheetName" class="select" @change="selectSheet(sheetName)">
           <option v-for="name in sheetNames" :key="name" :value="name">{{ name }}</option>
@@ -242,21 +246,21 @@ function clearAll() {
 
         <span class="spacer" />
         <span v-if="rows.length" class="stat">
-          {{ dataRows.length }} 行 × {{ colCount }} 列
+          {{ dataRows.length }} {{ tt('行 ×') }} {{ colCount }} {{ tt('列') }}
         </span>
-        <button v-if="rows.length" class="btn" @click="exportCsv">导出 CSV</button>
+        <button v-if="rows.length" class="btn" @click="exportCsv">{{ tt('导出 CSV') }}</button>
         <button v-if="rows.length" class="btn" @click="copyJson">
-          {{ copied ? '已复制' : '复制 JSON' }}
+          {{ copied ? tt('已复制') : tt('复制 JSON') }}
         </button>
-        <button v-if="rows.length" class="btn primary" @click="exportJson">导出 JSON</button>
-        <button v-if="rows.length" class="btn" @click="clearAll">清空</button>
+        <button v-if="rows.length" class="btn primary" @click="exportJson">{{ tt('导出 JSON') }}</button>
+        <button v-if="rows.length" class="btn" @click="clearAll">{{ tt('清空') }}</button>
       </template>
 
       <template v-else>
         <span class="spacer" />
-        <button class="btn" @click="formatJsonInput">格式化</button>
+        <button class="btn" @click="formatJsonInput">{{ tt('格式化') }}</button>
         <button class="btn primary" :disabled="!parsedJson.ok" @click="downloadXlsx">
-          下载 .xlsx
+          {{ tt('下载 .xlsx') }}
         </button>
       </template>
     </div>
@@ -265,13 +269,12 @@ function clearAll() {
 
     <!-- 读取模式 -->
     <div v-if="mode === 'read'" class="body">
-      <div v-if="loading" class="empty">解析中…</div>
+      <div v-if="loading" class="empty">{{ tt('解析中…') }}</div>
 
       <div v-else-if="!rows.length" class="empty">
-        <p class="big">拖入 Excel 或 CSV 文件</p>
+        <p class="big">{{ tt('拖入 Excel 或 CSV 文件') }}</p>
         <p class="small">
-          第一行默认作为字段名，可直接导出 JSON / CSV；多工作表可切换。
-          文件只在本机解析，不会上传。
+          {{ tt('第一行默认作为字段名，可直接导出 JSON / CSV；多工作表可切换。 文件只在本机解析，不会上传。') }}
         </p>
       </div>
 
@@ -298,19 +301,19 @@ function clearAll() {
             </tbody>
           </table>
           <p v-if="rows.length > PREVIEW_ROWS" class="more">
-            仅预览前 {{ PREVIEW_ROWS }} 行，导出包含全部 {{ dataRows.length }} 行
+            {{ tt('仅预览前') }} {{ PREVIEW_ROWS }} {{ tt('行，导出包含全部') }} {{ dataRows.length }} {{ tt('行') }}
           </p>
         </div>
 
         <aside class="json-pane">
           <header>
-            <span class="pane-title">JSON 预览</span>
+            <span class="pane-title">{{ tt('JSON 预览') }}</span>
             <label class="chk">
               <input v-model="hasHeader" type="checkbox" />
-              首行为表头
+              {{ tt('首行为表头') }}
             </label>
           </header>
-          <pre class="json">{{ jsonOutput.slice(0, 6000) || '（无数据）' }}</pre>
+          <pre class="json">{{ jsonOutput.slice(0, 6000) || tt('（无数据）') }}</pre>
         </aside>
       </template>
     </div>
@@ -319,8 +322,8 @@ function clearAll() {
     <div v-else class="body">
       <section class="input-pane">
         <header>
-          <span class="pane-title">JSON 数组</span>
-          <span class="pane-meta">第一层数组，元素为对象</span>
+          <span class="pane-title">{{ tt('JSON 数组') }}</span>
+          <span class="pane-meta">{{ tt('第一层数组，元素为对象') }}</span>
         </header>
         <textarea v-model="jsonInput" class="code" spellcheck="false" />
         <p v-if="parsedJson.error" class="err-inline">{{ parsedJson.error }}</p>
@@ -328,9 +331,9 @@ function clearAll() {
 
       <section class="input-pane">
         <header>
-          <span class="pane-title">预览</span>
+          <span class="pane-title">{{ tt('预览') }}</span>
           <span v-if="parsedJson.ok" class="pane-meta">
-            {{ parsedJson.rows.length }} 行 × {{ parsedJson.keys.length }} 列
+            {{ parsedJson.rows.length }} {{ tt('行 ×') }} {{ parsedJson.keys.length }} {{ tt('列') }}
           </span>
         </header>
         <div v-if="parsedJson.ok" class="table-wrap">
@@ -350,7 +353,7 @@ function clearAll() {
           </table>
         </div>
         <div v-else class="empty small-empty">
-          <p class="small">粘贴 JSON 数组后这里会显示表格预览</p>
+          <p class="small">{{ tt('粘贴 JSON 数组后这里会显示表格预览') }}</p>
         </div>
       </section>
     </div>

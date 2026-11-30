@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('curl')
+
 import { computed, ref } from 'vue'
 import { useCopy } from '../../lib/useCopy'
 const { copied, copy } = useCopy()
@@ -16,7 +20,7 @@ const SAMPLE = `curl 'https://api.example.com/v1/users?page=1&size=10' \\
   -H 'accept: application/json' \\
   -H 'content-type: application/json' \\
   -H 'authorization: Bearer eyJhbGciOiJIUzI1NiJ9.demo.token' \\
-  --data-raw '{"name":"张三","role":"admin"}'`
+  --data-raw tt('{&quot;name&quot;:&quot;张三&quot;,&quot;role&quot;:&quot;admin&quot;}')`
 
 const input = ref(SAMPLE)
 const lang = ref('fetch')
@@ -137,7 +141,7 @@ function parseCurl(cmd) {
   if (!result.method) {
     result.method = result.data || result.form.length ? 'POST' : 'GET'
   }
-  if (!result.url) result.error = '没有解析到 URL，请确认粘贴的是完整的 cURL 命令'
+  if (!result.url) result.error = tt('没有解析到 URL，请确认粘贴的是完整的 cURL 命令')
 
   return result
 }
@@ -385,40 +389,40 @@ function loadSample() {
 <template>
   <div class="curl">
     <div class="toolbar">
-      <span class="label">目标语言</span>
+      <span class="label">{{ tt('目标语言') }}</span>
       <select v-model="lang" class="select">
         <option v-for="l in LANGS" :key="l.id" :value="l.id">{{ l.name }}</option>
       </select>
       <span v-if="summary" class="summary">
         <span class="method" :class="summary.method.toLowerCase()">{{ summary.method }}</span>
         <span class="url">{{ summary.url }}</span>
-        <span class="meta">{{ summary.headers }} 个请求头{{ summary.hasBody ? ' · 含请求体' : '' }}</span>
+        <span class="meta">{{ summary.headers }} {{ tt('个请求头') }}{{ summary.hasBody ? tt(' · 含请求体') : '' }}</span>
       </span>
       <span class="spacer" />
-      <button class="btn" @click="loadSample">示例</button>
-      <button class="btn" @click="clearAll">清空</button>
+      <button class="btn" @click="loadSample">{{ tt('示例') }}</button>
+      <button class="btn" @click="clearAll">{{ tt('清空') }}</button>
       <button class="btn primary" :disabled="!output" @click="copy(output, 'out')">
-        {{ copied ? '已复制' : '复制代码' }}
+        {{ copied ? tt('已复制') : tt('复制代码') }}
       </button>
     </div>
 
     <div class="panes">
       <section class="pane">
         <header>
-          <span class="pane-title">cURL 命令</span>
-          <span class="pane-meta">从浏览器 F12 → 网络 → 右键 Copy as cURL</span>
+          <span class="pane-title">{{ tt('cURL 命令') }}</span>
+          <span class="pane-meta">{{ tt('从浏览器 F12 → 网络 → 右键 Copy as cURL') }}</span>
         </header>
         <textarea
           v-model="input"
           class="code-input"
           spellcheck="false"
-          placeholder="粘贴 cURL 命令，支持 -H / -d / -X / -u / -b / -F 等常用参数"
+          :placeholder="tt('粘贴 cURL 命令，支持 -H / -d / -X / -u / -b / -F 等常用参数')"
         />
       </section>
 
       <section class="pane">
         <header>
-          <span class="pane-title">生成的代码</span>
+          <span class="pane-title">{{ tt('生成的代码') }}</span>
           <span class="pane-meta">{{ LANGS.find((l) => l.id === lang)?.name }}</span>
         </header>
         <pre class="code-output">{{ output }}</pre>
@@ -426,8 +430,8 @@ function loadSample() {
     </div>
 
     <p class="hint">
-      支持解析换行续行符 <code>\\</code>、单/双引号包裹的参数；生成的代码里 <code>authorization</code>
-      等敏感头会原样保留，分享前记得替换掉。
+      {{ tt('支持解析换行续行符') }} <code>\\</code>{{ tt('、单/双引号包裹的参数；生成的代码里') }} <code>authorization</code>
+      {{ tt('等敏感头会原样保留，分享前记得替换掉。') }}
     </p>
   </div>
 </template>

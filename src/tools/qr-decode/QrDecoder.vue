@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('qr-decode')
+
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import jsQR from 'jsqr'
 
@@ -37,7 +41,7 @@ async function decodeBlob(blob) {
 
   if (!img.naturalWidth) {
     URL.revokeObjectURL(url)
-    message.value = '图片读取失败'
+    message.value = tt('图片读取失败')
     return
   }
 
@@ -48,7 +52,7 @@ async function decodeBlob(blob) {
 
   const code = decodeFromCanvas(canvas)
   if (!code) {
-    message.value = '没有识别到二维码，试试更清晰、更完整的图片'
+    message.value = tt('没有识别到二维码，试试更清晰、更完整的图片')
     scanning.value = false
     return
   }
@@ -211,23 +215,23 @@ onBeforeUnmount(() => {
     @drop.prevent="onDrop"
   >
     <div class="toolbar">
-      <button class="btn primary" @click="fileInputEl?.click()">选择图片</button>
+      <button class="btn primary" @click="fileInputEl?.click()">{{ tt('选择图片') }}</button>
       <button class="btn" :class="{ on: cameraOn }" @click="toggleCamera">
-        {{ cameraOn ? '停止摄像头' : '用摄像头扫' }}
+        {{ cameraOn ? tt('停止摄像头') : tt('用摄像头扫') }}
       </button>
-      <span class="hint">也可以直接拖图片进来，或 Ctrl+V 粘贴截图</span>
+      <span class="hint">{{ tt('也可以直接拖图片进来，或 Ctrl+V 粘贴截图') }}</span>
       <span class="spacer" />
       <button class="btn" :disabled="!hasResult" @click="copyResult">
-        {{ copied ? '已复制' : '复制内容' }}
+        {{ copied ? tt('已复制') : tt('复制内容') }}
       </button>
       <button
         v-if="hasResult && /^https?:\/\//i.test(result.text)"
         class="btn"
         @click="openInBrowser"
       >
-        打开链接
+        {{ tt('打开链接') }}
       </button>
-      <button class="btn" :disabled="!result" @click="clearAll">清空</button>
+      <button class="btn" :disabled="!result" @click="clearAll">{{ tt('清空') }}</button>
     </div>
 
     <div class="body">
@@ -236,33 +240,33 @@ onBeforeUnmount(() => {
         <canvas ref="canvasEl" hidden />
 
         <div v-if="!cameraOn" class="stage-inner">
-          <img v-if="result?.imageUrl" :src="result.imageUrl" class="preview-img" alt="二维码" />
+          <img v-if="result?.imageUrl" :src="result.imageUrl" class="preview-img" :alt="tt('二维码')" />
           <div v-else class="placeholder">
-            <p class="big">拖入二维码图片</p>
-            <p class="small">支持 PNG / JPEG / WebP，也可以粘贴截图或用摄像头实时扫描</p>
+            <p class="big">{{ tt('拖入二维码图片') }}</p>
+            <p class="small">{{ tt('支持 PNG / JPEG / WebP，也可以粘贴截图或用摄像头实时扫描') }}</p>
           </div>
         </div>
 
-        <p v-if="cameraOn" class="camera-tip">把二维码对准取景框，识别后自动停止</p>
+        <p v-if="cameraOn" class="camera-tip">{{ tt('把二维码对准取景框，识别后自动停止') }}</p>
       </section>
 
       <aside class="result-panel">
         <div class="rp-head">
-          <span class="rp-title">识别结果</span>
-          <span v-if="result" class="rp-meta">{{ result.text.length }} 字符</span>
+          <span class="rp-title">{{ tt('识别结果') }}</span>
+          <span v-if="result" class="rp-meta">{{ result.text.length }} {{ tt('字符') }}</span>
         </div>
 
         <div class="rp-body">
           <p v-if="message" class="msg">{{ message }}</p>
-          <p v-else-if="!hasResult" class="tip">还没有识别结果</p>
+          <p v-else-if="!hasResult" class="tip">{{ tt('还没有识别结果') }}</p>
           <template v-else>
             <pre class="text">{{ result.text }}</pre>
-            <p v-if="/^https?:\/\//i.test(result.text)" class="link-tip">这是一个网址，可以点上方「打开链接」</p>
+            <p v-if="/^https?:\/\//i.test(result.text)" class="link-tip">{{ tt('这是一个网址，可以点上方「打开链接」') }}</p>
           </template>
         </div>
 
         <div v-if="history.length" class="history">
-          <p class="history-title">最近识别</p>
+          <p class="history-title">{{ tt('最近识别') }}</p>
           <button
             v-for="(h, i) in history"
             :key="i"

@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('sql-format')
+
 import { computed, onMounted, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 
@@ -255,48 +259,48 @@ onMounted(() => {
   <div class="sqlfmt">
     <div class="toolbar">
       <label class="opt">
-        缩进
+        {{ tt('缩进') }}
         <select v-model.number="indentSize" class="select">
-          <option :value="2">2 空格</option>
-          <option :value="4">4 空格</option>
+          <option :value="2">{{ tt('2 空格') }}</option>
+          <option :value="4">{{ tt('4 空格') }}</option>
         </select>
       </label>
-      <label class="opt"><input v-model="upperKeywords" type="checkbox" />关键字大写</label>
-      <label class="opt"><input v-model="commaBreak" type="checkbox" />逗号换行</label>
-      <label class="opt"><input v-model="blankBetween" type="checkbox" />语句间空行</label>
+      <label class="opt"><input v-model="upperKeywords" type="checkbox" />{{ tt('关键字大写') }}</label>
+      <label class="opt"><input v-model="commaBreak" type="checkbox" />{{ tt('逗号换行') }}</label>
+      <label class="opt"><input v-model="blankBetween" type="checkbox" />{{ tt('语句间空行') }}</label>
       <span class="spacer" />
-      <button class="btn" @click="compress">压缩</button>
-      <button class="btn" @click="useOutput">结果作为输入</button>
-      <button class="btn" @click="loadSample">示例</button>
-      <button class="btn" @click="clearAll">清空</button>
-      <button class="btn" :disabled="!output" @click="downloadOutput">下载</button>
+      <button class="btn" @click="compress">{{ tt('压缩') }}</button>
+      <button class="btn" @click="useOutput">{{ tt('结果作为输入') }}</button>
+      <button class="btn" @click="loadSample">{{ tt('示例') }}</button>
+      <button class="btn" @click="clearAll">{{ tt('清空') }}</button>
+      <button class="btn" :disabled="!output" @click="downloadOutput">{{ tt('下载') }}</button>
       <button class="btn primary" :disabled="!output" @click="copyOutput">
-        {{ copied ? '已复制' : '复制结果' }}
+        {{ copied ? tt('已复制') : tt('复制结果') }}
       </button>
     </div>
 
     <div class="panes">
       <section class="pane">
         <header>
-          <span class="pane-title">原始 SQL</span>
-          <span class="pane-meta">{{ stats.inLines }} 行</span>
+          <span class="pane-title">{{ tt('原始 SQL') }}</span>
+          <span class="pane-meta">{{ stats.inLines }} {{ tt('行') }}</span>
         </header>
-        <textarea v-model="input" class="code" spellcheck="false" placeholder="粘贴 SQL 语句" />
+        <textarea v-model="input" class="code" spellcheck="false" :placeholder="tt('粘贴 SQL 语句')" />
       </section>
 
       <section class="pane">
         <header>
-          <span class="pane-title">格式化结果</span>
+          <span class="pane-title">{{ tt('格式化结果') }}</span>
           <span class="pane-meta">
-            {{ stats.outLines }} 行<template v-if="stats.statements"> · {{ stats.statements }} 条</template>
+            {{ stats.outLines }} {{ tt('行') }}<template v-if="stats.statements"> · {{ stats.statements }} {{ tt('条') }}</template>
           </span>
         </header>
-        <pre class="code output">{{ output || '（格式化结果会显示在这里）' }}</pre>
+        <pre class="code output">{{ output || tt('（格式化结果会显示在这里）') }}</pre>
       </section>
     </div>
 
     <p class="hint">
-      支持 SELECT / INSERT / UPDATE / DELETE / CREATE / JOIN 等常见语句；字符串、反引号标识符与注释会原样保留。
+      {{ tt('支持 SELECT / INSERT / UPDATE / DELETE / CREATE / JOIN 等常见语句；字符串、反引号标识符与注释会原样保留。') }}
     </p>
   </div>
 </template>

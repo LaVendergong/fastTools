@@ -1,14 +1,18 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('rsa')
+
 import { computed, ref } from 'vue'
 import { useCopy } from '../../lib/useCopy'
 const { copied, copy } = useCopy()
 
 const TYPES = [
-  { id: 'rsa-2048', name: 'RSA 2048', desc: '通用强度，兼容性最好', algo: 'RSA' },
-  { id: 'rsa-3072', name: 'RSA 3072', desc: '更高强度，稍慢', algo: 'RSA' },
-  { id: 'rsa-4096', name: 'RSA 4096', desc: '最高强度，生成较慢（数秒）', algo: 'RSA' },
-  { id: 'ec-p256', name: 'ECDSA P-256', desc: '密钥短、速度快，现代首选', algo: 'EC' },
-  { id: 'ec-p384', name: 'ECDSA P-384', desc: '国密级别强度', algo: 'EC' },
+  { id: 'rsa-2048', name: 'RSA 2048', desc: tt('通用强度，兼容性最好'), algo: 'RSA' },
+  { id: 'rsa-3072', name: 'RSA 3072', desc: tt('更高强度，稍慢'), algo: 'RSA' },
+  { id: 'rsa-4096', name: 'RSA 4096', desc: tt('最高强度，生成较慢（数秒）'), algo: 'RSA' },
+  { id: 'ec-p256', name: 'ECDSA P-256', desc: tt('密钥短、速度快，现代首选'), algo: 'EC' },
+  { id: 'ec-p384', name: 'ECDSA P-384', desc: tt('国密级别强度'), algo: 'EC' },
 ]
 
 const type = ref('rsa-2048')
@@ -92,10 +96,10 @@ function clearAll() {
       <span class="desc">{{ current?.desc }}</span>
 
       <span class="spacer" />
-      <span v-if="elapsed" class="elapsed">耗时 {{ elapsed }} ms</span>
-      <button class="btn" :disabled="!publicPem" @click="clearAll">清空</button>
+      <span v-if="elapsed" class="elapsed">{{ tt('耗时') }} {{ elapsed }} ms</span>
+      <button class="btn" :disabled="!publicPem" @click="clearAll">{{ tt('清空') }}</button>
       <button class="btn primary" :disabled="generating" @click="generate">
-        {{ generating ? '生成中…' : publicPem ? '重新生成' : '生成密钥对' }}
+        {{ generating ? tt('生成中…') : publicPem ? tt('重新生成') : tt('生成密钥对') }}
       </button>
     </div>
 
@@ -104,38 +108,36 @@ function clearAll() {
     <div v-if="publicPem" class="panes">
       <section class="pane">
         <header>
-          <span class="pane-title">公钥（SPKI / PEM）</span>
+          <span class="pane-title">{{ tt('公钥（SPKI / PEM）') }}</span>
           <button class="mini" @click="copy(publicPem, 'pub')">
-            {{ copied === 'pub' ? '已复制' : '复制' }}
+            {{ copied === 'pub' ? tt('已复制') : tt('复制') }}
           </button>
-          <button class="mini" @click="download(publicPem, 'public.pem')">下载</button>
+          <button class="mini" @click="download(publicPem, 'public.pem')">{{ tt('下载') }}</button>
         </header>
         <pre class="pem">{{ publicPem }}</pre>
       </section>
 
       <section class="pane">
         <header>
-          <span class="pane-title">私钥（PKCS#8 / PEM）</span>
+          <span class="pane-title">{{ tt('私钥（PKCS#8 / PEM）') }}</span>
           <button class="mini" @click="copy(privatePem, 'priv')">
-            {{ copied === 'priv' ? '已复制' : '复制' }}
+            {{ copied === 'priv' ? tt('已复制') : tt('复制') }}
           </button>
-          <button class="mini" @click="download(privatePem, 'private.pem')">下载</button>
+          <button class="mini" @click="download(privatePem, 'private.pem')">{{ tt('下载') }}</button>
         </header>
         <pre class="pem">{{ privatePem }}</pre>
       </section>
     </div>
 
     <div v-else class="empty">
-      <p class="big">选择算法后点「生成密钥对」</p>
+      <p class="big">{{ tt('选择算法后点「生成密钥对」') }}</p>
       <p class="small">
-        密钥在浏览器本地通过 WebCrypto 生成，不会上传；RSA 4096 可能需要几秒。
-        私钥请妥善保管，一旦泄露等同于身份被冒用。
+        {{ tt('密钥在浏览器本地通过 WebCrypto 生成，不会上传；RSA 4096 可能需要几秒。 私钥请妥善保管，一旦泄露等同于身份被冒用。') }}
       </p>
     </div>
 
     <p class="hint">
-      RSA 用于 JWT RS256 验签、SSH、证书签发；ECDSA 密钥更短、性能更好。
-      生成的 PEM 可直接用于 <code>ssh-keygen</code> 之外的场景，或导入 Java / Node 的密钥工具。
+      {{ tt('RSA 用于 JWT RS256 验签、SSH、证书签发；ECDSA 密钥更短、性能更好。 生成的 PEM 可直接用于') }} <code>ssh-keygen</code> {{ tt('之外的场景，或导入 Java / Node 的密钥工具。') }}
     </p>
   </div>
 </template>

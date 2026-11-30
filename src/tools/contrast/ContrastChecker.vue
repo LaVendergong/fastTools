@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('contrast')
+
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 
@@ -35,10 +39,10 @@ const ratio = computed(() => {
 })
 
 const grades = computed(() => [
-  { key: 'aa-normal', label: 'AA 普通文本', need: 4.5, pass: ratio.value >= 4.5 },
-  { key: 'aa-large', label: 'AA 大文本', need: 3, pass: ratio.value >= 3 },
-  { key: 'aaa-normal', label: 'AAA 普通文本', need: 7, pass: ratio.value >= 7 },
-  { key: 'aaa-large', label: 'AAA 大文本', need: 4.5, pass: ratio.value >= 4.5 },
+  { key: 'aa-normal', label: tt('AA 普通文本'), need: 4.5, pass: ratio.value >= 4.5 },
+  { key: 'aa-large', label: tt('AA 大文本'), need: 3, pass: ratio.value >= 3 },
+  { key: 'aaa-normal', label: tt('AAA 普通文本'), need: 7, pass: ratio.value >= 7 },
+  { key: 'aaa-large', label: tt('AAA 大文本'), need: 4.5, pass: ratio.value >= 4.5 },
 ])
 
 let saveTimer
@@ -66,23 +70,23 @@ function swap() {
   <div class="contrast-tool">
     <div class="toolbar">
       <div class="field">
-        <span class="label">背景色</span>
+        <span class="label">{{ tt('背景色') }}</span>
         <input v-model="bg" type="color" class="color" />
         <code>{{ bg.toUpperCase() }}</code>
       </div>
       <div class="field">
-        <span class="label">前景色</span>
+        <span class="label">{{ tt('前景色') }}</span>
         <input v-model="fg" type="color" class="color" />
         <code>{{ fg.toUpperCase() }}</code>
       </div>
-      <button class="tbtn" @click="swap">交换</button>
+      <button class="tbtn" @click="swap">{{ tt('交换') }}</button>
     </div>
 
     <div class="body">
       <div class="preview" :style="{ background: bg, color: fg }">
-        <h2>大文本预览</h2>
-        <p>普通文本预览：这段文字用于检查正文在小字号下的可读性。</p>
-        <p class="small">小号辅助文字 12px</p>
+        <h2>{{ tt('大文本预览') }}</h2>
+        <p>{{ tt('普通文本预览：这段文字用于检查正文在小字号下的可读性。') }}</p>
+        <p class="small">{{ tt('小号辅助文字 12px') }}</p>
       </div>
 
       <div class="side">
@@ -90,7 +94,7 @@ function swap() {
           <span class="score">{{ ratio.toFixed(2) }}</span>
           <span class="unit">: 1</span>
           <p class="score-note">
-            {{ ratio >= 7 ? '对比度充足，适合任何文本' : ratio >= 4.5 ? '满足普通文本可读性要求' : ratio >= 3 ? '仅适合大号文本' : '对比度过低，建议调整' }}
+            {{ ratio >= 7 ? tt('对比度充足，适合任何文本') : ratio >= 4.5 ? tt('满足普通文本可读性要求') : ratio >= 3 ? tt('仅适合大号文本') : tt('对比度过低，建议调整') }}
           </p>
         </div>
 
@@ -98,7 +102,7 @@ function swap() {
           <div v-for="g in grades" :key="g.key" class="grade" :class="{ pass: g.pass }">
             <span class="name">{{ g.label }}</span>
             <span class="need">≥ {{ g.need }}:1</span>
-            <span class="result">{{ g.pass ? '通过' : '未通过' }}</span>
+            <span class="result">{{ g.pass ? tt('通过') : tt('未通过') }}</span>
           </div>
         </div>
       </div>

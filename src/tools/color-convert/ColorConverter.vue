@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('color-convert')
+
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 
@@ -153,7 +157,7 @@ const formats = computed(() => {
       value: `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%${alpha})`,
     },
     { key: 'hsv', label: 'HSV', value: `hsv(${hsl.h}, ${sat}%, ${v}%)` },
-    { key: 'css', label: 'CSS 变量', value: `--color: ${hex6.value};` },
+    { key: 'css', label: tt('CSS 变量'), value: `--color: ${hex6.value};` },
   ]
 })
 
@@ -213,7 +217,7 @@ function saveToPalette() {
   if (!parsed.value) return
   const value = hex6.value
   if (myColors.value.includes(value)) {
-    message.value = '这个颜色已经在色板里了'
+    message.value = tt('这个颜色已经在色板里了')
     return
   }
   myColors.value = [...myColors.value, value].slice(-30)
@@ -264,26 +268,26 @@ async function copy(value, key) {
         type="color"
         class="picker"
         :value="hex6 || '#000000'"
-        title="打开系统取色面板"
+        :title="tt('打开系统取色面板')"
         @input="pick"
       />
       <button
         class="screen-pick"
         :disabled="!supportsDropper"
-        :title="supportsDropper ? '从屏幕任意位置取色' : '当前浏览器不支持屏幕取色（需 Chrome / Edge）'"
+        :title="supportsDropper ? tt('从屏幕任意位置取色') : tt('当前浏览器不支持屏幕取色（需 Chrome / Edge）')"
         @click="pickFromScreen"
       >
-        <span class="drop-icon">💧</span> 屏幕取色
+        <span class="drop-icon">💧</span> {{ tt('屏幕取色') }}
       </button>
-      <button class="save-btn" :disabled="!parsed" @click="saveToPalette">＋ 存色板</button>
-      <span v-if="!parsed" class="err">无法识别的颜色格式</span>
+      <button class="save-btn" :disabled="!parsed" @click="saveToPalette">{{ tt('＋ 存色板') }}</button>
+      <span v-if="!parsed" class="err">{{ tt('无法识别的颜色格式') }}</span>
     </div>
 
     <div class="preview" :style="{ background: colorCss }">
       <div class="preview-inner" :style="{ color: textColor }">
         <span class="hex">{{ hex6 || '—' }}</span>
         <button v-if="parsed" class="copy-hex" @click="copy(hex6, 'preview')">
-          {{ copiedKey === 'preview' ? '已复制' : '复制' }}
+          {{ copiedKey === 'preview' ? tt('已复制') : tt('复制') }}
         </button>
       </div>
     </div>
@@ -297,13 +301,13 @@ async function copy(value, key) {
       >
         <span class="label">{{ f.label }}</span>
         <code>{{ f.value }}</code>
-        <span class="copied" :class="{ show: copiedKey === f.key }">已复制</span>
+        <span class="copied" :class="{ show: copiedKey === f.key }">{{ tt('已复制') }}</span>
       </button>
     </div>
 
     <div class="palette">
       <div class="pal-group">
-        <span class="pal-title">常用</span>
+        <span class="pal-title">{{ tt('常用') }}</span>
         <div class="swatches">
           <button
             v-for="c in PRESETS"
@@ -318,7 +322,7 @@ async function copy(value, key) {
       </div>
 
       <div v-if="recent.length" class="pal-group">
-        <span class="pal-title">最近</span>
+        <span class="pal-title">{{ tt('最近') }}</span>
         <div class="swatches">
           <button
             v-for="c in recent"
@@ -333,7 +337,7 @@ async function copy(value, key) {
       </div>
 
       <div class="pal-group">
-        <span class="pal-title">我的</span>
+        <span class="pal-title">{{ tt('我的') }}</span>
         <div class="swatches">
           <button
             v-for="c in myColors"
@@ -341,11 +345,11 @@ async function copy(value, key) {
             class="swatch"
             :class="{ on: c === hex6 }"
             :style="{ background: c }"
-            :title="`${c}（右键删除）`"
+            :title="`${c}${tt('（右键删除）')}`"
             @click="applyColor(c)"
             @contextmenu.prevent="removeMyColor(c)"
           />
-          <span v-if="!myColors.length" class="pal-empty">点「＋ 存色板」收藏颜色</span>
+          <span v-if="!myColors.length" class="pal-empty">{{ tt('点「＋ 存色板」收藏颜色') }}</span>
         </div>
       </div>
 

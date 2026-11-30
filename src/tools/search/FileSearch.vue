@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('search')
+
 import { computed, onMounted, ref } from 'vue'
 import { requestOpenFile } from '../../lib/appBus'
 import {
@@ -56,7 +60,7 @@ async function init() {
 async function switchBackend(kind) {
   if (kind === 'local') {
     if (!localSupported) {
-      error.value = '当前浏览器不支持访问本地目录（需 Chrome / Edge）'
+      error.value = tt('当前浏览器不支持访问本地目录（需 Chrome / Edge）')
       return
     }
     try {
@@ -67,13 +71,13 @@ async function switchBackend(kind) {
       }
       const ok = await ensurePermission(handle)
       if (!ok) {
-        error.value = '没有获得该目录的读取权限'
+        error.value = tt('没有获得该目录的读取权限')
         return
       }
       rootHandle.value = handle
       backend.value = 'local'
       results.value = []
-      notice.value = '已切换到本地目录'
+      notice.value = tt('已切换到本地目录')
     } catch (e) {
       error.value = e.message
     }
@@ -83,7 +87,7 @@ async function switchBackend(kind) {
   rootHandle.value = await getOpfsRoot()
   backend.value = 'opfs'
   results.value = []
-  notice.value = '已切换到本站空间'
+  notice.value = tt('已切换到本站空间')
 }
 
 /* ---------------- 匹配 ---------------- */
@@ -223,15 +227,15 @@ async function start() {
   error.value = ''
   notice.value = ''
   if (!term.value.trim()) {
-    error.value = '请输入要搜索的内容'
+    error.value = tt('请输入要搜索的内容')
     return
   }
   if (!searchName.value && !searchContent.value) {
-    error.value = '至少勾选「文件名」或「文件内容」'
+    error.value = tt('至少勾选「文件名」或「文件内容」')
     return
   }
   if (!rootHandle.value) {
-    error.value = '文件空间还没准备好'
+    error.value = tt('文件空间还没准备好')
     return
   }
 
@@ -279,77 +283,76 @@ onMounted(init)
   <div class="fs">
     <div class="toolbar">
       <div class="seg">
-        <button :class="{ on: backend === 'opfs' }" @click="switchBackend('opfs')">本站空间</button>
+        <button :class="{ on: backend === 'opfs' }" @click="switchBackend('opfs')">{{ tt('本站空间') }}</button>
         <button
           :class="{ on: backend === 'local' }"
           :disabled="!localSupported"
           :title="localSupported ? '' : '当前浏览器不支持（需 Chrome / Edge）'"
           @click="switchBackend('local')"
         >
-          本地目录
+          {{ tt('本地目录') }}
         </button>
       </div>
 
       <input
         v-model="term"
         class="search"
-        placeholder="搜索文件名或文件内容，回车开始"
+        :placeholder="tt('搜索文件名或文件内容，回车开始')"
         spellcheck="false"
         @keydown.enter="start"
       />
 
-      <button v-if="!running" class="btn primary" @click="start">搜索</button>
-      <button v-else class="btn danger" @click="stop">停止</button>
-      <button class="btn" :disabled="running" @click="clearAll">清空</button>
+      <button v-if="!running" class="btn primary" @click="start">{{ tt('搜索') }}</button>
+      <button v-else class="btn danger" @click="stop">{{ tt('停止') }}</button>
+      <button class="btn" :disabled="running" @click="clearAll">{{ tt('清空') }}</button>
     </div>
 
     <div class="options">
-      <label class="chk"><input v-model="searchName" type="checkbox" /> 文件名</label>
-      <label class="chk"><input v-model="searchContent" type="checkbox" /> 文件内容</label>
-      <label class="chk"><input v-model="caseSensitive" type="checkbox" /> 区分大小写</label>
-      <label class="chk"><input v-model="regexMode" type="checkbox" /> 正则</label>
+      <label class="chk"><input v-model="searchName" type="checkbox" /> {{ tt('文件名') }}</label>
+      <label class="chk"><input v-model="searchContent" type="checkbox" /> {{ tt('文件内容') }}</label>
+      <label class="chk"><input v-model="caseSensitive" type="checkbox" /> {{ tt('区分大小写') }}</label>
+      <label class="chk"><input v-model="regexMode" type="checkbox" /> {{ tt('正则') }}</label>
       <label class="opt">
-        扩展名
-        <input v-model="extFilter" class="ext-input" placeholder="全部，如 js" spellcheck="false" />
+        {{ tt('扩展名') }}
+        <input v-model="extFilter" class="ext-input" :placeholder="tt('全部，如 js')" spellcheck="false" />
       </label>
 
       <span class="spacer" />
       <span v-if="running" class="status running">
-        扫描中… {{ scanned }} 个文件
+        {{ tt('扫描中…') }} {{ scanned }} {{ tt('个文件') }}
         <span v-if="currentPath" class="cur-path">{{ currentPath }}</span>
       </span>
       <span v-else-if="error" class="status err">{{ error }}</span>
       <span v-else-if="notice" class="status ok">{{ notice }}</span>
-      <span v-else class="status">{{ scanned ? `扫描 ${scanned} 个文件` : '就绪' }}</span>
+      <span v-else class="status">{{ scanned ? `扫描 ${scanned} 个文件` : tt('就绪') }}</span>
     </div>
 
     <div class="result">
       <div v-if="!results.length" class="empty">
-        <p class="big">{{ running ? '搜索中…' : '输入关键词开始搜索' }}</p>
+        <p class="big">{{ running ? tt('搜索中…') : tt('输入关键词开始搜索') }}</p>
         <p class="small">
-          会在「{{ backend === 'opfs' ? '本站空间' : '本地目录' }}」里递归查找文件名与文本内容，
-          命中后可点开直接跳到编辑器对应行
+          {{ tt('会在「') }}{{ backend === 'opfs' ? tt('本站空间') : tt('本地目录') }}{{ tt('」里递归查找文件名与文本内容， 命中后可点开直接跳到编辑器对应行') }}
         </p>
       </div>
 
       <template v-else>
         <div class="summary">
-          <span>命中 {{ results.length }} 个文件 · {{ totalHits }} 处（扫描 {{ scanned }} 个文件）</span>
+          <span>{{ tt('命中') }} {{ results.length }} {{ tt('个文件 ·') }} {{ totalHits }} {{ tt('处（扫描') }} {{ scanned }} {{ tt('个文件）') }}</span>
         </div>
 
         <div class="list">
           <article v-for="item in results" :key="item.path" class="file">
-            <button class="file-head" :title="`打开 ${item.name}`" @click="openResult(item)">
+            <button class="file-head" :title="tt(tt('打开 {name}'), { name: item.name })" @click="openResult(item)">
               <span class="fname" v-html="highlight(item.name)" />
               <span class="fpath">{{ item.path }}</span>
-              <span v-if="item.nameHit" class="tag">文件名</span>
+              <span v-if="item.nameHit" class="tag">{{ tt('文件名') }}</span>
             </button>
 
             <button
               v-for="line in item.lines"
               :key="`${item.path}-${line.no}`"
               class="hit"
-              :title="`跳到第 ${line.no} 行`"
+              :title="tt(tt('跳到第 {n} 行'), { n: line.no })"
               @click="openResult(item, line.no)"
             >
               <span class="no">{{ line.no }}</span>
@@ -361,8 +364,7 @@ onMounted(init)
     </div>
 
     <p class="hint">
-      只扫描常见文本类型（代码、Markdown、JSON、配置等），单个文件上限 {{ formatSize(MAX_FILE_SIZE) }}，
-      最多列 300 个文件；遇到大目录可用「停止」中断。
+      {{ tt('只扫描常见文本类型（代码、Markdown、JSON、配置等），单个文件上限') }} {{ formatSize(MAX_FILE_SIZE) }}{{ tt('， 最多列 300 个文件；遇到大目录可用「停止」中断。') }}
     </p>
   </div>
 </template>

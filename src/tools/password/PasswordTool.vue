@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('password')
+
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 
@@ -79,7 +83,7 @@ function generateOne() {
 function regenerate() {
   const count = Math.min(50, Math.max(1, Number(config.count) || 1))
   if (!pools().length) {
-    message.value = '至少选择一种字符类型'
+    message.value = tt('至少选择一种字符类型')
     passwords.value = []
     return
   }
@@ -128,7 +132,7 @@ function analyze(password) {
   return {
     entropy,
     level,
-    levelText: { weak: '弱', medium: '中', strong: '强', excellent: '极强' }[level],
+    levelText: { weak: tt('弱'), medium: tt('中'), strong: tt('强'), excellent: tt('极强') }[level],
     crackTime,
     poolSize,
     issues,
@@ -137,8 +141,8 @@ function analyze(password) {
 }
 
 function humanTime(seconds) {
-  if (!Number.isFinite(seconds)) return '几乎不可能'
-  if (seconds < 1) return '瞬间'
+  if (!Number.isFinite(seconds)) return tt('几乎不可能')
+  if (seconds < 1) return tt('瞬间')
   const units = [
     [60, '秒'],
     [60, '分钟'],
@@ -147,7 +151,7 @@ function humanTime(seconds) {
     [1000, '年'],
   ]
   let value = seconds
-  let label = '秒'
+  let label = tt('秒')
   for (const [size, name] of units) {
     if (value < size) {
       label = name
@@ -156,7 +160,7 @@ function humanTime(seconds) {
     value /= size
     label = name
   }
-  if (value > 1e6) return '数百万年以上'
+  if (value > 1e6) return tt('数百万年以上')
   return `${value < 10 ? value.toFixed(1) : Math.round(value)} ${label}`
 }
 
@@ -210,36 +214,36 @@ onMounted(() => {
 <template>
   <div class="pwd">
     <div class="tabs">
-      <button :class="{ on: tab === 'generate' }" @click="tab = 'generate'">生成密码</button>
-      <button :class="{ on: tab === 'check' }" @click="tab = 'check'">检测强度</button>
+      <button :class="{ on: tab === 'generate' }" @click="tab = 'generate'">{{ tt('生成密码') }}</button>
+      <button :class="{ on: tab === 'check' }" @click="tab = 'check'">{{ tt('检测强度') }}</button>
       <span class="spacer" />
-      <span class="hint">全部在本地生成，不会上传</span>
+      <span class="hint">{{ tt('全部在本地生成，不会上传') }}</span>
     </div>
 
     <!-- 生成 -->
     <template v-if="tab === 'generate'">
       <div class="opts">
         <div class="opt-row">
-          <label class="opt-label">长度</label>
+          <label class="opt-label">{{ tt('长度') }}</label>
           <input v-model.number="config.length" class="slider" type="range" min="4" max="64" />
           <span class="len-num">{{ config.length }}</span>
         </div>
 
         <div class="opt-row wrap">
-          <label class="chk"><input v-model="config.lower" type="checkbox" />小写 a-z</label>
-          <label class="chk"><input v-model="config.upper" type="checkbox" />大写 A-Z</label>
-          <label class="chk"><input v-model="config.digits" type="checkbox" />数字 0-9</label>
-          <label class="chk"><input v-model="config.symbols" type="checkbox" />符号 !@#$</label>
-          <label class="chk"><input v-model="config.noAmbiguous" type="checkbox" />排除易混淆 0O1lI</label>
+          <label class="chk"><input v-model="config.lower" type="checkbox" />{{ tt('小写 a-z') }}</label>
+          <label class="chk"><input v-model="config.upper" type="checkbox" />{{ tt('大写 A-Z') }}</label>
+          <label class="chk"><input v-model="config.digits" type="checkbox" />{{ tt('数字 0-9') }}</label>
+          <label class="chk"><input v-model="config.symbols" type="checkbox" />{{ tt('符号 !@#$') }}</label>
+          <label class="chk"><input v-model="config.noAmbiguous" type="checkbox" />{{ tt('排除易混淆 0O1lI') }}</label>
         </div>
 
         <div class="opt-row">
-          <label class="opt-label">数量</label>
+          <label class="opt-label">{{ tt('数量') }}</label>
           <select v-model.number="config.count" class="select">
-            <option v-for="n in [1, 5, 10, 20, 50]" :key="n" :value="n">{{ n }} 条</option>
+            <option v-for="n in [1, 5, 10, 20, 50]" :key="n" :value="n">{{ n }} {{ tt('条') }}</option>
           </select>
-          <button class="btn primary" @click="regenerate">重新生成</button>
-          <button class="btn" :disabled="!passwords.length" @click="copyAll">复制全部</button>
+          <button class="btn primary" @click="regenerate">{{ tt('重新生成') }}</button>
+          <button class="btn" :disabled="!passwords.length" @click="copyAll">{{ tt('复制全部') }}</button>
           <span v-if="message" class="msg">{{ message }}</span>
         </div>
       </div>
@@ -249,14 +253,14 @@ onMounted(() => {
           v-for="(pwd, i) in passwords"
           :key="i"
           class="pwd-row"
-          :title="'点击复制'"
+          :title="tt('点击复制')"
           @click="copy(pwd, i)"
         >
           <span class="pwd-index">{{ i + 1 }}</span>
           <code class="pwd-text">{{ pwd }}</code>
-          <span class="pwd-copy">{{ copiedIndex === i ? '已复制' : '复制' }}</span>
+          <span class="pwd-copy">{{ copiedIndex === i ? tt('已复制') : tt('复制') }}</span>
         </button>
-        <p v-if="!passwords.length" class="empty">还没有生成密码</p>
+        <p v-if="!passwords.length" class="empty">{{ tt('还没有生成密码') }}</p>
       </div>
 
       <div v-if="generatedAnalysis" class="strength">
@@ -265,9 +269,9 @@ onMounted(() => {
         </div>
         <div class="strength-meta">
           <span class="level" :class="generatedAnalysis.level">{{ generatedAnalysis.levelText }}</span>
-          <span>约 {{ Math.round(generatedAnalysis.entropy) }} 位熵</span>
-          <span>字符集 {{ generatedAnalysis.poolSize }}</span>
-          <span>暴力破解约需 {{ generatedAnalysis.crackTime }}</span>
+          <span>{{ tt('约') }} {{ Math.round(generatedAnalysis.entropy) }} {{ tt('位熵') }}</span>
+          <span>{{ tt('字符集') }} {{ generatedAnalysis.poolSize }}</span>
+          <span>{{ tt('暴力破解约需') }} {{ generatedAnalysis.crackTime }}</span>
         </div>
       </div>
     </template>
@@ -279,9 +283,9 @@ onMounted(() => {
           v-model="checkInput"
           class="check-input"
           spellcheck="false"
-          placeholder="输入要检测的密码（只在本地计算，不会发送到任何地方）"
+          :placeholder="tt('输入要检测的密码（只在本地计算，不会发送到任何地方）')"
         />
-        <p class="check-tip">建议用「生成密码」页生成后再粘贴进来对照，或直接检查你正在用的密码强度</p>
+        <p class="check-tip">{{ tt('建议用「生成密码」页生成后再粘贴进来对照，或直接检查你正在用的密码强度') }}</p>
       </div>
 
       <div v-if="checked" class="strength big">
@@ -290,19 +294,19 @@ onMounted(() => {
         </div>
         <div class="strength-meta">
           <span class="level" :class="checked.level">{{ checked.levelText }}</span>
-          <span>{{ checkInput.length }} 位</span>
-          <span>约 {{ Math.round(checked.entropy) }} 位熵</span>
-          <span>暴力破解约需 {{ checked.crackTime }}</span>
+          <span>{{ checkInput.length }} {{ tt('位') }}</span>
+          <span>{{ tt('约') }} {{ Math.round(checked.entropy) }} {{ tt('位熵') }}</span>
+          <span>{{ tt('暴力破解约需') }} {{ checked.crackTime }}</span>
         </div>
 
         <div class="issues">
-          <p v-if="!checked.issues.length" class="no-issue">没有发现明显问题</p>
+          <p v-if="!checked.issues.length" class="no-issue">{{ tt('没有发现明显问题') }}</p>
           <ul v-else>
             <li v-for="issue in checked.issues" :key="issue">{{ issue }}</li>
           </ul>
         </div>
       </div>
-      <p v-else class="empty">输入密码后显示强度评估</p>
+      <p v-else class="empty">{{ tt('输入密码后显示强度评估') }}</p>
     </template>
   </div>
 </template>

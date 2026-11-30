@@ -174,7 +174,7 @@ async function loadSample() {
       <span class="stat">
         <b class="add">+{{ stats.add }}</b>
         <b class="del">-{{ stats.del }}</b>
-        <span class="same">{{ tt('{n} 行相同', { n: stats.same }) }}</span>
+        <span class="same">{{ tt(tt('{n} 行相同'), { n: stats.same }) }}</span>
       </span>
       <button class="btn" @click="loadSample">{{ tt('示例') }}</button>
       <button class="btn" @click="swap">{{ tt('⇄ 交换') }}</button>
@@ -185,14 +185,14 @@ async function loadSample() {
     </div>
 
     <p v-if="tooLarge" class="err-bar">
-      {{ tt('文本超过 {n} 行，为保护性能暂不对比，请分段处理', { n: MAX_LINES }) }}
+      {{ tt(tt('文本超过 {n} 行，为保护性能暂不对比，请分段处理'), { n: MAX_LINES }) }}
     </p>
 
     <div class="body">
       <section class="pane">
         <header>
           <span class="pane-title">{{ tt('原始文本') }}</span>
-          <span class="pane-meta">{{ tt('{n} 行', { n: leftLines.length }) }}</span>
+          <span class="pane-meta">{{ tt(tt('{n} 行'), { n: leftLines.length }) }}</span>
         </header>
         <textarea v-model="left" class="code" spellcheck="false" :placeholder="tt('粘贴原始文本')" />
       </section>
@@ -200,7 +200,7 @@ async function loadSample() {
       <section class="pane">
         <header>
           <span class="pane-title">{{ tt('修改后文本') }}</span>
-          <span class="pane-meta">{{ tt('{n} 行', { n: rightLines.length }) }}</span>
+          <span class="pane-meta">{{ tt(tt('{n} 行'), { n: rightLines.length }) }}</span>
         </header>
         <textarea v-model="right" class="code" spellcheck="false" :placeholder="tt('粘贴修改后的文本')" />
       </section>

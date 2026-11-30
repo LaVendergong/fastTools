@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('database')
+
 import { computed, ref, watch } from 'vue'
 
 const props = defineProps({
@@ -63,7 +67,7 @@ watch(selected, (cols) => {
 
 async function submit() {
   if (!sql.value) {
-    error.value = '请填写索引名并至少勾选一列'
+    error.value = tt('请填写索引名并至少勾选一列')
     return
   }
   saving.value = true
@@ -84,43 +88,43 @@ async function submit() {
   <div v-if="visible" class="mask" @click.self="emit('close')">
     <div class="dialog">
       <header>
-        <span>新建索引 · {{ table }}</span>
+        <span>{{ tt('新建索引 ·') }} {{ table }}</span>
         <button class="close" @click="emit('close')">✕</button>
       </header>
 
       <div class="content">
         <div class="field">
-          <label>索引名</label>
+          <label>{{ tt('索引名') }}</label>
           <input v-model="indexName" spellcheck="false" placeholder="idx_table_column" />
         </div>
         <div class="field">
-          <label>类型</label>
-          <label class="chk"><input v-model="unique" type="checkbox" />唯一索引（UNIQUE）</label>
+          <label>{{ tt('类型') }}</label>
+          <label class="chk"><input v-model="unique" type="checkbox" />{{ tt('唯一索引（UNIQUE）') }}</label>
         </div>
 
-        <div class="cols-head">选择列（可多选，顺序即联合索引顺序）</div>
-        <p v-if="loading" class="tip">读取列…</p>
+        <div class="cols-head">{{ tt('选择列（可多选，顺序即联合索引顺序）') }}</div>
+        <p v-if="loading" class="tip">{{ tt('读取列…') }}</p>
         <div v-else class="cols">
           <label v-for="c in columns" :key="c.name" class="col-item">
             <input v-model="selected" type="checkbox" :value="c.name" />
             <span class="col-name">{{ c.name }}</span>
             <span class="col-type">{{ c.type }}</span>
           </label>
-          <p v-if="!columns.length" class="tip">没有列</p>
+          <p v-if="!columns.length" class="tip">{{ tt('没有列') }}</p>
         </div>
 
         <p v-if="error" class="err">{{ error }}</p>
 
         <div class="preview">
-          <div class="preview-head">将执行</div>
-          <pre>{{ sql || '-- 填写索引名并勾选列后显示 SQL' }}</pre>
+          <div class="preview-head">{{ tt('将执行') }}</div>
+          <pre>{{ sql || tt('-- 填写索引名并勾选列后显示 SQL') }}</pre>
         </div>
       </div>
 
       <footer>
-        <button class="tbtn" @click="emit('close')">取消</button>
+        <button class="tbtn" @click="emit('close')">{{ tt('取消') }}</button>
         <button class="tbtn primary" :disabled="saving || !sql" @click="submit">
-          {{ saving ? '创建中…' : '创建索引' }}
+          {{ saving ? tt('创建中…') : tt('创建索引') }}
         </button>
       </footer>
     </div>

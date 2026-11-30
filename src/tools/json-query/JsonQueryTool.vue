@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('json-query')
+
 import { computed, onMounted, ref, watch } from 'vue'
 
 const STORAGE_KEY = 'toolbox:json-query'
@@ -10,8 +14,8 @@ const SAMPLE = JSON.stringify(
     data: {
       total: 2,
       list: [
-        { id: 1, name: '张三', tags: ['admin', 'dev'], profile: { age: 28, city: '北京' } },
-        { id: 2, name: '李四', tags: ['guest'], profile: { age: 31, city: '上海' } },
+        { id: 1, name: tt('张三'), tags: ['admin', 'dev'], profile: { age: 28, city: tt('北京') } },
+        { id: 2, name: tt('李四'), tags: ['guest'], profile: { age: 31, city: tt('上海') } },
       ],
     },
   },
@@ -191,7 +195,7 @@ async function copy(text, tag = 'main') {
   try {
     await navigator.clipboard.writeText(text)
     copied.value = true
-    message.value = tag === 'list' ? '已复制全部结果' : '已复制'
+    message.value = tag === 'list' ? '已复制全部结果' : tt('已复制')
     setTimeout(() => {
       copied.value = false
       if (message.value.startsWith('已复制')) message.value = ''
@@ -242,44 +246,44 @@ onMounted(() => {
 <template>
   <div class="jsonq">
     <div class="toolbar">
-      <span class="label">路径</span>
+      <span class="label">{{ tt('路径') }}</span>
       <input
         v-model="path"
         class="path-input"
         spellcheck="false"
-        placeholder="data.list[*].name  支持 .key  [0]  [-1]  [*]  ..key"
+        :placeholder="tt('data.list[*].name  支持 .key  [0]  [-1]  [*]  ..key')"
       />
       <button class="btn" :disabled="!result.items.length" @click="copy(
         result.items.length > 1 ? listText : display(result.items[0]),
         result.items.length > 1 ? 'list' : 'main',
       )">
-        {{ copied ? '已复制' : '复制结果' }}
+        {{ copied ? tt('已复制') : tt('复制结果') }}
       </button>
       <span class="spacer" />
-      <button class="btn" @click="formatSource">格式化</button>
-      <button class="btn" @click="minifySource">压缩</button>
-      <button class="btn" @click="loadSample">示例</button>
-      <button class="btn" @click="clearAll">清空</button>
+      <button class="btn" @click="formatSource">{{ tt('格式化') }}</button>
+      <button class="btn" @click="minifySource">{{ tt('压缩') }}</button>
+      <button class="btn" @click="loadSample">{{ tt('示例') }}</button>
+      <button class="btn" @click="clearAll">{{ tt('清空') }}</button>
     </div>
 
     <div class="body">
       <section class="left">
         <div class="pane">
           <header>
-            <span class="pane-title">JSON 源</span>
-            <span v-if="!parsed.ok && !parsed.empty" class="pane-err">格式错误</span>
+            <span class="pane-title">{{ tt('JSON 源') }}</span>
+            <span v-if="!parsed.ok && !parsed.empty" class="pane-err">{{ tt('格式错误') }}</span>
           </header>
-          <textarea v-model="source" class="editor" spellcheck="false" placeholder="粘贴 JSON" />
+          <textarea v-model="source" class="editor" spellcheck="false" :placeholder="tt('粘贴 JSON')" />
           <p v-if="!parsed.ok && !parsed.empty" class="err-bar">{{ parsed.error }}</p>
         </div>
 
         <div class="pane tree-pane">
           <header>
-            <span class="pane-title">结构</span>
-            <span class="pane-hint">点任意节点填入路径</span>
+            <span class="pane-title">{{ tt('结构') }}</span>
+            <span class="pane-hint">{{ tt('点任意节点填入路径') }}</span>
           </header>
           <div class="tree">
-            <p v-if="!treeRows.length" class="tip">没有可显示的节点</p>
+            <p v-if="!treeRows.length" class="tip">{{ tt('没有可显示的节点') }}</p>
             <button
               v-for="row in treeRows"
               :key="row.path"
@@ -298,16 +302,16 @@ onMounted(() => {
 
       <section class="pane right">
         <header>
-          <span class="pane-title">取值结果</span>
+          <span class="pane-title">{{ tt('取值结果') }}</span>
           <span class="pane-meta">
-            {{ result.items.length ? `${result.items.length} 项` : '—' }}
+            {{ result.items.length ? `${result.items.length} ${tt('项')}` : '—' }}
           </span>
         </header>
 
         <div class="result">
-          <p v-if="!parsed.ok && !parsed.empty" class="tip">先修正 JSON 格式</p>
-          <p v-else-if="!path.trim()" class="tip">输入路径，或点左侧结构树任意节点</p>
-          <p v-else-if="!result.items.length" class="tip">该路径没有匹配的值</p>
+          <p v-if="!parsed.ok && !parsed.empty" class="tip">{{ tt('先修正 JSON 格式') }}</p>
+          <p v-else-if="!path.trim()" class="tip">{{ tt('输入路径，或点左侧结构树任意节点') }}</p>
+          <p v-else-if="!result.items.length" class="tip">{{ tt('该路径没有匹配的值') }}</p>
 
           <pre v-else-if="!isScalarList" class="result-block">{{
             result.items.length === 1 ? display(result.items[0]) : listText

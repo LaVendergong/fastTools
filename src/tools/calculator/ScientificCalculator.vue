@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('calculator')
+
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { evaluate } from './expr'
 
@@ -133,13 +137,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   <div class="sci-wrap">
     <div class="sci">
       <div class="screen">
-        <div class="expr-line">{{ expr || '输入表达式，例如 sin(30)+2^3' }}</div>
+        <div class="expr-line">{{ expr || tt('输入表达式，例如 sin(30)+2^3') }}</div>
         <div class="result-line">
           <span v-if="error" class="error">{{ error }}</span>
           <template v-else>
             <span v-if="groupedResult" class="result">{{ groupedResult }}</span>
             <span v-else-if="preview" class="preview">= {{ preview }}</span>
-            <span v-else class="hint">{{ deg ? '角度制 DEG' : '弧度制 RAD' }}</span>
+            <span v-else class="hint">{{ deg ? tt('角度制 DEG') : tt('弧度制 RAD') }}</span>
           </template>
         </div>
       </div>
@@ -156,14 +160,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
       </div>
 
       <div v-if="result" class="reuse">
-        <button @click="reuseResult">用结果继续计算（{{ result }}）</button>
+        <button @click="reuseResult">{{ tt('用结果继续计算（') }}{{ result }}）</button>
       </div>
     </div>
 
     <aside class="history">
-      <div class="history-head">历史记录</div>
+      <div class="history-head">{{ tt('历史记录') }}</div>
       <div class="history-list">
-        <p v-if="!history.length" class="empty">还没有计算记录</p>
+        <p v-if="!history.length" class="empty">{{ tt('还没有计算记录') }}</p>
         <button v-for="(h, i) in history" :key="i" class="history-item" @click="expr = h.expr">
           <span class="h-expr">{{ h.expr }}</span>
           <span class="h-result">{{ h.result }}</span>

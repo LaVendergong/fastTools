@@ -1,4 +1,8 @@
 <script setup>
+import { useToolT } from '../../lib/useI18n.js'
+
+const tt = useToolT('git')
+
 import { computed, reactive, ref, watch } from 'vue'
 import { readJSON } from '../../lib/storage'
 import { useCopy } from '../../lib/useCopy'
@@ -43,17 +47,17 @@ watch(
 <template>
   <div class="gitcmd">
     <div class="toolbar">
-      <span class="stat">{{ SCENARIOS.length }} 个常用场景</span>
+      <span class="stat">{{ SCENARIOS.length }} {{ tt('个常用场景') }}</span>
       <span class="spacer" />
       <button class="btn" :disabled="!script" @click="copy(script, 'all')">
-        {{ copied === 'all' ? '已复制' : '复制全部命令' }}
+        {{ copied === 'all' ? tt('已复制') : tt('复制全部命令') }}
       </button>
     </div>
 
     <div class="body">
       <aside class="scenes">
         <div v-for="group in GROUPS" :key="group.id" class="group">
-          <p class="group-name">{{ group.name }}</p>
+          <p class="group-name">{{ tt(group.name) }}</p>
           <button
             v-for="item in SCENARIOS.filter((s) => s.group === group.id)"
             :key="item.id"
@@ -61,23 +65,23 @@ watch(
             :class="{ on: activeId === item.id }"
             @click="select(item.id)"
           >
-            {{ item.name }}
+            {{ tt(item.name) }}
           </button>
         </div>
       </aside>
 
       <section class="pane">
         <header>
-          <span class="pane-title">{{ scenario.name }}</span>
-          <span class="pane-meta">{{ commands.length }} 条命令</span>
+          <span class="pane-title">{{ tt(scenario.name) }}</span>
+          <span class="pane-meta">{{ commands.length }} {{ tt('条命令') }}</span>
         </header>
 
         <div class="content">
-          <p class="desc">{{ scenario.desc }}</p>
+          <p class="desc">{{ tt(scenario.desc) }}</p>
 
           <div v-if="scenario.fields.length" class="fields">
             <label v-for="field in scenario.fields" :key="field.key" class="field">
-              <span>{{ field.label }}</span>
+              <span>{{ tt(field.label) }}</span>
               <input
                 v-model="values[field.key]"
                 class="input mono"
@@ -87,28 +91,27 @@ watch(
             </label>
           </div>
 
-          <p v-if="missing.length" class="tip">还需要填写：{{ missing.join('、') }}</p>
+          <p v-if="missing.length" class="tip">{{ tt('还需要填写：') }}{{ missing.join('、') }}</p>
 
           <div class="cmds">
             <div v-for="(item, i) in commands" :key="i" class="cmd-row">
               <div class="cmd-main">
                 <code class="cmd">{{ item.cmd }}</code>
                 <button class="mini" @click="copyOne(item.cmd, i)">
-                  {{ copied === `cmd-${i}` ? '已复制' : '复制' }}
+                  {{ copied === `cmd-${i}` ? tt('已复制') : tt('复制') }}
                 </button>
               </div>
-              <p v-if="item.note" class="note">{{ item.note }}</p>
+              <p v-if="item.note" class="note">{{ tt(item.note) }}</p>
             </div>
           </div>
 
-          <p v-if="scenario.warn" class="warn-bar">⚠ {{ scenario.warn }}</p>
+          <p v-if="scenario.warn" class="warn-bar">⚠ {{ tt(scenario.warn) }}</p>
         </div>
       </section>
     </div>
 
     <p class="hint">
-      命令按执行顺序排列，可以逐条复制，也可以一次复制整段脚本。
-      带 ⚠ 的是不可逆操作，执行前建议先 <code>git status</code> 或 <code>git stash</code> 留个后路。
+      {{ tt('命令按执行顺序排列，可以逐条复制，也可以一次复制整段脚本。 带 ⚠ 的是不可逆操作，执行前建议先') }} <code>git status</code> {{ tt('或') }} <code>git stash</code> {{ tt('留个后路。') }}
     </p>
   </div>
 </template>

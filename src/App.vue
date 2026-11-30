@@ -8,6 +8,11 @@ import ToolGrid from './layout/ToolGrid.vue'
 import Dock from './layout/Dock.vue'
 import { appBus } from './lib/appBus'
 import { useToolOrder } from './lib/useToolOrder'
+import { provideI18n } from './lib/useI18n'
+import { localizeTool, localizeTools } from './locales/tools.en.js'
+
+// 全局语言状态：子组件通过 useI18n() 取用
+const { t, locale } = provideI18n()
 
 const LAST_TOOL_KEY = 'toolbox:lastTool'
 
@@ -27,10 +32,15 @@ const {
   reset: resetOrder,
 } = useToolOrder(tools)
 
+// 工具名与描述跟随语言；搜索也在翻译后的文本上做
+const localizedTools = computed(() => localizeTools(orderedTools.value, locale.value))
+
 const visibleTools = computed(() => {
   const kw = keyword.value.trim().toLowerCase()
-  return orderedTools.value.filter(
-    (t) => (category.value === 'all' || t.category === category.value) && (!kw || `${t.name}${t.desc}`.toLowerCase().includes(kw)),
+  return localizedTools.value.filter(
+    (item) =>
+      (category.value === 'all' || item.category === category.value) &&
+      (!kw || `${item.name}${item.desc}`.toLowerCase().includes(kw)),
   )
 })
 
@@ -38,10 +48,15 @@ const visibleTools = computed(() => {
 function onReorder({ fromId, toId }) {
   moveById(fromId, toId)
 }
-const title = computed(() => activeTool.value?.name || currentCategory.value?.name || '全部工具')
+const title = computed(() => {
+  if (activeTool.value) return localizeTool(activeTool.value, locale.value).name
+  if (currentCategory.value) return t(`categories.${currentCategory.value.id}`)
+  return t('app.title')
+})
 
 function openTool(tool) {
-  activeTool.value = tool
+  // 网格里拿到的是翻译后的副本，这里存回原始对象，标题再按当前语言翻
+  activeTool.value = tools.find((item) => item.id === tool.id) || tool
   localStorage.setItem(LAST_TOOL_KEY, tool.id)
 }
 

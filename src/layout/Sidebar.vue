@@ -2,6 +2,9 @@
 import { computed } from 'vue'
 import { categories, tools } from '../tools'
 import AppIcon from '../components/AppIcon.vue'
+import { useI18n } from '../lib/useI18n'
+
+const { t } = useI18n()
 
 const active = defineModel({ type: String, required: true })
 
@@ -14,14 +17,14 @@ const counts = computed(() => {
 
 <template>
   <aside class="sidebar">
-    <p class="section-title">收藏夹</p>
+    <p class="section-title">{{ t('sidebar.favorites') }}</p>
     <button class="row" :class="{ on: active === 'all' }" @click="active = 'all'">
       <AppIcon glyph="🧰" :hue="200" :size="20" />
-      <span class="name">全部工具</span>
+      <span class="name">{{ t('sidebar.all') }}</span>
       <span class="count">{{ counts.all }}</span>
     </button>
 
-    <p class="section-title">分类</p>
+    <p class="section-title">{{ t('sidebar.categories') }}</p>
     <button
       v-for="c in categories"
       :key="c.id"
@@ -30,7 +33,7 @@ const counts = computed(() => {
       @click="active = c.id"
     >
       <AppIcon :glyph="c.glyph" :hue="c.hue" :size="20" />
-      <span class="name">{{ c.name }}</span>
+      <span class="name">{{ t(`categories.${c.id}`) }}</span>
       <span class="count">{{ counts[c.id] || 0 }}</span>
     </button>
   </aside>

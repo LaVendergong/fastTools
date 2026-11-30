@@ -1,6 +1,9 @@
 <script setup>
 import { computed, onBeforeUnmount, reactive, ref } from 'vue'
 import AppIcon from '../components/AppIcon.vue'
+import { useI18n } from '../lib/useI18n'
+
+const { t } = useI18n()
 
 const props = defineProps({
   tools: { type: Array, required: true },
@@ -194,7 +197,7 @@ const ghostStyle = computed(() => ({
 
 <template>
   <div ref="rootEl" class="scroll">
-    <p v-if="!tools.length" class="empty">没有匹配的工具</p>
+    <p v-if="!tools.length" class="empty">{{ t('grid.empty') }}</p>
 
     <TransitionGroup v-else-if="view === 'grid'" name="tile" tag="div" class="grid">
       <button

@@ -1,5 +1,8 @@
 <script setup>
 import { ref } from 'vue'
+import { useI18n } from '../lib/useI18n'
+
+const { t } = useI18n()
 
 const keyword = defineModel('keyword', { type: String, default: '' })
 const view = defineModel('view', { type: String, default: 'grid' })
@@ -23,7 +26,7 @@ defineExpose({ focusSearch })
       <button
         class="light close"
         :disabled="!canBack"
-        :title="canBack ? '关闭' : ''"
+        :title="canBack ? t('toolbar.back') : ''"
         @click="emit('back')"
       />
       <i class="light min" />
@@ -38,14 +41,18 @@ defineExpose({ focusSearch })
           ref="searchEl"
           v-model="keyword"
           class="search"
-          placeholder="搜索工具"
+          :placeholder="t('toolbar.search')"
           @keyup.esc="keyword = ''"
         />
         <kbd class="kbd">⌘K</kbd>
       </div>
       <div v-if="!canBack" class="segmented">
-        <button :class="{ on: view === 'grid' }" title="图标视图" @click="view = 'grid'">▦</button>
-        <button :class="{ on: view === 'list' }" title="列表视图" @click="view = 'list'">☰</button>
+        <button :class="{ on: view === 'grid' }" :title="t('toolbar.grid')" @click="view = 'grid'">
+          ▦
+        </button>
+        <button :class="{ on: view === 'list' }" :title="t('toolbar.list')" @click="view = 'list'">
+          ☰
+        </button>
       </div>
     </div>
   </div>

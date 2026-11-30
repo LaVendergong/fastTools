@@ -1,20 +1,24 @@
 <script setup>
 import { onUnmounted, ref } from 'vue'
+import { useI18n } from '../lib/useI18n'
 
-const menus = ['文件', '编辑', '视图', '工具', '窗口', '帮助']
+const { t, locale, locales, setLocale } = useI18n()
+
+// 用 key 而不是文案，切换语言时菜单文字跟着变
+const menus = ['file', 'edit', 'view', 'tools', 'window', 'help']
 const emit = defineEmits(['open-tool', 'reset-order'])
 
 const openMenu = ref('')
 
 // 「文件」直接打开文件管理器；「帮助」弹出下拉，其余暂为占位
-function onMenuClick(name) {
-  if (name === '文件') {
+function onMenuClick(key) {
+  if (key === 'file') {
     emit('open-tool', 'files')
     openMenu.value = ''
     return
   }
-  if (name === '帮助') {
-    openMenu.value = openMenu.value === name ? '' : name
+  if (key === 'help') {
+    openMenu.value = openMenu.value === key ? '' : key
     return
   }
   openMenu.value = ''
@@ -22,6 +26,11 @@ function onMenuClick(name) {
 
 function resetOrder() {
   emit('reset-order')
+  openMenu.value = ''
+}
+
+function pickLocale(code) {
+  setLocale(code)
   openMenu.value = ''
 }
 
@@ -59,21 +68,34 @@ onUnmounted(() => clearInterval(timer))
         />
       </svg>
     </span>
-    <strong class="app-name">工具箱</strong>
+    <strong class="app-name">{{ t('app.name') }}</strong>
     <nav>
       <div v-for="m in menus" :key="m" class="menu-item">
         <button
-          :class="{ actionable: m === '文件' || m === '帮助', on: openMenu === m }"
-          :title="m === '文件' ? '打开文件管理器' : ''"
+          :class="{ actionable: m === 'file' || m === 'help', on: openMenu === m }"
+          :title="m === 'file' ? t('menu.openFiles') : ''"
           @click="onMenuClick(m)"
         >
-          {{ m }}
+          {{ t(`menu.${m}`) }}
         </button>
 
-        <div v-if="m === '帮助' && openMenu === '帮助'" class="dropdown">
+        <div v-if="m === 'help' && openMenu === 'help'" class="dropdown">
           <button class="drop-item" @click="resetOrder">
-            恢复默认图标顺序
-            <span class="drop-hint">拖乱之后点这里复位</span>
+            {{ t('menu.resetOrder') }}
+            <span class="drop-hint">{{ t('menu.resetOrderHint') }}</span>
+          </button>
+
+          <div class="drop-divider" />
+          <p class="drop-label">{{ t('menu.language') }}</p>
+          <button
+            v-for="item in locales"
+            :key="item.meta.code"
+            class="drop-item lang"
+            :class="{ active: locale === item.meta.code }"
+            @click="pickLocale(item.meta.code)"
+          >
+            <span class="check">{{ locale === item.meta.code ? '✓' : '' }}</span>
+            {{ item.meta.name }}
           </button>
         </div>
       </div>
@@ -170,6 +192,32 @@ nav button.on {
 .drop-hint {
   font-size: 9.5px;
   color: var(--text-faint);
+}
+.drop-divider {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--border);
+}
+.drop-label {
+  margin: 2px 0 2px;
+  padding: 0 9px;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-faint);
+}
+.drop-item.lang {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+.drop-item.lang.active {
+  color: var(--accent);
+  font-weight: 500;
+}
+.drop-item.lang .check {
+  width: 9px;
+  font-size: 10px;
 }
 .status {
   margin-left: auto;

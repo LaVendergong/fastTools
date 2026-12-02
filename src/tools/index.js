@@ -90,6 +90,7 @@ const GitCommandBuilder = lazy(() => import('./git/GitCommandBuilder.vue'))
 const SchemaValidator = lazy(() => import('./schema/SchemaValidator.vue'))
 const QrBatchGenerator = lazy(() => import('./qr-batch/QrBatchGenerator.vue'))
 const SvgViewer = lazy(() => import('./svg/SvgViewer.vue'))
+const SpaceWar = lazy(() => import('./game/SpaceWar.vue'))
 
 
 /**
@@ -792,6 +793,15 @@ const rawTools = [
     hue: 165,
     category: 'dev',
     component: QrBatchGenerator,
+  },
+  {
+    id: 'spacewar',
+    name: '太空战机',
+    desc: 'HTML5 飞机大战，方向键移动、空格射击',
+    glyph: '🚀',
+    hue: 205,
+    category: 'media',
+    component: SpaceWar,
   },
 ]
 

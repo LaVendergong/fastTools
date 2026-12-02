@@ -79,6 +79,7 @@ export const TOOL_EN = {
   'git-cmd': ['Git Commands', 'Build undo, merge and debugging commands'],
   'schema-validate': ['Schema Validator', 'Validate data against a JSON Schema'],
   'qr-batch': ['Batch QR', 'Many QR codes from one column, packed as a zip'],
+  spacewar: ['Space War', 'HTML5 plane shooter: arrows to move, space to fire'],
 }
 
 /** 按语言给出工具显示名；英文缺条目时回落到中文 */
